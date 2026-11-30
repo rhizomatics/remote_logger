@@ -21,6 +21,9 @@ if TYPE_CHECKING:
     from custom_components.remote_logger.exporter import LogExporter
     from custom_components.remote_logger.remote_logger import RemoteLoggerConfigEntry
 
+# Sensors read in-memory counters, so updates do no I/O and need no limit
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class RemoteLoggerDiagnosticEntityDescription(SensorEntityDescription):
@@ -58,6 +61,8 @@ SENSORS: tuple[RemoteLoggerDiagnosticEntityDescription, ...] = (
     RemoteLoggerDiagnosticEntityDescription(
         key="events",
         translation_key="events",
+        # changes on most polls, so off unless wanted
+        entity_registry_enabled_default=False,
         native_unit_of_measurement="event",
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.TOTAL_INCREASING,
@@ -67,6 +72,8 @@ SENSORS: tuple[RemoteLoggerDiagnosticEntityDescription, ...] = (
     RemoteLoggerDiagnosticEntityDescription(
         key="postings",
         translation_key="postings",
+        # changes on most polls, so off unless wanted
+        entity_registry_enabled_default=False,
         native_unit_of_measurement="posting",
         entity_category=EntityCategory.DIAGNOSTIC,
         state_class=SensorStateClass.TOTAL_INCREASING,
