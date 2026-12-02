@@ -340,9 +340,10 @@ class TestUniqueIdMigration:
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert registry.async_get(current.entity_id).unique_id == "abc123_events"  # type: ignore[union-attr]
-        assert registry.async_get(stale.entity_id).unique_id == "old_title_events"  # type: ignore[union-attr]
-        assert registry.async_get(unknown.entity_id).unique_id == "something_else"  # type: ignore[union-attr]
+        for entity, unique_id in ((current, "abc123_events"), (stale, "old_title_events"), (unknown, "something_else")):
+            registered = registry.async_get(entity.entity_id)
+            assert registered is not None
+            assert registered.unique_id == unique_id
         await hass.config_entries.async_unload(entry.entry_id)
 
 

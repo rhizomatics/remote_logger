@@ -88,7 +88,7 @@ class LoggerEntity(SensorEntity):
 
     _attr_should_poll = True
     _attr_has_entity_name = True
-    entity_description: RemoteLoggerDiagnosticEntityDescription  # ty: ignore[invalid-mutable-override]
+    entity_description: RemoteLoggerDiagnosticEntityDescription  # ty: ignore[incompatible-mutable-override]
 
     def __init__(
         self,
