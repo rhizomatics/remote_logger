@@ -135,7 +135,7 @@ include = ["custom_components/remote_logger","tests"]
 [tool.ty.rules]
 unused-type-ignore-comment="ignore"
 # Home Assistant entities override is_on, extra_state_attributes etc. with a plain property
-invalid-property-type-override="ignore"
+incompatible-property-override="ignore"
 
 [[tool.ty.overrides]]
 include = ["tests/**"]
@@ -143,7 +143,7 @@ include = ["tests/**"]
 [tool.ty.overrides.rules]
 invalid-argument-type = "ignore"
 not-subscriptable = "ignore"
-unresolved-attribute = "ignore"
+missing-attribute = "ignore"
 unsupported-operator = "ignore"
 
 [tool.codespell]
