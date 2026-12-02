@@ -4,7 +4,7 @@ The core job of Remote Logger is listening to either the root system logger (Pyt
 
 However, it can also be useful to listen and log many of the other [events](https://www.home-assistant.io/docs/configuration/events/) that Home Assistant emits.
 
-## Home Assistant Events
+## Home Assistant Events
 
 * [Platform Lifecycle Events](https://www.home-assistant.io/docs/configuration/events/#homeassistant_stop-homeassistant_final_write-homeassistant_close) such as `homeassistant_stop`
 * [Component Lifecycle Events](https://www.home-assistant.io/docs/configuration/events/#component_loaded)
