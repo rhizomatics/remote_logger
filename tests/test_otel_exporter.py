@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock
 
 import pytest
-from homeassistant.components.system_log import EVENT_SYSTEM_LOG
+from homeassistant.components.system_log import EVENT_SYSTEM_LOG  # type: ignore[attr-defined,unused-ignore]
 from homeassistant.core import Event
 
 from custom_components.remote_logger.otel.exporter import (

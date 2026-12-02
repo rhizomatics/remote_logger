@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.system_log import EVENT_SYSTEM_LOG
+# in system_log.const from 2026.11, which 2026.6 lacks; the package re-exports it implicitly
+from homeassistant.components.system_log import EVENT_SYSTEM_LOG  # type: ignore[attr-defined,unused-ignore]
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     CONF_TOKEN,

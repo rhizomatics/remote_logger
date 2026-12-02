@@ -91,18 +91,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # oldest supported (hacs.json), the locked release, and the newest
+        # oldest supported (hacs.json), the last before pytest-homeassistant, and the locked newest
         include:
           - ha-version: "2026.6"
             python-version: "3.14"
             ha-override: "2026.6.*"
+          # the last release pytest-homeassistant-custom-component serves
           - ha-version: "2026.10"
             python-version: "3.14"
+            ha-override: "2026.10.*"
+          # locked, with Home Assistant's own pytest-homeassistant
           - ha-version: "2026.11"
             python-version: "3.14"
-            ha-override: "2026.11.*"
-            # Home Assistant's own test package, replacing pytest-homeassistant-custom-component from 2026.11
-            ha-test-package: pytest-homeassistant
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
