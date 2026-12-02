@@ -12,7 +12,9 @@ from abc import abstractmethod
 from dataclasses import dataclass
 
 import aiohttp
-from homeassistant.components.system_log import EVENT_SYSTEM_LOG
+
+# in system_log.const from 2026.11, which 2026.6 lacks; the package re-exports it implicitly
+from homeassistant.components.system_log import EVENT_SYSTEM_LOG  # type: ignore[attr-defined,unused-ignore]
 from homeassistant.const import CONF_HEADERS, CONF_HOST, CONF_PATH, CONF_PORT, CONF_TOKEN
 from homeassistant.const import __version__ as hass_version
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
