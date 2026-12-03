@@ -8,6 +8,7 @@
   "documentation": "https://remote-logger.rhizomatics.org.uk",
   "integration_type": "hub",
   "iot_class": "local_push",
+  "connectivity": ["network"],
   "issue_tracker": "https://github.com/rhizomatics/remote_logger/issues",
   "quality_scale": "platinum",
   "requirements": [],
