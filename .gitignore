@@ -12,6 +12,7 @@ node_modules/
 package-lock.json
 .devcontainer/.venv
 junit/
+private/
 
 
 # C extensions

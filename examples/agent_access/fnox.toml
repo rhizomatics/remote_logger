@@ -1,0 +1,37 @@
+# ~/.config/fnox/config.toml: outside every git repo, values encrypted with age
+[audit]
+enabled = true
+
+# Production: the key file is passphrase protected, so nothing can be read until you open a lease.
+# A value read through the lease expires 30 minutes after its last read, and 1 hour after the
+# passphrase was entered, whichever is first.
+[providers.prod]
+type = "age"
+key_file = "~/.config/fnox/prod-key.age"
+cache_ttl = "30m"
+max_cache_ttl = "1h"
+
+[daemon]
+enabled = true
+idle_timeout = "30m"
+
+# One profile per service, each an account made for agents, read-only where the service allows it.
+# Add values with `fnox -c ~/.config/fnox/config.toml -P prod-openobserve set ...`, which encrypts them.
+[profiles.prod-openobserve.secrets]
+OPENOBSERVE_URL = { provider = "prod", value = "age-encrypted...", sensitive = false }
+OPENOBSERVE_ORG_ID = { provider = "prod", value = "age-encrypted...", sensitive = false }
+OPENOBSERVE_USER = { provider = "prod", value = "age-encrypted..." }
+OPENOBSERVE_PASSWORD = { provider = "prod", value = "age-encrypted..." }
+
+[profiles.prod-hass.secrets]
+HASS_URL = { provider = "prod", value = "age-encrypted...", sensitive = false }
+HASS_LONG_LIVED_TOKEN = { provider = "prod", value = "age-encrypted..." }
+
+[profiles.prod-mqtt.secrets]
+MQTT_HOST = { provider = "prod", value = "age-encrypted..." }
+MQTT_PORT = { provider = "prod", value = "age-encrypted...", sensitive = false }
+MQTT_USER = { provider = "prod", value = "age-encrypted..." }
+MQTT_PASSWORD = { provider = "prod", value = "age-encrypted..." }
+
+[profiles.prod-frigate.secrets]
+FRIGATE_URL = { provider = "prod", value = "age-encrypted...", sensitive = false }

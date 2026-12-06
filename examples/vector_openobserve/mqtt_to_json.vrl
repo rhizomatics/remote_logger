@@ -1,0 +1,159 @@
+# Parse raw MQTT payload
+topic = .topic
+parsed, err = parse_json(.message)
+if err == null {
+  . = merge!(., parsed)
+}
+.topic = string!(topic)
+
+# ── Route by topic ───────────────────────────────────────────────
+#
+
+if starts_with(string(.topic), "anpr2mqtt/anpr/cameras") {
+  .log_type      = "anpr"
+  .service_name  = "anpr2mqtt"
+  .plate         = string(.plate) ?? "No Plate"
+  .target        = string(.target) ?? "Unknown Target"
+  .camera        = string(.camera) ?? "No Camera"
+  .body,_err     = "ANPR " + .camera + " " + .target_type + " " + .target + " " + .description
+  .timestamp = from_unix_timestamp(to_int!(.timestamp) , "seconds") ?? now()
+
+} else if starts_with(string(.topic), "anpr2mqtt/face/cameras") {
+  .log_type      = "face"
+  .service_name  = "anpr2mqtt"
+  .plate         = string(.plate) ?? "No Face"
+  .target        = string(.target) ?? "Unknown Target"
+  .camera        = string(.camera) ?? "No Camera"
+  .body,_err     = "FACE " + .camera + " " + .target_type + " " + .target + " " + .description
+  .timestamp = from_unix_timestamp(to_int!(.timestamp) , "seconds") ?? now()
+
+} else if .topic == "frigate/events" {
+  .log_type       = "frigate_event"
+  .service_name = "frigate"
+  .body,_err      = "frigate_event: " + .after.camera + " " + .after.label + " " + .type
+  .event_id       = string!(.after.id)
+  .event_type     = string!(.type)
+  .camera         = string!(.after.camera)
+  .label          = string!(.after.label)
+  .sub_label      = .after.sub_label
+  .top_score      = float!(.after.top_score)
+  .score          = float!(.after.score)
+  .false_positive = bool!(.after.false_positive)
+  .start_time     = float!(.after.start_time)
+  .end_time       = .after.end_time
+  .current_zones  = .after.current_zones
+  .entered_zones  = .after.entered_zones
+  .has_snapshot   = bool!(.after.has_snapshot)
+  .has_clip       = bool!(.after.has_clip)
+  .timestamp = from_unix_timestamp(to_int!(.after.frame_time) , "seconds") ?? now()
+  if exists(.after.recognized_licence_plate) {
+    .plate = string!(.after.recognized_licence_plate[0])
+    .plate_confidence = float!(.after.recognized_licence_plate[1])
+  }
+
+} else if .topic == "frigate/reviews" {
+
+  .log_type    = "frigate_review"
+  .service_name = "frigate"
+  .body,_err   = "frigate_review: " + .after.camera + " " + (join(array(.after.data.objects) ?? [], ", ") ?? "")
+  .review_id   = string!(.after.id)
+  .review_type = string!(.type)
+  .camera      = string!(.after.camera)
+  .severity    = string!(.after.severity)
+  .objects     = .after.data.objects
+  .detections  = .after.data.detections
+  .start_time  = float!(.after.start_time)
+  .end_time    = .after.end_time
+  .timestamp = from_unix_timestamp(to_int!(.after.start_time) , "seconds") ?? now()
+
+  # Reviews carry the severity, and GenAI's threat level in their metadata
+  threat_level = to_int(.after.data.metadata.potential_threat_level) ?? 0
+
+  if .severity == "detection" {
+    .severity_number = 5   # DEBUG
+    .severity_text   = "DEBUG"
+  } else if .severity == "alert" {
+     if threat_level == 0 {
+       .severity_number = 13  # WARN
+       .severity_text   = "WARN"
+     } else if threat_level == 1 {
+       .severity_number = 17  # ERROR
+       .severity_text   = "ERROR"
+     } else {
+       .severity_number = 21  # FATAL
+       .severity_text   = "FATAL"
+     }
+  } else {
+    .severity_number = 1   # TRACE fallback
+    .severity_text   = "TRACE"
+  }
+
+} else if .topic == "frigate/tracked_object_update" {
+
+  .log_type    = "frigate_tracked_object"
+  .service_name = "frigate"
+  if is_string(.message) {
+    .message = parse_json!(.message)
+  }
+  .event_type  = string!(.message.type)
+
+  if .event_type == "description" {
+    .event_id = string!(.message.id)
+    .camera   = string!(.message.camera)
+    .body     = "frigate_tracked_object: " + string!(.message.description)
+    .timestamp = now()
+  } else {
+    .event_id  = string!(.id)
+    .camera    = string!(.camera)
+    .label     = string(.label) ?? null
+    .score     = float!(.score)
+    .timestamp = from_unix_timestamp(to_int!(.frame_time), "seconds") ?? now()
+
+    if .event_type == "lpr" {
+      .body = "frigate_tracked_object: " + string!(.message.plate) + " " + string(.message.name) ?? ""
+    } else if .event_type == "face" {
+      .body = "frigate_tracked_object: " + string!(.message.camera) + " " + string(.message.name) ?? ""
+    } else if .event_type == "classification" {
+      .body = "frigate_tracked_object: " + string!(.message.camera) + " " + string(.message.model) ?? ""
+    } else {
+      .body,_err = "frigate_tracked_object: " + .message
+    }
+  }
+
+} else if .topic == "frigate/stats" {
+
+  .log_type  = "frigate_stats"
+  .body = "frigate_stats:"
+  .service_name = "frigate"
+  # stats have no top-level timestamp: to_int(null) is 0, which dated them 1970 and OpenObserve refused them
+  .timestamp = now()
+  if exists(.service.last_updated) {
+    .timestamp = from_unix_timestamp(to_int!(.service.last_updated), "seconds") ?? now()
+  }
+
+} else if .topic == "frigate/camera_activity" {
+
+  .log_type  = "frigate_camera_activity"
+  .service_name = "frigate"
+  camera_data = filter(.) -> |_key, value| { is_object(value) && is_object(value.config) }
+
+  enabled  = length(filter(camera_data) -> |_key, value| { value.config.enabled == true })
+  disabled = length(filter(camera_data) -> |_key, value| { value.config.enabled == false })
+
+  .body = "frigate_camera_activity: " + to_string(enabled) + " enabled, " + to_string(disabled) + " disabled"
+  .timestamp = from_unix_timestamp(to_int!(.timestamp) , "seconds") ?? now()
+  .service_name = "frigate"
+
+} else {
+
+  .log_type  = "frigate_other"
+  .timestamp = now()
+  .service_name = "frigate"
+  .body = .topic + ": " + to_string(.message) ?? .topic
+}
+
+
+._timestamp = to_unix_timestamp(timestamp(.timestamp), unit: "milliseconds")
+.source_type = "mqtt"
+
+del(.message)

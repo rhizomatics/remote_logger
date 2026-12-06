@@ -1,3 +1,8 @@
+---
+icon: material/compass-outline
+description: Guiding principles for the design and implementation of Remote Logger, including what it intentionally not do.
+---
+
 # Design Principles
 
 The principles remote_logger is designed by. They start from the [Rhizomatics HQ policies](https://hq.rhizomatics.org.uk/policies/) that every
