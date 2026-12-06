@@ -7,6 +7,7 @@
 
 ## 📚 Documentation
 - Documentation reorganized with new 'help' and 'usage' sections
+- Example Frigate dashboard added for OpenObserve, with JSON source
 - New clear icon for app
 - Added new articles on debugging frigate, and using remote logger to help agents debug issues
 - The Frigate example remap keeps each camera's stats as a record of its own, and nested objects as one JSON field,

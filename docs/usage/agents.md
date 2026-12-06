@@ -5,14 +5,10 @@ description: Give an AI agent such as Claude read access to your logs, Home Assi
 ---
 # Log Access for Agents
 
-An AI agent, such as Claude Code, can find a problem across Home Assistant, MQTT and the logs of everything around
-them much faster than by hand, if it can search them itself. Give it a search over everything Remote Logger and
-Vector collect, and it can match a Home Assistant error to the device message and the container log line from the same
-second, then suggest the fix.
+An AI agent, such as Claude Code, can find a problem across Home Assistant, MQTT and the logs of everything around them much faster than by hand, if it can search them itself. Give it a search over everything Remote Logger and Vector collect, and it can match a Home Assistant error to the device message and the container log line from the same second, then suggest the fix.
 
 Those logs are also a record of your home: who was in, when doors opened, what the cameras saw. They can hold
-secrets too, such as a camera's RTSP address with its password in go2rtc's log lines. This page is one way to give
-an agent access while you stay in control of it:
+secrets too, such as a camera's RTSP address with its password in go2rtc's log lines. This page is one way to give an agent access while you stay in control of it:
 
 - **Its own accounts**: each service has an account made for agents, read-only where the service allows it. An
   OpenObserve user of its own, a non-admin Home Assistant user, an MQTT user that can only subscribe
@@ -102,6 +98,9 @@ away after.
 ## What to Send
 
 An agent can only find what was recorded, and searches faster when each record says what it's about.
+
+!!! tip
+    OpenTelemetry doesn't stop at logs - it can handle metrics and traces, and compatible logging stores / analytics like OpenObserve will accept these. One example in Home Assistant is using the EMQX OTel metrics support to get messaging statistics, or it could be CPU, network traffic etc (though this may take a lot more space and compute power to store usably).
 
 ### Home Assistant
 

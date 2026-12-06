@@ -21,6 +21,9 @@ and the ffmpeg error that started it. That's the kind of search an agent does we
 The setup here is a working one, running at home: OpenObserve stores the logs, and Vector does most of the work. It
 builds on the [OpenObserve with Vector example](examples/vector_openobserve/index.md).
 
+!!! info
+    There's also an [Example Frigate Dashboard](./dashboards.md) that uses this data.
+
 ## Home Assistant
 
 Set up Remote Logger to send OTLP to OpenObserve, as in [Log Aggregators](aggregators.md#openobserve). For Frigate,
