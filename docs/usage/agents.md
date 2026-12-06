@@ -127,9 +127,11 @@ With Vector subscribed to the broker:
 
 - Subscribe to topics that explain behaviour, such as events, availability and state changes, and leave out
   frequent telemetry that adds little
-- Parse each JSON payload into fields, and give each record a `service_name`, a `log_type` for the kind of message,
-  a short readable `body`, and the message's own time, as the [MQTT remap](examples/vector_openobserve/mqtt_to_json.md)
-  does for Frigate
+- Copy across only the fields worth searching by, rather than merging the whole payload into the record, and keep
+  any nested object as one JSON field, so the log store doesn't gain a column for every member. See
+  [A Column per Field, Not per Camera](frigate.md#a-column-per-field-not-per-camera)
+- Give each record a `service_name`, a `log_type` for the kind of message, a short readable `body`, and the message's
+  own time, as the [MQTT remap](examples/vector_openobserve/mqtt_to_json.md) does for Frigate
 - Keep messages the remap couldn't handle in a file, to see what it's missing
 
 An MQTT account for the agent, allowed only to subscribe, lets it read what's live too, such as the retained

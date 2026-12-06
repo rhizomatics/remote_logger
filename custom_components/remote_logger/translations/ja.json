@@ -23,7 +23,8 @@
           "token": "Authorizationヘッダー用アクセストークン",
           "headers": "追加ヘッダー",
           "path": "ログエンドポイントパス",
-          "client_timeout": "クライアントタイムアウト（秒）"
+          "client_timeout": "クライアントタイムアウト（秒）",
+          "query_url": "Web検索URL"
         },
         "data_description": {
           "host": "OTLPコレクターのホスト名またはIPアドレス。",
@@ -36,7 +37,8 @@
           "token": "任意のトークン。「Authorization」ヘッダーで送信されます。",
           "headers": "任意の追加HTTPヘッダー。「名前: 値」形式（例: stream-name: my-stream）。1エントリにつき1つ入力してください。",
           "path": "ログエンドポイントのhost:portに追加するパス（デフォルト: /v1/logs）。API固有のパスをプレフィックスとして追加できます（例: /api/otlp/v1/logs）。",
-          "client_timeout": "エンドポイントの応答を待つ秒数（1〜300、デフォルト: 10）。"
+          "client_timeout": "エンドポイントの応答を待つ秒数（1〜300、デフォルト: 10）。",
+          "query_url": "ログストア自身の検索ページのWebアドレス（任意）。例: OpenObserveのログページ。デバイスのページにリンクとして表示され、センサーのquery_url属性にもなります。"
         }
       },
       "reauth_otel": {
@@ -67,7 +69,8 @@
           "batch_max_size": "バッチ最大サイズ",
           "client_timeout": "クライアントタイムアウト（秒）",
           "strict_mode": "厳格な RFC 5424 モード",
-          "enterprise_number": "エンタープライズ番号（厳格モード）"
+          "enterprise_number": "エンタープライズ番号（厳格モード）",
+          "query_url": "Web検索URL"
         },
         "data_description": {
           "host": "syslogサーバーのホスト名またはIPアドレス。",
@@ -82,7 +85,8 @@
           "batch_max_size": "フラッシュ前にバッファするログレコードの最大数（1〜10000、デフォルト: 20）。",
           "client_timeout": "エンドポイントの応答を待つ秒数（1〜300、デフォルト: 10）。",
           "strict_mode": "syslog ネイティブの出力を送信します。Home Assistant のパラメーター名を RFC 5424 の制限内に短縮し、MSGID を 32 文字に切り詰め、プライベート SD-ID homeassistant@PEN を使用します。受信側がメッセージを拒否する場合（例: Grafana Alloy）に有効にしてください。",
-          "enterprise_number": "厳格モードの SD-ID homeassistant@PEN に使う任意の IANA プライベートエンタープライズ番号。既定値は Rhizomatics の PEN 67614 です。テスト用には、代わりに RFC 5612 のドキュメント用番号 32473 を使用できます。"
+          "enterprise_number": "厳格モードの SD-ID homeassistant@PEN に使う任意の IANA プライベートエンタープライズ番号。既定値は Rhizomatics の PEN 67614 です。テスト用には、代わりに RFC 5612 のドキュメント用番号 32473 を使用できます。",
+          "query_url": "ログストア自身の検索ページのWebアドレス（任意）。例: OpenObserveのログページ。デバイスのページにリンクとして表示され、センサーのquery_url属性にもなります。"
         }
       },
       "reconfigure_otel": {
@@ -99,7 +103,8 @@
           "token": "Authorizationヘッダー用アクセストークン",
           "headers": "追加ヘッダー",
           "path": "ログエンドポイントパス",
-          "client_timeout": "クライアントタイムアウト（秒）"
+          "client_timeout": "クライアントタイムアウト（秒）",
+          "query_url": "Web検索URL"
         },
         "data_description": {
           "host": "OTLPコレクターのホスト名またはIPアドレス。",
@@ -112,7 +117,8 @@
           "token": "任意のトークン。「Authorization」ヘッダーで送信されます。",
           "headers": "任意の追加HTTPヘッダー。「名前: 値」形式（例: stream-name: my-stream）。1エントリにつき1つ入力してください。",
           "path": "ログエンドポイントのhost:portに追加するパス（デフォルト: /v1/logs）。API固有のパスをプレフィックスとして追加できます（例: /api/otlp/v1/logs）。",
-          "client_timeout": "エンドポイントの応答を待つ秒数（1〜300、デフォルト: 10）。"
+          "client_timeout": "エンドポイントの応答を待つ秒数（1〜300、デフォルト: 10）。",
+          "query_url": "ログストア自身の検索ページのWebアドレス（任意）。例: OpenObserveのログページ。デバイスのページにリンクとして表示され、センサーのquery_url属性にもなります。"
         }
       },
       "reconfigure_syslog": {
@@ -131,7 +137,8 @@
           "batch_max_size": "バッチ最大サイズ",
           "client_timeout": "クライアントタイムアウト（秒）",
           "strict_mode": "厳格な RFC 5424 モード",
-          "enterprise_number": "エンタープライズ番号（厳格モード）"
+          "enterprise_number": "エンタープライズ番号（厳格モード）",
+          "query_url": "Web検索URL"
         },
         "data_description": {
           "host": "syslogサーバーのホスト名またはIPアドレス。",
@@ -146,7 +153,8 @@
           "batch_max_size": "フラッシュ前にバッファするログレコードの最大数（1〜10000、デフォルト: 20）。",
           "client_timeout": "エンドポイントの応答を待つ秒数（1〜300、デフォルト: 10）。",
           "strict_mode": "syslog ネイティブの出力を送信します。Home Assistant のパラメーター名を RFC 5424 の制限内に短縮し、MSGID を 32 文字に切り詰め、プライベート SD-ID homeassistant@PEN を使用します。受信側がメッセージを拒否する場合（例: Grafana Alloy）に有効にしてください。",
-          "enterprise_number": "厳格モードの SD-ID homeassistant@PEN に使う任意の IANA プライベートエンタープライズ番号。既定値は Rhizomatics の PEN 67614 です。テスト用には、代わりに RFC 5612 のドキュメント用番号 32473 を使用できます。"
+          "enterprise_number": "厳格モードの SD-ID homeassistant@PEN に使う任意の IANA プライベートエンタープライズ番号。既定値は Rhizomatics の PEN 67614 です。テスト用には、代わりに RFC 5612 のドキュメント用番号 32473 を使用できます。",
+          "query_url": "ログストア自身の検索ページのWebアドレス（任意）。例: OpenObserveのログページ。デバイスのページにリンクとして表示され、センサーのquery_url属性にもなります。"
         }
       },
       "common": {
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "状態変化オプションは1つだけ選択してください。",
       "tls_requires_tcp": "TLS は TCP でのみ利用できます。TCP を選ぶか、TLS をオフにしてください。",
       "invalid_tls_files": "TLS の証明書または鍵ファイルを読み込めませんでした。パスと、PEM ファイルであることを確認してください。",
-      "unknown": "予期しないエラーが発生しました。"
+      "unknown": "予期しないエラーが発生しました。",
+      "invalid_query_url": "http:// または https:// で始まる完全なWebアドレスを入力してください。"
     },
     "abort": {
       "already_configured": "このエンドポイントはすでに設定済みです。",

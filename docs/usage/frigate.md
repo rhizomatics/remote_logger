@@ -10,7 +10,7 @@ A Frigate problem usually shows in three places at once, and each tells part of 
 | Source | What it shows | How it gets to the log store |
 |---|---|---|
 | Home Assistant | The Frigate integration's warnings and errors, camera entities going `unavailable`, automations and notifications that ran | Remote Logger, over OTLP |
-| Frigate's MQTT messages | What Frigate detected and reviewed, and every few seconds its `frigate/stats`: frames per second for each camera, detector speed, CPU use | Vector, subscribed to the broker |
+| Frigate's MQTT messages | What Frigate detected and reviewed, and every minute or so its `frigate/stats`: frames per second for each camera, and detector speed | Vector, subscribed to the broker |
 | Frigate's own logs | ffmpeg failing to read a stream, the watchdog restarting it, go2rtc refusing a connection, config errors at start-up | Vector, from the Docker logs |
 
 With all three in one log store, a question such as *why was the back yard camera offline last night?* is a single
@@ -37,8 +37,8 @@ these [event settings](../configuration.md#event-settings) help:
 
 Vector subscribes to the MQTT broker Frigate publishes to, and turns each message into a log record with
 [an MQTT remap](examples/vector_openobserve/mqtt_to_json.md). The remap gives each record a `log_type`, such as
-`frigate_event`, `frigate_review` or `frigate_stats`, a `service_name` of `frigate`, a readable `body`, the camera, and a
-timestamp from Frigate's own time.
+`frigate_event`, `frigate_review`, `frigate_stats` or `frigate_camera_stats`, a `service_name` of `frigate`, a readable
+`body`, the camera, and a timestamp from Frigate's own time.
 
 These are the parts of `vector.yaml` to add to the example's. Vector fills each `${...}` from its environment, so
 the passwords can stay out of the file:
@@ -78,7 +78,7 @@ sinks:
     compression: "none"
     encoding:
       codec: "json"
-  # plain JSON rather than OTLP, so each field of Frigate's message becomes a field in OpenObserve
+  # plain JSON rather than OTLP, so each field the remap sets becomes a field in OpenObserve
   openobserve_raw:
     type: http
     inputs:
@@ -110,14 +110,28 @@ Give Vector its own MQTT user, allowed only to subscribe to `frigate/#`.
 
 Choose topics by what they explain:
 
-- `frigate/stats` matters most for faults. OpenObserve flattens its nested fields with `_`, so each camera's
-  `camera_fps`, `process_fps`, `skipped_fps` and `detection_fps` become fields such as
-  `cameras_back_yard_camera_fps`, next to each detector's `inference_speed`. A `camera_fps` of 0 means no video
-  from the camera, a rising `skipped_fps` means detection can't keep up. The stats have no top-level timestamp, so
-  the remap dates them from `service.last_updated`
+- `frigate/stats` matters most for faults. The remap makes a `frigate_camera_stats` record for each camera, with its
+  `camera`, `camera_fps`, `process_fps`, `skipped_fps` and `detection_fps`, and a `frigate_stats` record with
+  Frigate's version and uptime, and its `detectors`, each with its `inference_speed`, as JSON. A `camera_fps` of 0
+  means no video from the camera, a rising `skipped_fps` means detection can't keep up. The stats have no top-level
+  timestamp, so the remap dates them from `service.last_updated`
 - `frigate/events` and `frigate/reviews` show detection working, or not, and are what notifications are built from.
 - `frigate/camera_activity` and the per-camera topics, such as `frigate/<camera>/person`, are frequent and add little
   that the others don't, so they're left out.
+
+### A Column per Field, Not per Camera
+
+OpenObserve makes a column of every field it's sent, and flattens a nested object into a column for each of its
+members. Merging a whole MQTT payload into the record makes a column for every camera in Frigate's stats, and one for
+every member of each event's `before` and `after`: hundreds in all, which slow searches and can reach OpenObserve's
+limits. The remap avoids that, in a way that suits any MQTT source:
+
+1. Parse the payload into a local variable, `msg, err = parse_json(.message)`, rather than merging it into the
+   record, so nothing from it becomes a column unless the remap says so
+2. Copy across only the fields worth searching by, one at a time, such as `.camera = string!(msg.after.camera)`
+3. Keep any nested object still worth having as one JSON string, such as `.after = encode_json(msg.after)`
+4. Where an object is keyed by name, as Frigate's stats are by camera, make a record for each, all with the same
+   fields: when a remap sets the record to a list, Vector sends each item as a record of its own
 
 ## Frigate's Own Logs
 
@@ -148,8 +162,8 @@ WHERE service_name = 'frigate' AND source_type = 'docker_logs' AND str_match(bod
 ORDER BY _timestamp DESC
 
 -- the camera's frame rate over the same time
-SELECT _timestamp, cameras_back_yard_camera_fps, cameras_back_yard_skipped_fps FROM "default"
-WHERE log_type = 'frigate_stats'
+SELECT _timestamp, camera_fps, skipped_fps FROM "default"
+WHERE log_type = 'frigate_camera_stats' AND camera = 'back_yard'
 ORDER BY _timestamp DESC
 ```
 
@@ -161,7 +175,7 @@ cause:
 | ffmpeg errors for one camera, `camera_fps` 0, the watchdog restarting it | The camera dropped its stream, or ffmpeg can't read it | The camera's `ffmpeg.inputs`, and its `input_args` preset, such as `preset-rtsp-restream` when reading through go2rtc |
 | go2rtc errors for a stream, then ffmpeg errors for its camera | go2rtc can't reach the camera: wrong address or password, or the camera allows too few connections | `go2rtc.streams`, and the camera's input reading that stream by the same name |
 | ffmpeg errors for every camera at once | A hardware acceleration preset that doesn't match the host | `ffmpeg.hwaccel_args` |
-| `skipped_fps` climbing, `inference_speed` high | The detector can't keep up | The detector, or each camera's `detect.fps` and resolution |
+| `skipped_fps` climbing, the detector's `inference_speed` high | The detector can't keep up | The detector, or each camera's `detect.fps` and resolution |
 | Config errors right after a start | A setting Frigate no longer accepts after an upgrade | The setting named in the error |
 | Home Assistant's Frigate entities `unavailable`, nothing wrong in Frigate's logs | Home Assistant can't reach Frigate, or MQTT is down | The Frigate integration, and the broker |
 
@@ -179,3 +193,25 @@ A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/de
 is planned for Camera AutoNotify: a periodic check, written up by a Home Assistant AI Task, of Frigate's config, its
 Frigate and go2rtc logs, and Home Assistant's own warnings, for the config problems that otherwise go unnoticed
 for days.
+
+## Supernotify's Notification Archive
+
+Camera AutoNotify sends its notifications through [Supernotify](https://supernotify.rhizomatics.org.uk), which can
+[archive](https://supernotify.rhizomatics.org.uk/configuration/archiving/) a record of each one: what it said, who it
+went to, which deliveries were chosen and why, who was home, and what happened to each delivery, errors included.
+That answers what the other sources can't, such as *why didn't my phone get the alert for that car?*
+
+The archive can go to the log store two ways:
+
+- **As Home Assistant events**: turn on archiving in Supernotify's options, choose which outcomes fire an event with
+  *Event selection*, such as `ALL`, or just `ERROR` and `NO_DELIVERY`, and add the event, `supernotification` unless
+  renamed, to Remote Logger's **Custom events**. Keep **Serialize event data into log body** on, so each record is one
+  JSON body rather than a column per field, and exclude the event from Home Assistant's recorder if it's only wanted
+  in the log store
+- **As MQTT messages**: set the archive's MQTT topic, and add it to Vector's MQTT source, with a remap that keeps the
+  notification as one JSON field, as the Frigate remap does with `after`
+
+For the full story of a notification, including its `debug_trace` of every scenario and delivery decision, set the
+archive's *Diagnostics* to the outcomes being looked into, or switch on debug mode with `debug: true`, either in a
+notification's `data` or on one of Supernotify's deliveries. Debug records are much larger, so switch it off again once
+the fault is found.

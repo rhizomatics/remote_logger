@@ -10,7 +10,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
-from .const import DOMAIN
+from .const import CONF_QUERY_URL, DOMAIN
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -96,6 +96,7 @@ class LoggerEntity(SensorEntity):
         description: RemoteLoggerDiagnosticEntityDescription,
         device_info: DeviceInfo,
         entry_id: str,
+        query_url: str | None = None,
     ) -> None:
         super().__init__()
         self._exporter: LogExporter = exporter
@@ -103,6 +104,7 @@ class LoggerEntity(SensorEntity):
         # entry_id, not the user-editable entry title, so renaming the entry keeps the same entities
         self._attr_unique_id = f"{entry_id}_{description.key}"
         self._attr_device_info = device_info
+        self._query_url = query_url
 
     @property
     def native_value(self) -> str | int | float | None:  # pyright: ignore[reportIncompatibleVariableOverride]
@@ -112,7 +114,11 @@ class LoggerEntity(SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleVariableOverride]
         """Entity state attributes."""
-        return self.entity_description.attr_fn(self._exporter)
+        attributes = self.entity_description.attr_fn(self._exporter)
+        if self._query_url:
+            # for dashboards and templates to link to the destination's search page
+            attributes["query_url"] = self._query_url
+        return attributes
 
 
 async def async_setup_entry(
@@ -122,13 +128,16 @@ async def async_setup_entry(
 ) -> None:
     """Set up remote_logger sensors from a config entry."""
     exporter: LogExporter = entry.runtime_data.exporter
+    # None, not "", when cleared: the device registry refuses an empty link, and None removes an old one
+    query_url: str | None = entry.data.get(CONF_QUERY_URL) or None
     device_info = DeviceInfo(
         entry_type=DeviceEntryType.SERVICE,
         identifiers={(DOMAIN, entry.entry_id)},
         manufacturer="Rhizomatics",
         name=f"{exporter.name} Remote Logger",
+        configuration_url=query_url,
     )
-    async_add_entities(LoggerEntity(exporter, description, device_info, entry.entry_id) for description in SENSORS)
+    async_add_entities(LoggerEntity(exporter, description, device_info, entry.entry_id, query_url) for description in SENSORS)
 
     # Remove any disabled duplicate devices for this config entry that are not
     # the canonical one (identified by entry.entry_id). These can accumulate

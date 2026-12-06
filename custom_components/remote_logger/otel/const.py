@@ -6,6 +6,7 @@ from custom_components.remote_logger.const import (
     CONF_BATCH_MAX_SIZE,
     CONF_CLIENT_TIMEOUT,
     CONF_ENCODING,
+    CONF_QUERY_URL,
     CONF_RESOURCE_ATTRIBUTES,
     CONF_USE_TLS,
     DEFAULT_BATCH_MAX_SIZE,
@@ -72,6 +73,8 @@ OTEL_DATA_SCHEMA = vol.Schema({
     vol.Optional(CONF_HEADERS, default=[]): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
     vol.Optional(CONF_PATH, default=OTLP_LOGS_PATH): str,
     vol.Optional(CONF_CLIENT_TIMEOUT, default=DEFAULT_CLIENT_TIMEOUT): vol.All(int, vol.Range(min=1, max=300)),
+    # Web address of the log store's own search page, for a link from Home Assistant
+    vol.Optional(CONF_QUERY_URL): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.URL)),
 })
 
 REAUTH_OTEL_DATA_SCHEMA = vol.Schema({

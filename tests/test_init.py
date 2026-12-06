@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.remote_logger.config_flow import OtelLogsConfigFlow
@@ -383,4 +384,51 @@ class TestConnectionOptionsMigration:
         assert entry.data["host"] == "optshost"
         assert entry.data["facility"] == "local7"
         assert entry.options == {CONF_LOG_HA_LIFECYCLE: False}
+        await hass.config_entries.async_unload(entry.entry_id)
+
+
+class TestQueryUrl:
+    """A destination's web query URL is its device's link, and an attribute of its sensors."""
+
+    URL = "http://openobserve.local:5080/web/logs"
+
+    @pytest.fixture(autouse=True)
+    def auto_enable_custom_integrations(self, enable_custom_integrations: None) -> None:
+        """Allow Home Assistant to load the integration from custom_components."""
+
+    async def _set_up(self, hass: HomeAssistant, mock_entry_otel: MagicMock, **data: Any) -> MockConfigEntry:
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            entry_id="abc123",
+            title="OTLP @ localhost:4318",
+            data={**mock_entry_otel.data, CONF_EVENT_BASED_LOGGING: True, **data},
+        )
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        return entry
+
+    def _posting_errors_attributes(self, hass: HomeAssistant) -> dict[str, Any]:
+        entity_id = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, "abc123_posting_errors")
+        assert entity_id is not None
+        state = hass.states.get(entity_id)
+        assert state is not None
+        return dict(state.attributes)
+
+    async def test_device_link_and_sensor_attribute(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
+        entry = await self._set_up(hass, mock_entry_otel, query_url=self.URL)
+        device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "abc123"), "abc123")
+        assert device is not None
+        assert device.configuration_url == self.URL
+        assert self._posting_errors_attributes(hass)["query_url"] == self.URL
+        await hass.config_entries.async_unload(entry.entry_id)
+
+    async def test_nothing_without_url(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
+        entry = await self._set_up(hass, mock_entry_otel)
+        device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "abc123"), "abc123")
+        assert device is not None
+        assert device.configuration_url is None
+        assert "query_url" not in self._posting_errors_attributes(hass)
         await hass.config_entries.async_unload(entry.entry_id)

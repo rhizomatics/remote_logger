@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -118,7 +118,7 @@ OTEL टैक्सोनॉमी OTEL और Syslog दोनों के �
 
 लॉग गतिविधि और लॉग संदेश उत्पन्न करने या उन्हें दूरस्थ सर्वर पर पोस्ट करने में होने वाली त्रुटियों की निगरानी के लिए Home Assistant सेंसर बनाए और अपडेट किए जाते हैं। **लॉग इवेंट** और **पोस्टिंग** काउंटर लगभग हर अपडेट पर बदलते हैं, इसलिए वे डिफ़ॉल्ट रूप से बंद रहते हैं; ज़रूरत हो तो उन्हें Remote Logger डिवाइस पर चालू करें।
 
-अगर लॉग नहीं पहुँच रहे हैं, तो [समस्या निवारण](https://remote-logger.rhizomatics.org.uk/troubleshooting/) देखें, जिसमें ज्ञात सीमाएँ भी दी गई हैं।
+अगर लॉग नहीं पहुँच रहे हैं, तो [समस्या निवारण](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/) देखें, जिसमें ज्ञात सीमाएँ भी दी गई हैं।
 
 ![डायग्नोस्टिक एंटिटी](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 
