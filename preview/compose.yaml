@@ -1,0 +1,81 @@
+# Home Assistant with this checkout's Remote Logger, sending to an OpenObserve of its own, for UI
+# testing and previews, and ha_repl_server for agent access to the running instance with ha-repl -
+# see docs/developer/preview.md.
+#
+#   preview/compose.sh up -d     # then http://localhost:9124, as alice/preview
+#   preview/compose.sh down
+#
+# The component is mounted read-only, so a restart of the container picks up code changes.
+# HA_VERSION picks the Home Assistant image tag, e.g. HA_VERSION=2026.6 for the oldest supported.
+# PREVIEW_HOST is the name or address a browser reaches the preview by, for the web query URL.
+name: remote-logger-preview
+
+x-homeassistant-image: &homeassistant-image ghcr.io/home-assistant/home-assistant:${HA_VERSION:-stable}
+
+services:
+  # installs the ha_repl_server release into the preview config before Home Assistant starts
+  ha-repl-server:
+    image: *homeassistant-image
+    restart: "no"
+    environment:
+      HA_REPL_VERSION: ${HA_REPL_VERSION:-1.0.3}
+    volumes:
+      - ./homeassistant:/config
+    entrypoint: ["python3", "-c"]
+    command:
+      - |
+        import io, os, shutil, urllib.request, zipfile
+        version = os.environ["HA_REPL_VERSION"]
+        target = "/config/custom_components/ha_repl_server"
+        marker = os.path.join(target, ".version")
+        if os.path.exists(marker) and open(marker).read() == version:
+            raise SystemExit(0)
+        url = f"https://github.com/rhizomatics/homeassistant-repl/releases/download/v{version}/ha_repl_server.zip"
+        archive = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url).read()))
+        shutil.rmtree(target, ignore_errors=True)
+        archive.extractall(target)
+        open(marker, "w").write(version)
+        print("Installed ha_repl_server", version)
+
+  # the log store Remote Logger sends to, with its own search page for the web query URL
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:${OPENOBSERVE_VERSION:-latest}
+    restart: "no"
+    ports:
+      - "${OPENOBSERVE_PORT:-5080}:5080"
+    environment:
+      ZO_ROOT_USER_EMAIL: preview@example.com
+      ZO_ROOT_USER_PASSWORD: Preview-logs-1
+      ZO_DATA_DIR: /data
+      RUST_LOG: warn
+    volumes:
+      - ./homeassistant/.openobserve:/data
+
+  homeassistant:
+    image: *homeassistant-image
+    restart: "no"
+    depends_on:
+      ha-repl-server:
+        condition: service_completed_successfully
+      openobserve:
+        condition: service_started
+    ports:
+      - "${HA_PORT:-9124}:8123"
+    environment:
+      TZ: ${TZ:-Europe/London}
+    volumes:
+      - ./homeassistant:/config
+      - ../custom_components/remote_logger:/config/custom_components/remote_logger:ro
+
+  # sets a fresh preview up, sending to OpenObserve, see seed.py - nothing once it has been
+  seed:
+    image: *homeassistant-image
+    restart: "no"
+    depends_on:
+      - homeassistant
+    environment:
+      QUERY_URL: http://${PREVIEW_HOST:-localhost}:${OPENOBSERVE_PORT:-5080}/web/logs?org_identifier=default
+    volumes:
+      - ./seed.py:/preview/seed.py:ro
+      - ./homeassistant:/preview/homeassistant
+    entrypoint: ["python3", "/preview/seed.py", "--url", "http://homeassistant:8123"]
