@@ -419,16 +419,14 @@ class TestQueryUrl:
 
     async def test_device_link_and_sensor_attribute(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
         entry = await self._set_up(hass, mock_entry_otel, query_url=self.URL)
-        device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "abc123"), "abc123")
-        assert device is not None
+        [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
         assert device.configuration_url == self.URL
         assert self._posting_errors_attributes(hass)["query_url"] == self.URL
         await hass.config_entries.async_unload(entry.entry_id)
 
     async def test_nothing_without_url(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
         entry = await self._set_up(hass, mock_entry_otel)
-        device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "abc123"), "abc123")
-        assert device is not None
+        [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
         assert device.configuration_url is None
         assert "query_url" not in self._posting_errors_attributes(hass)
         await hass.config_entries.async_unload(entry.entry_id)
