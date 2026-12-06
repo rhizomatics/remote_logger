@@ -11,7 +11,7 @@ dependencies = [
 
 [dependency-groups]
 dev=[
-    "pytest==9.0.3",
+    "pytest>=9.0.0",
     "pytest-cov",
     "pytest-homeassistant>=2026.11.0",
     "pytest-timeout>=2.4.0,<3.0.0", # was a dependency of pytest-homeassistant-custom-component
@@ -152,6 +152,7 @@ skip = "./.*,*.csv,*.json,uv.lock,./htmlcov,./junit,./site,cov.xml,./README.??.m
 quiet-level = 2
 
 [tool.uv]
+prerelease = "disallow"
 exclude-newer = "7 days"
 exclude-newer-package = { uv = "2 days", homeassistant = "2 days", pytest-homeassistant = "2 days", hass-nabucasa = "2 days" }
 add-bounds = "major"
