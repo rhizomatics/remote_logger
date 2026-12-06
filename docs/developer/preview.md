@@ -17,8 +17,11 @@ container instead, for dev machines with no container runtime of their own. See 
 
 ```bash
 mise run preview-start          # in the Incus container
+mise run preview-start --open   # the same, then open Home Assistant in the browser once it's seeded
 preview/compose.sh up -d        # or here, with Docker or podman
 ```
+
+`mise run preview-open` opens it at any time, and `preview-branch` and `preview-rebuild` take `--open` too.
 
 The first start seeds it, once Home Assistant is up, which takes a minute or so: `preview/compose.sh logs seed` says
 when it's done. Then log in to Home Assistant on port 9124 as `alice`, the admin, or `bob`, both with the password
