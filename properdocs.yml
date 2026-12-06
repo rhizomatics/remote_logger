@@ -40,6 +40,7 @@ hooks:
   # heading anchors match GitHub (incl. non-ASCII), so translated README links work
   - docs_hooks/slugs.py
   - docs_hooks/llmstxt_hooks.py
+  - docs_hooks/child_pills.py
 
 plugins:
   - search
@@ -62,15 +63,21 @@ plugins:
           - index.md: Overview, installation, configuration and supported protocols
           - configuration.md: Every connection and event setting, with defaults, and how logs are batched and sent
         Guides:
-          - events.md: Logging Home Assistant events as well as log records
-          - aggregators.md: Log aggregators known to work with Syslog and OTLP
-          - security.md: What is exported, protecting it in transit, and who can use the actions
-          - troubleshooting.md: Known limitations, and what to check when logs don't arrive
+          - usage/events.md: Logging Home Assistant events as well as log records
+          - usage/aggregators.md: Log aggregators known to work with Syslog and OTLP
+          - usage/frigate.md: Debugging Frigate from Home Assistant logs, Frigate's MQTT messages and Frigate's own logs
+          - usage/agents.md: Giving AI agents read access to logs, Home Assistant and MQTT through a lease, and what to send
+          - help/security.md: What is exported, protecting it in transit, and who can use the actions
+          - help/troubleshooting.md: Known limitations, and what to check when logs don't arrive
+          - help/faq.md: Frequently asked questions
+          - help/ai_help.md: How to use AI to help with Home Assistant logs and events
         Examples:
-          - examples/vector_openobserve/*.md
-          - examples/vector_greptimedb/*.md
+          - usage/examples/vector_openobserve/*.md
+          - usage/examples/vector_greptimedb/*.md
         Optional:
           - changelog.md: Release history
+          - developer/roadmap.md: Roadmap for future development
+          - developer/design_principles.md: Design principles and architecture
         Translations:
           - de/index.md: Overview in German
           - es/index.md: Overview in Spanish
@@ -84,8 +91,8 @@ plugins:
           - zh/index.md: Overview in Simplified Chinese
   - minify:
       minify_html: true
-  - git-revision-date-localized:
-      enable_creation_date: true
+  #- git-revision-date-localized:
+  #    enable_creation_date: true
   - coverage:
       page_path: developer/coverage
       html_report_dir: htmlcov

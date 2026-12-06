@@ -1,4 +1,5 @@
 ---
+icon: material/wrench-outline
 title: Troubleshooting
 description: Known limitations of Remote Logger, and what to check when logs don't arrive.
 ---
@@ -19,7 +20,7 @@ description: Known limitations of Remote Logger, and what to check when logs don
 * **TLS for Syslog needs TCP.** Syslog over UDP is always unencrypted.
 * **Delivery is best effort.** An OTLP batch that fails to send is dropped, Syslog over UDP has no
   acknowledgement, and at most 10000 records are held while the endpoint is unavailable. See
-  [Sending Logs](configuration.md#sending-logs).
+  [Sending Logs](../configuration.md#sending-logs).
 
 ## Setup Says It Can't Connect
 
@@ -43,7 +44,7 @@ collector is back.
 3. Enable the **Postings** sensor (it's disabled by default) to see whether batches are being sent at all.
 4. Call the **Last Log** action (`remote_logger.last_log`) to see the last payload that was sent.
 5. With *Use System Log events in place of Python root logger* on, check `fire_event: true` is set under
-   `system_log:` (see [Event Based Logging](index.md#event-based-logging)).
+   `system_log:` (see [Event Based Logging](../index.md#event-based-logging)).
 
 The Home Assistant log shows one warning when the endpoint becomes unavailable, and one info message when it can be
 reached again.

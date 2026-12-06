@@ -1,3 +1,8 @@
+---
+icon: material/road-variant
+description: Future plans and ideas for Remote Logger
+---
+
 # Roadmap
 
 ## Otel
@@ -8,6 +13,6 @@ May add metrics and traces
 
 Recent architecture discussion about bringing in OTel to HASS core
 
-## Marketing
+## Documentation
 
-Blog post on home log aggregation, for The Automated Home substack
+Blog post on home log aggregation, published on Home Tech Projects substack

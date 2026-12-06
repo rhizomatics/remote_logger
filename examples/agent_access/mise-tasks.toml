@@ -1,0 +1,92 @@
+# mise tasks for a lease on production secrets, in the global mise config (~/.config/mise/config.toml)
+#
+# You open a lease in your own terminal with the passphrase; an agent can't, since lease-start needs a
+# terminal. While it's open, the agent runs commands with one service's secrets through prod-run, which
+# redacts their values from the output. lease-status shows what's open and which secrets were read.
+#
+# fnox (as of 1.50.0) runs one daemon per profile set and global flags, so a read reaches the lease only
+# with exactly the set and flags that opened it: lease-start records the set in FNOX_LEASE_FILE, and
+# prod-run reuses it, narrowed to one service with `exec --only`.
+[env]
+FNOX_SECRETS = "{{ get_env(name='FNOX_SECRETS', default=env.HOME ~ '/.config/fnox/config.toml') }}"
+FNOX_LEASE_FILE = "{{ get_env(name='FNOX_LEASE_FILE', default=env.HOME ~ '/.local/state/fnox/lease-profiles') }}"
+
+[tasks.lease-start]
+description = "Break-glass: open a lease on production secrets (asks for the prod passphrase; run it yourself, not an agent)"
+usage = 'arg "<service>" var=#true help="one or more prod services, e.g. hass openobserve"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ ! -t 0 ]; then echo "lease-start needs a terminal: the maintainer runs it and types the passphrase" >&2; exit 1; fi
+eval "set -- $usage_service"
+profiles=$(for s in "$@"; do printf 'prod-%s,' "$s"; done); profiles=${profiles%,}
+mise run -q lease-end >/dev/null 2>&1 || true
+keys=$(for s in "$@"; do fnox -c "$FNOX_SECRETS" -P "prod-$s" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}'; done)
+[ -n "$keys" ] || { echo "No secrets defined for $profiles" >&2; exit 1; }
+# fnox exits 0 even when the identity fails to decrypt (secrets just come back empty), so its
+# exit code proves nothing: check every secret actually arrived (names only, values never printed).
+# shellcheck disable=SC2086  # one word per key
+if ! fnox -c "$FNOX_SECRETS" -P "$profiles" exec -- \
+    bash -c 'for k; do [ -n "${!k:-}" ] || { echo "not decrypted: $k" >&2; exit 97; }; done' bash $keys; then
+  mise run -q lease-end >/dev/null 2>&1 || true
+  echo "Lease NOT opened for $profiles: secrets did not decrypt (wrong or no passphrase?)" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$FNOX_LEASE_FILE")"; ( umask 077; echo "$profiles" > "$FNOX_LEASE_FILE" )
+echo "Lease open for: $profiles. Ends after the idle timeout, or with: mise run lease-end"
+'''
+
+[tasks.lease-end]
+description = "End every open lease: stop all fnox daemons and drop their cached secrets"
+run = '''
+#!/usr/bin/env bash
+set -uo pipefail
+# Each daemon is stopped by the binary that started it, with its own flags: after an upgrade that
+# changes fnox's daemon protocol (1.50.0 did), the new client can't reach an older daemon.
+n=0
+while read -r pid cmd; do
+  bin=${cmd%% *}; args=${cmd#* }; args=${args% daemon serve}
+  # shellcheck disable=SC2086  # the daemon's own flags, as it was started
+  # `daemon stop` exits 0 even when it reached no daemon, so check the process, and kill it if it's still there.
+  "$bin" -c "$FNOX_SECRETS" $args daemon stop >/dev/null 2>&1
+  for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null && sleep 0.5
+  kill -0 "$pid" 2>/dev/null || n=$((n+1))
+done < <(ps -U "$(id -u)" -o pid=,command= | grep -E '^ *[0-9]+ [^ ]*fnox .*daemon serve$')
+rm -f "$FNOX_LEASE_FILE"
+left=$(ps -U "$(id -u)" -o command= | grep -cE '^[^ ]*fnox .*daemon serve$')
+echo "Stopped $n fnox daemon(s); $left left running"
+[ "$left" -eq 0 ]
+'''
+
+[tasks.lease-status]
+description = "Is a lease open, which fnox daemons are running, and recent secret reads (names only)"
+run = '''
+#!/usr/bin/env bash
+if [ -f "$FNOX_LEASE_FILE" ]; then echo "Lease profiles: $(cat "$FNOX_LEASE_FILE")"; else echo "No lease recorded"; fi
+echo "fnox daemons:"; ps -U "$(id -u)" -o pid=,command= | grep -E 'fnox .*daemon serve$' | sed -E 's#[^ ]*/fnox ##; s# daemon serve$##; s#^#  #' || echo "  none"
+echo "Recent reads:"; fnox -c "$FNOX_SECRETS" audit 2>/dev/null | tail -8
+'''
+
+[tasks.prod-run]
+description = "Run a command with one prod service's secrets, from an open lease; output redacted"
+usage = '''
+arg "<service>" help="prod service, e.g. openobserve"
+arg "<command>" var=#true help="command and arguments, after --"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+svc=$usage_service; eval "set -- $usage_command"
+ask="the maintainer runs: mise run lease-start $svc"
+[ -f "$FNOX_LEASE_FILE" ] || { echo "No lease open for $svc ($ask)" >&2; exit 1; }
+profiles=$(cat "$FNOX_LEASE_FILE")
+case ",$profiles," in *",prod-$svc,"*) ;; *) echo "The open lease ($profiles) doesn't cover prod-$svc ($ask)" >&2; exit 1 ;; esac
+keys=$(fnox -c "$FNOX_SECRETS" -P "prod-$svc" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}')
+[ -n "$keys" ] || { echo "prod-$svc has no secrets" >&2; exit 1; }
+only=(); for k in $keys; do only+=(--only "$k"); done
+first=${keys%%$'\n'*}
+fnox -c "$FNOX_SECRETS" -P "$profiles" --non-interactive exec --redact "${only[@]}" -- \
+  bash -c '[ -n "${!1:-}" ] || { echo "Lease for $2 has ended or is not serving: $3" >&2; exit 97; }; shift 3; exec "$@"' \
+  bash "$first" "prod-$svc" "$ask" "$@"
+'''

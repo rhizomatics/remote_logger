@@ -1,3 +1,7 @@
+---
+icon: material/database-import
+description: Log aggregators known to work with Syslog and OTLP
+---
 # Log Aggregators
 
 There are many aggregators that will accept Syslog and OTLP (Otel Logging), some of which are open source, free for self-hosting and work well.
@@ -15,13 +19,13 @@ To configure the preferred OTLP logging, a few overrides are needed.
 
 Use the built-in configuration generator in OpenObserve, as below:
 
-![OpenObserve OTLP Configuration](./assets/images/openobserve_config.png){width=600}
+![OpenObserve OTLP Configuration](../assets/images/openobserve_config.png){width=600}
 
 OpenObserve has a non-default port, a non-default API end-point and needs additional headers.
 
 *Remote Logger* has options to support all of these, as in this example:
 
-![OpenObserve set up in HomeAssistant](./assets/images/openobserve_configflow.png){width=500}
+![OpenObserve set up in HomeAssistant](../assets/images/openobserve_configflow.png){width=500}
 
 Note that *Raw Basic* has been selected rather than *Basic* since the token provided by OpenObserve has already been encoded.
 

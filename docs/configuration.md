@@ -70,7 +70,7 @@ These are the same for both backends.
 | Custom events | (none) | Other Home Assistant event names to send, one per entry, for example `zha_event`. |
 | Suppress system_log_event as event name | on | Records from the system log are sent without an event name. Turn off when using Remote Logger as a general event recorder, so all event types can be told apart. |
 
-See [Events](events.md) for what each event group contains.
+See [Events](usage/events.md) for what each event group contains.
 
 ## Sending Logs
 

@@ -1,13 +1,13 @@
 ---
-title: Security
+icon: material/shield-lock-outline
+title: Cyber Security
 description: What Remote Logger sends out of Home Assistant, how to protect it on the way, and who can use its actions
 tags:
   - security
 ---
-# Security
+# Cyber Security
 
-Remote Logger copies logs and events out of Home Assistant to another system. That system, and the network in
-between, then hold whatever was in them, so it is worth choosing what is sent and how.
+Remote Logger copies logs and events out of Home Assistant to another system. That system, and the network in between, then hold whatever was in them, so it is worth choosing what is sent and how.
 
 To report a vulnerability, see the [security policy](https://github.com/rhizomatics/remote_logger/blob/main/SECURITY.md).
 
@@ -71,5 +71,5 @@ dashboard by a user who is not an administrator runs as that user, and can't cal
 ## The collector
 
 Whatever receives the logs should itself need a login, and should not be reachable from the internet. The
-[examples](examples/index.md) are starting points for a home network, not hardened deployments: set your own
+[examples](../usage/examples/index.md) are starting points for a home network, not hardened deployments: set your own
 passwords, pin image versions, and publish only the ports you use.
