@@ -29,6 +29,7 @@ Logs are posted over HTTP to `http(s)://<host>:<port><path>`.
 | Additional headers | (none) | Extra HTTP headers, one `Name: value` per entry, for example `stream-name: my-stream`. |
 | Logs endpoint path | `/v1/logs` | Path after `host:port`. Some services add a prefix, such as `/api/otlp/v1/logs`. |
 | Client timeout | `10` | Seconds to wait for the collector, from 1 to 300. |
+| Web query URL | (none) | Web address of the log store's own search page, such as OpenObserve's logs page. See [Web Query URL](#web-query-url). |
 
 If the collector answers HTTP 401 or 403, Home Assistant asks for a new token (re-authentication) and shows the
 entry as needing attention.
@@ -52,6 +53,19 @@ Messages use [RFC 5424](https://datatracker.ietf.org/doc/html/rfc5424) format. O
 | Client timeout | `10` | Seconds to wait when connecting over TCP, from 1 to 300. |
 | Strict RFC 5424 mode | off | Syslog-native output for receivers that check messages closely, such as Grafana Alloy. See [Syslog](index.md#syslog). |
 | Enterprise number | `67614` | IANA Private Enterprise Number for the strict mode SD-ID `homeassistant@<number>`. 32473 (RFC 5612) can be used for testing. |
+| Web query URL | (none) | Web address of the syslog server's own search page, if it has one. See [Web Query URL](#web-query-url). |
+
+## Web Query URL
+
+The optional web query URL is where you go to search the logs, rather than where they're sent. It must be a full
+`http://` or `https://` address. Home Assistant shows it as a link on the entry's device page, and adds it as the
+`query_url` attribute of each of the entry's sensors, for dashboards and templates. A Markdown card, for example:
+
+```yaml
+type: markdown
+content: >-
+  [Search the logs]({{ state_attr('sensor.otlp_localhost_4318_remote_logger_posting_errors', 'query_url') }})
+```
 
 ## Event Settings
 
@@ -66,7 +80,7 @@ These are the same for both backends.
 | Home Assistant core activity | off | Service calls, automations triggered and scripts started. |
 | State changes, without attributes or context | off | Each state change with its old and new state only, and logbook entries. |
 | State changes | off | Each state change in full, and logbook entries. Choose only one of the two state change options. |
-| Serialize event data into log body | off | Puts the event data in the log body as JSON, keeping only `entity_id`, `domain` and `service` as attributes. Off, each data field is its own attribute, so a log database may make a column for every field. |
+| Serialize event data into log body | on | Puts the event data in the log body as JSON, keeping only `entity_id`, `domain` and `service` as attributes. Off, each data field is its own attribute, so a log database may make a column for every field. Entries set up before this setting existed have it off until it's changed. |
 | Custom events | (none) | Other Home Assistant event names to send, one per entry, for example `zha_event`. |
 | Suppress system_log_event as event name | on | Records from the system log are sent without an event name. Turn off when using Remote Logger as a general event recorder, so all event types can be told apart. |
 

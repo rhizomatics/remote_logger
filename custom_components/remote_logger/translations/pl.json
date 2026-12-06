@@ -23,7 +23,8 @@
           "token": "Token dostępu dla nagłówka Authorization",
           "headers": "Dodatkowe nagłówki",
           "path": "Ścieżka punktu końcowego dzienników",
-          "client_timeout": "Limit czasu klienta (sekundy)"
+          "client_timeout": "Limit czasu klienta (sekundy)",
+          "query_url": "Adres URL wyszukiwania dzienników"
         },
         "data_description": {
           "host": "Nazwa hosta lub adres IP kolektora OTLP.",
@@ -36,7 +37,8 @@
           "token": "Opcjonalny token. Wysyłany w nagłówku 'Authorization'.",
           "headers": "Opcjonalne dodatkowe nagłówki HTTP w formacie 'Nazwa: wartość' (np. stream-name: my-stream). Wprowadź jeden nagłówek na wpis.",
           "path": "Ścieżka dołączana do host:port dla punktu końcowego dzienników (domyślnie: /v1/logs). Poprzedź dowolną ścieżką specyficzną dla API (np. /api/otlp/v1/logs).",
-          "client_timeout": "Liczba sekund oczekiwania na odpowiedź punktu końcowego (1-300, domyślnie: 10)."
+          "client_timeout": "Liczba sekund oczekiwania na odpowiedź punktu końcowego (1-300, domyślnie: 10).",
+          "query_url": "Opcjonalny adres strony wyszukiwania magazynu dzienników, na przykład strony dzienników OpenObserve. Wyświetlany jako link na stronie urządzenia i jako atrybut query_url jego czujników."
         }
       },
       "reauth_otel": {
@@ -67,7 +69,8 @@
           "batch_max_size": "Maksymalny rozmiar partii",
           "client_timeout": "Limit czasu klienta (sekundy)",
           "strict_mode": "Ścisły tryb RFC 5424",
-          "enterprise_number": "Numer przedsiębiorstwa (tryb ścisły)"
+          "enterprise_number": "Numer przedsiębiorstwa (tryb ścisły)",
+          "query_url": "Adres URL wyszukiwania dzienników"
         },
         "data_description": {
           "host": "Nazwa hosta lub adres IP serwera syslog.",
@@ -82,7 +85,8 @@
           "batch_max_size": "Maksymalna liczba rekordów dziennika w buforze przed wysłaniem (1-10000, domyślnie: 20).",
           "client_timeout": "Liczba sekund oczekiwania na odpowiedź punktu końcowego (1-300, domyślnie: 10).",
           "strict_mode": "Wysyła natywne dane syslog: nazwy parametrów Home Assistant skrócone do limitów RFC 5424, MSGID skrócony do 32 znaków i prywatny SD-ID homeassistant@PEN. Włącz, jeśli odbiorca odrzuca wiadomości (np. Grafana Alloy).",
-          "enterprise_number": "Opcjonalny IANA Private Enterprise Number dla SD-ID homeassistant@PEN w trybie ścisłym. Domyślnie 67614, PEN firmy Rhizomatics. Do testów można zamiast tego użyć 32473, numeru dokumentacyjnego z RFC 5612."
+          "enterprise_number": "Opcjonalny IANA Private Enterprise Number dla SD-ID homeassistant@PEN w trybie ścisłym. Domyślnie 67614, PEN firmy Rhizomatics. Do testów można zamiast tego użyć 32473, numeru dokumentacyjnego z RFC 5612.",
+          "query_url": "Opcjonalny adres strony wyszukiwania magazynu dzienników, na przykład strony dzienników OpenObserve. Wyświetlany jako link na stronie urządzenia i jako atrybut query_url jego czujników."
         }
       },
       "reconfigure_otel": {
@@ -99,7 +103,8 @@
           "token": "Token dostępu dla nagłówka Authorization",
           "headers": "Dodatkowe nagłówki",
           "path": "Ścieżka punktu końcowego dzienników",
-          "client_timeout": "Limit czasu klienta (sekundy)"
+          "client_timeout": "Limit czasu klienta (sekundy)",
+          "query_url": "Adres URL wyszukiwania dzienników"
         },
         "data_description": {
           "host": "Nazwa hosta lub adres IP kolektora OTLP.",
@@ -112,7 +117,8 @@
           "token": "Opcjonalny token. Wysyłany w nagłówku 'Authorization'.",
           "headers": "Opcjonalne dodatkowe nagłówki HTTP w formacie 'Nazwa: wartość' (np. stream-name: my-stream). Wprowadź jeden nagłówek na wpis.",
           "path": "Ścieżka dołączana do host:port dla punktu końcowego dzienników (domyślnie: /v1/logs). Poprzedź dowolną ścieżką specyficzną dla API (np. /api/otlp/v1/logs).",
-          "client_timeout": "Liczba sekund oczekiwania na odpowiedź punktu końcowego (1-300, domyślnie: 10)."
+          "client_timeout": "Liczba sekund oczekiwania na odpowiedź punktu końcowego (1-300, domyślnie: 10).",
+          "query_url": "Opcjonalny adres strony wyszukiwania magazynu dzienników, na przykład strony dzienników OpenObserve. Wyświetlany jako link na stronie urządzenia i jako atrybut query_url jego czujników."
         }
       },
       "reconfigure_syslog": {
@@ -131,7 +137,8 @@
           "batch_max_size": "Maksymalny rozmiar partii",
           "client_timeout": "Limit czasu klienta (sekundy)",
           "strict_mode": "Ścisły tryb RFC 5424",
-          "enterprise_number": "Numer przedsiębiorstwa (tryb ścisły)"
+          "enterprise_number": "Numer przedsiębiorstwa (tryb ścisły)",
+          "query_url": "Adres URL wyszukiwania dzienników"
         },
         "data_description": {
           "host": "Nazwa hosta lub adres IP serwera syslog.",
@@ -146,7 +153,8 @@
           "batch_max_size": "Maksymalna liczba rekordów dziennika w buforze przed wysłaniem (1-10000, domyślnie: 20).",
           "client_timeout": "Liczba sekund oczekiwania na odpowiedź punktu końcowego (1-300, domyślnie: 10).",
           "strict_mode": "Wysyła natywne dane syslog: nazwy parametrów Home Assistant skrócone do limitów RFC 5424, MSGID skrócony do 32 znaków i prywatny SD-ID homeassistant@PEN. Włącz, jeśli odbiorca odrzuca wiadomości (np. Grafana Alloy).",
-          "enterprise_number": "Opcjonalny IANA Private Enterprise Number dla SD-ID homeassistant@PEN w trybie ścisłym. Domyślnie 67614, PEN firmy Rhizomatics. Do testów można zamiast tego użyć 32473, numeru dokumentacyjnego z RFC 5612."
+          "enterprise_number": "Opcjonalny IANA Private Enterprise Number dla SD-ID homeassistant@PEN w trybie ścisłym. Domyślnie 67614, PEN firmy Rhizomatics. Do testów można zamiast tego użyć 32473, numeru dokumentacyjnego z RFC 5612.",
+          "query_url": "Opcjonalny adres strony wyszukiwania magazynu dzienników, na przykład strony dzienników OpenObserve. Wyświetlany jako link na stronie urządzenia i jako atrybut query_url jego czujników."
         }
       },
       "common": {
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "Wybierz tylko jedną opcję zmian stanu.",
       "tls_requires_tcp": "TLS jest dostępny tylko z TCP. Wybierz TCP albo wyłącz TLS.",
       "invalid_tls_files": "Nie udało się odczytać plików certyfikatu lub klucza TLS. Sprawdź ścieżki i czy są to pliki PEM.",
-      "unknown": "Wystąpił nieoczekiwany błąd."
+      "unknown": "Wystąpił nieoczekiwany błąd.",
+      "invalid_query_url": "Wpisz pełny adres internetowy zaczynający się od http:// lub https://."
     },
     "abort": {
       "already_configured": "Ten punkt końcowy jest już skonfigurowany.",

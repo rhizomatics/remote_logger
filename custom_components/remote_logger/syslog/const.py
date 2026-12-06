@@ -8,6 +8,7 @@ from custom_components.remote_logger.const import (
     CONF_CLIENT_TIMEOUT,
     CONF_ENTERPRISE_NUMBER,
     CONF_FACILITY,
+    CONF_QUERY_URL,
     CONF_STRICT_MODE,
     CONF_TLS_CA_FILE,
     CONF_TLS_CLIENT_CERT,
@@ -114,4 +115,6 @@ SYSLOG_DATA_SCHEMA = vol.Schema({
     vol.Optional(CONF_STRICT_MODE, default=False): bool,
     # IANA Private Enterprise Number, giving a private SD-ID of homeassistant@<number> in strict mode
     vol.Optional(CONF_ENTERPRISE_NUMBER): vol.All(int, vol.Range(min=1)),
+    # Web address of the log store's own search page, for a link from Home Assistant
+    vol.Optional(CONF_QUERY_URL): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.URL)),
 })

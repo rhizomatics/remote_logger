@@ -23,7 +23,8 @@
           "token": "Token di accesso per l'intestazione Authorization",
           "headers": "Intestazioni aggiuntive",
           "path": "Percorso dell'endpoint dei log",
-          "client_timeout": "Timeout del client (secondi)"
+          "client_timeout": "Timeout del client (secondi)",
+          "query_url": "URL di ricerca web"
         },
         "data_description": {
           "host": "Nome host o indirizzo IP del collector OTLP.",
@@ -36,7 +37,8 @@
           "token": "Token opzionale. Inviato nell'intestazione 'Authorization'.",
           "headers": "Intestazioni HTTP aggiuntive opzionali nel formato 'Nome: valore' (es. stream-name: mio-stream). Inserire una intestazione per voce.",
           "path": "Percorso aggiunto a host:porta per l'endpoint dei log (predefinito: /v1/logs). Prefissare con qualsiasi percorso specifico dell'API (es. /api/otlp/v1/logs).",
-          "client_timeout": "Secondi di attesa della risposta dell'endpoint (1-300, predefinito: 10)."
+          "client_timeout": "Secondi di attesa della risposta dell'endpoint (1-300, predefinito: 10).",
+          "query_url": "Indirizzo web facoltativo della pagina di ricerca dell'archivio dei log, come la pagina dei log di OpenObserve. Mostrato come collegamento nella pagina del dispositivo e come attributo query_url dei suoi sensori."
         }
       },
       "reauth_otel": {
@@ -67,7 +69,8 @@
           "batch_max_size": "Dimensione massima del batch",
           "client_timeout": "Timeout del client (secondi)",
           "strict_mode": "Modalità RFC 5424 rigorosa",
-          "enterprise_number": "Numero enterprise (modalità rigorosa)"
+          "enterprise_number": "Numero enterprise (modalità rigorosa)",
+          "query_url": "URL di ricerca web"
         },
         "data_description": {
           "host": "Nome host o indirizzo IP del server syslog.",
@@ -82,7 +85,8 @@
           "batch_max_size": "Numero massimo di record di log nel buffer prima dell'invio (1-10000, predefinito: 20).",
           "client_timeout": "Secondi di attesa della risposta dell'endpoint (1-300, predefinito: 10).",
           "strict_mode": "Invia un output syslog nativo: nomi dei parametri di Home Assistant accorciati ai limiti di RFC 5424, MSGID troncato a 32 caratteri e un SD-ID privato homeassistant@PEN. Abilitare se il ricevitore rifiuta i messaggi (ad esempio Grafana Alloy).",
-          "enterprise_number": "IANA Private Enterprise Number opzionale per l'SD-ID homeassistant@PEN della modalità rigorosa. Predefinito 67614, il PEN di Rhizomatics. Per i test si può usare invece 32473, il numero di documentazione di RFC 5612."
+          "enterprise_number": "IANA Private Enterprise Number opzionale per l'SD-ID homeassistant@PEN della modalità rigorosa. Predefinito 67614, il PEN di Rhizomatics. Per i test si può usare invece 32473, il numero di documentazione di RFC 5612.",
+          "query_url": "Indirizzo web facoltativo della pagina di ricerca dell'archivio dei log, come la pagina dei log di OpenObserve. Mostrato come collegamento nella pagina del dispositivo e come attributo query_url dei suoi sensori."
         }
       },
       "reconfigure_otel": {
@@ -99,7 +103,8 @@
           "token": "Token di accesso per l'intestazione Authorization",
           "headers": "Intestazioni aggiuntive",
           "path": "Percorso dell'endpoint dei log",
-          "client_timeout": "Timeout del client (secondi)"
+          "client_timeout": "Timeout del client (secondi)",
+          "query_url": "URL di ricerca web"
         },
         "data_description": {
           "host": "Nome host o indirizzo IP del collector OTLP.",
@@ -112,7 +117,8 @@
           "token": "Token opzionale. Inviato nell'intestazione 'Authorization'.",
           "headers": "Intestazioni HTTP aggiuntive opzionali nel formato 'Nome: valore' (es. stream-name: mio-stream). Inserire una intestazione per voce.",
           "path": "Percorso aggiunto a host:porta per l'endpoint dei log (predefinito: /v1/logs). Prefissare con qualsiasi percorso specifico dell'API (es. /api/otlp/v1/logs).",
-          "client_timeout": "Secondi di attesa della risposta dell'endpoint (1-300, predefinito: 10)."
+          "client_timeout": "Secondi di attesa della risposta dell'endpoint (1-300, predefinito: 10).",
+          "query_url": "Indirizzo web facoltativo della pagina di ricerca dell'archivio dei log, come la pagina dei log di OpenObserve. Mostrato come collegamento nella pagina del dispositivo e come attributo query_url dei suoi sensori."
         }
       },
       "reconfigure_syslog": {
@@ -131,7 +137,8 @@
           "batch_max_size": "Dimensione massima del batch",
           "client_timeout": "Timeout del client (secondi)",
           "strict_mode": "Modalità RFC 5424 rigorosa",
-          "enterprise_number": "Numero enterprise (modalità rigorosa)"
+          "enterprise_number": "Numero enterprise (modalità rigorosa)",
+          "query_url": "URL di ricerca web"
         },
         "data_description": {
           "host": "Nome host o indirizzo IP del server syslog.",
@@ -146,7 +153,8 @@
           "batch_max_size": "Numero massimo di record di log nel buffer prima dell'invio (1-10000, predefinito: 20).",
           "client_timeout": "Secondi di attesa della risposta dell'endpoint (1-300, predefinito: 10).",
           "strict_mode": "Invia un output syslog nativo: nomi dei parametri di Home Assistant accorciati ai limiti di RFC 5424, MSGID troncato a 32 caratteri e un SD-ID privato homeassistant@PEN. Abilitare se il ricevitore rifiuta i messaggi (ad esempio Grafana Alloy).",
-          "enterprise_number": "IANA Private Enterprise Number opzionale per l'SD-ID homeassistant@PEN della modalità rigorosa. Predefinito 67614, il PEN di Rhizomatics. Per i test si può usare invece 32473, il numero di documentazione di RFC 5612."
+          "enterprise_number": "IANA Private Enterprise Number opzionale per l'SD-ID homeassistant@PEN della modalità rigorosa. Predefinito 67614, il PEN di Rhizomatics. Per i test si può usare invece 32473, il numero di documentazione di RFC 5612.",
+          "query_url": "Indirizzo web facoltativo della pagina di ricerca dell'archivio dei log, come la pagina dei log di OpenObserve. Mostrato come collegamento nella pagina del dispositivo e come attributo query_url dei suoi sensori."
         }
       },
       "common": {
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "Seleziona solo un'opzione di cambio stato.",
       "tls_requires_tcp": "TLS è disponibile solo con TCP. Scegli TCP o disattiva TLS.",
       "invalid_tls_files": "Impossibile leggere i file del certificato o della chiave TLS. Controlla i percorsi e che siano file PEM.",
-      "unknown": "Si è verificato un errore imprevisto."
+      "unknown": "Si è verificato un errore imprevisto.",
+      "invalid_query_url": "Inserisci un indirizzo web completo, che inizi con http:// o https://."
     },
     "abort": {
       "already_configured": "Questo endpoint è già configurato.",

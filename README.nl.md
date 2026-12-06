@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -122,7 +122,7 @@ Een goede combinatie is [Vector](https://vector.dev) en [GreptimeDb](https://gre
 
 Home Assistant-sensoren worden aangemaakt en bijgewerkt om logactiviteit te bewaken, plus eventuele fouten bij het genereren van logberichten of het plaatsen ervan op externe servers. De tellers **Loggebeurtenissen** en **Verzendingen** veranderen bij bijna elke update en zijn daarom standaard uitgeschakeld; schakel ze in op het Remote Logger-apparaat als je ze wilt gebruiken.
 
-Komen er geen logs aan, zie dan [Probleemoplossing](https://remote-logger.rhizomatics.org.uk/troubleshooting/), waar ook de bekende beperkingen staan.
+Komen er geen logs aan, zie dan [Probleemoplossing](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/), waar ook de bekende beperkingen staan.
 
 ![Diagnostische entiteiten](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 

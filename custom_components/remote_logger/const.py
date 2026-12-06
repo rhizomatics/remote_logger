@@ -14,6 +14,8 @@ BACKEND_SYSLOG = "syslog"
 
 # Common config entry data keys
 CONF_USE_TLS = "use_tls"
+# Web address of the destination's own search UI, as its device's link and a sensor attribute
+CONF_QUERY_URL = "query_url"
 
 # OTel-specific config keys
 CONF_RESOURCE_ATTRIBUTES = "resource_attributes"

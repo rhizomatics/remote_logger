@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -122,7 +122,7 @@ Una combinazione che funziona bene è [Vector](https://vector.dev) e [GreptimeDb
 
 Vengono create e aggiornate delle sensor di Home Assistant per monitorare l'attività dei log, oltre a eventuali errori nella generazione dei messaggi di log o nel loro invio ai server remoti. I contatori **Eventi di log** e **Invii** cambiano quasi a ogni aggiornamento, quindi sono disattivati per impostazione predefinita; si possono attivare sul dispositivo Remote Logger.
 
-Se i log non arrivano, vedere [Risoluzione dei problemi](https://remote-logger.rhizomatics.org.uk/troubleshooting/), che elenca anche le limitazioni note.
+Se i log non arrivano, vedere [Risoluzione dei problemi](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/), che elenca anche le limitazioni note.
 
 ![Entità diagnostiche](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 

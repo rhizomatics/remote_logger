@@ -1,3 +1,19 @@
+# 2.14.0
+
+## ✨ Enhancements
+- Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's
+  shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
+  See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/#web-query-url)
+
+## 📚 Documentation
+- Documentation reorganized with new 'help' and 'usage' sections
+- New clear icon for app
+- Added new articles on debugging frigate, and using remote logger to help agents debug issues
+- The Frigate example remap keeps each camera's stats as a record of its own, and nested objects as one JSON field,
+  rather than a column for every member; it also now finds recognized licence plates on events
+- The Configuration page gave **Serialize event data into log body** a default of off, when new entries have it on
+- Links from the READMEs and this changelog to pages moved in the reorganization
+
 # 2.13.0
 
 Remote Logger now meets Platinum, the highest level of the Home Assistant
@@ -11,7 +27,7 @@ for how each rule is met.
 - The **Log Events** and **Postings** sensors are disabled by default for new entries, since they change on most updates. Existing entries keep their sensors as they are
 - Icons for the diagnostic sensors and the actions
 - New [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/) page describing every setting with its default, and how logs are batched and sent
-- New [Troubleshooting](https://remote-logger.rhizomatics.org.uk/troubleshooting/) page, including the known limitations
+- New [Troubleshooting](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/) page, including the known limitations
 - The translated READMEs have the same additions as the English one
 
 ## 🐛 Bug fixes
@@ -27,7 +43,7 @@ for how each rule is met.
 # 2.12.0
 
 A security review of the integration and of how it is built and released. See the new
-[Security](https://remote-logger.rhizomatics.org.uk/security/) page for what is exported and how to protect it.
+[Security](https://remote-logger.rhizomatics.org.uk/help/security/) page for what is exported and how to protect it.
 
 ## 🚨 Breaking changes
 - The `last_log` and `flush` actions are now for administrators only. Automations, and scripts they start, are not affected

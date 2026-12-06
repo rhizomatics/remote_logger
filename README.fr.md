@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -122,7 +122,7 @@ Une combinaison qui fonctionne bien est [Vector](https://vector.dev) et [Greptim
 
 Des capteurs Home Assistant sont créés et mis à jour pour surveiller l'activité des journaux, ainsi que les erreurs éventuelles lors de la génération des messages de journal ou de leur envoi aux serveurs distants. Les compteurs **Événements de journal** et **Envois** changent à presque chaque mise à jour ; ils sont donc désactivés par défaut. Activez-les sur l'appareil Remote Logger si vous en avez besoin.
 
-Si les journaux n'arrivent pas, consultez [Dépannage](https://remote-logger.rhizomatics.org.uk/troubleshooting/), qui liste aussi les limitations connues.
+Si les journaux n'arrivent pas, consultez [Dépannage](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/), qui liste aussi les limitations connues.
 
 ![Entités de diagnostic](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 

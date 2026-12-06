@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -122,7 +122,7 @@ Uma combinação que funciona bem é [Vector](https://vector.dev) e [GreptimeDb]
 
 São criados e atualizados sensores do Home Assistant para monitorizar a atividade dos registos, bem como quaisquer erros na geração de mensagens de registo ou no seu envio para servidores remotos. Os contadores **Eventos de registo** e **Envios** mudam em quase todas as atualizações, por isso estão desativados por predefinição; ative-os no dispositivo Remote Logger se precisar deles.
 
-Se os registos não chegarem, consulte [Resolução de problemas](https://remote-logger.rhizomatics.org.uk/troubleshooting/), que também lista as limitações conhecidas.
+Se os registos não chegarem, consulte [Resolução de problemas](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/), que também lista as limitações conhecidas.
 
 ![Entidades de diagnóstico](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 

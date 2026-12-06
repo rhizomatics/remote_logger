@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -122,7 +122,7 @@ Dobrze działającą kombinacją jest [Vector](https://vector.dev) i [GreptimeDb
 
 Sensory Home Assistant są tworzone i aktualizowane w celu monitorowania aktywności dzienników oraz wszelkich błędów podczas generowania komunikatów dziennika lub wysyłania ich do zdalnych serwerów. Liczniki **Zdarzenia dziennika** i **Wysłania** zmieniają się niemal przy każdej aktualizacji, dlatego są domyślnie wyłączone; w razie potrzeby można je włączyć na urządzeniu Remote Logger.
 
-Jeśli dzienniki nie docierają, pomocna będzie sekcja [Rozwiązywanie problemów](https://remote-logger.rhizomatics.org.uk/troubleshooting/), w której wymieniono też znane ograniczenia.
+Jeśli dzienniki nie docierają, pomocna będzie sekcja [Rozwiązywanie problemów](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/), w której wymieniono też znane ograniczenia.
 
 ![Encje diagnostyczne](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 
