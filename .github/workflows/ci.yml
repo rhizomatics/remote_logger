@@ -107,7 +107,7 @@ jobs:
             python-version: "3.14"
             ha-override: "2026.10.*"
           # locked, with Home Assistant's own pytest-homeassistant
-          - ha-version: "2026.11"
+          - ha-version: "2026.12"
             python-version: "3.14"
 
     steps:
