@@ -76,6 +76,7 @@ plugins:
         Examples:
           - usage/examples/vector_openobserve/*.md
           - usage/examples/vector_greptimedb/*.md
+          - usage/examples/dashboards/*.md
         Optional:
           - changelog.md: Release history
           - developer/roadmap.md: Roadmap for future development
