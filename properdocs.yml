@@ -71,7 +71,6 @@ plugins:
         examples/vector_openobserve/syslog_to_otlp.md: usage/examples/vector_openobserve/syslog_to_otlp.md
         examples/vector_openobserve/vector.yaml.md: usage/examples/vector_openobserve/vector.yaml.md
   - pagetree
-  - optimize
   - meta-descriptions
   - tags
   - htmlproofer:
