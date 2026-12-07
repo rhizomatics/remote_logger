@@ -7,9 +7,10 @@
 }
 
 /* Child page pills, from docs_hooks/child_pills.py */
+/* one pill per line, each as tall as its description needs */
 .child-pills {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.6rem;
   margin: 1em 0;
 }
@@ -17,10 +18,10 @@
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.4rem 1.2rem 0.4rem 0.8rem;
+  padding: 0.5rem 1.2rem 0.5rem 0.8rem;
   border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 2rem;
-  max-width: 100%;
+  border-radius: 1.4rem;
+  width: 100%;
   box-sizing: border-box;
   color: var(--md-default-fg-color);
 }

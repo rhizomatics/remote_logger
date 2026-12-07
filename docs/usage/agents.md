@@ -104,7 +104,7 @@ An agent can only find what was recorded, and searches faster when each record s
 
 ### Home Assistant
 
-In Remote Logger's [event settings](../configuration.md#event-settings):
+In Remote Logger's [event settings](../configuration/events.md#event-settings):
 
 - **Minimum log level** of `INFO` puts start-up, reconnect and retry messages around each error, which often explain
   it. Use `WARNING` if the volume is too much for your log store

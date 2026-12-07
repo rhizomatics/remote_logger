@@ -63,10 +63,13 @@ plugins:
       sections:
         Getting started:
           - index.md: Overview, installation, configuration and supported protocols
-          - configuration.md: Every connection and event setting, with defaults, and how logs are batched and sent
+          - configuration/quick_start.md: Installing, adding an entry, and changing its settings later
+          - configuration/otel.md: Every OTLP connection setting, with defaults
+          - configuration/syslog.md: Every Syslog connection setting, with defaults
+          - configuration/events.md: Which log records and Home Assistant events are sent
         Guides:
           - usage/events.md: Logging Home Assistant events as well as log records
-          - usage/aggregators.md: Log aggregators known to work with Syslog and OTLP
+          - usage/logging_services.md: Log collectors, aggregators and stores known to work with Syslog and OTLP
           - usage/frigate.md: Debugging Frigate from Home Assistant logs, Frigate's MQTT messages and Frigate's own logs
           - usage/agents.md: Giving AI agents read access to logs, Home Assistant and MQTT through a lease, and what to send
           - help/security.md: What is exported, protecting it in transit, and who can use the actions
