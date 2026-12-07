@@ -1,6 +1,6 @@
 ---
 icon: material/cancel
-descriptions: Guidance on removing Remote Logger from Home Assistant
+description: Guidance on removing Remote Logger from Home Assistant
 ---
 
 # Removing Remote Logger
