@@ -12,6 +12,9 @@ There are a zillion possible solutions for capturing, analyzing, aggregating and
 * **Store** - Typically a database that holds the logs, and any column indexes or free text search indexes
 * **Analytics** - Query by SQL or similar, keyword search, graphing, counting etc
 
+!!! tip
+    Lots of self-hostable logging services can be found at [selfh.st](https://selfh.st/apps/?tag=Logs).
+
 ## Collectors
 
 This *Remote Logger* aims to be the best available collector for Home Assistant core.
