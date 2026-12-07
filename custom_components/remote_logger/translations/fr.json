@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "Configurer le point de terminaison OTLP",
-        "description": "Saisissez les informations de connexion de votre collecteur OpenTelemetry. Un enregistrement de journal de test sera envoyé pour vérifier la connexion : « {validation_message} ».",
+        "description": "Saisissez les informations de connexion de votre collecteur OpenTelemetry. Un enregistrement de journal de test sera envoyé pour vérifier la connexion : « {validation_message} ».\n\n[En savoir plus sur ces paramètres]({docs_url})",
         "data": {
           "host": "Hôte du collecteur",
           "port": "Port du collecteur",
@@ -55,7 +55,7 @@
       },
       "syslog": {
         "title": "Configurer le point de terminaison Syslog",
-        "description": "Saisissez les informations de connexion de votre serveur syslog RFC 5424.",
+        "description": "Saisissez les informations de connexion de votre serveur syslog RFC 5424.\n\n[En savoir plus sur ces paramètres]({docs_url})",
         "data": {
           "host": "Hôte du serveur syslog",
           "port": "Port du serveur syslog",
@@ -91,7 +91,7 @@
       },
       "reconfigure_otel": {
         "title": "Configurer le point de terminaison OTLP",
-        "description": "Mettez à jour les informations de connexion de votre collecteur OpenTelemetry. Un enregistrement de journal de test sera envoyé pour vérifier la connexion : « {validation_message} ».",
+        "description": "Mettez à jour les informations de connexion de votre collecteur OpenTelemetry. Un enregistrement de journal de test sera envoyé pour vérifier la connexion : « {validation_message} ».\n\n[En savoir plus sur ces paramètres]({docs_url})",
         "data": {
           "host": "Hôte du collecteur",
           "port": "Port du collecteur",
@@ -123,7 +123,7 @@
       },
       "reconfigure_syslog": {
         "title": "Configurer le point de terminaison Syslog",
-        "description": "Mettez à jour les informations de connexion de votre serveur syslog RFC 5424.",
+        "description": "Mettez à jour les informations de connexion de votre serveur syslog RFC 5424.\n\n[En savoir plus sur ces paramètres]({docs_url})",
         "data": {
           "host": "Hôte du serveur syslog",
           "port": "Port du serveur syslog",
@@ -159,7 +159,7 @@
       },
       "common": {
         "title": "Événements Home Assistant supplémentaires",
-        "description": "Abonnez-vous optionnellement aux événements Home Assistant au-delà des journaux système.",
+        "description": "Abonnez-vous optionnellement aux événements Home Assistant au-delà des journaux système.\n\n[En savoir plus sur ces paramètres]({docs_url})",
         "data": {
           "log_ha_event_body": "Sérialiser les données d'événement dans le corps du journal",
           "suppress_system_log_event_name": "Supprimer system_log_event comme nom d'événement",
@@ -215,7 +215,7 @@
     "step": {
       "events": {
         "title": "Événements Home Assistant supplémentaires",
-        "description": "Abonnez-vous optionnellement aux événements Home Assistant au-delà des journaux système.",
+        "description": "Abonnez-vous optionnellement aux événements Home Assistant au-delà des journaux système.\n\n[En savoir plus sur ces paramètres]({docs_url})",
         "data": {
           "log_ha_event_body": "Sérialiser les données d'événement dans le corps du journal",
           "suppress_system_log_event_name": "Supprimer system_log_event comme nom d'événement",
@@ -289,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Échec de l'authentification pour {endpoint}."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Destinations des journaux",
+      "endpoints_reachable": "Points de terminaison accessibles",
+      "posted_last_hour": "Envoyé sans erreur au cours de la dernière heure"
     }
   }
 }

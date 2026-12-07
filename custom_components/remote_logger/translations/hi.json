@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "OTLP एंडपॉइंट कॉन्फ़िगर करें",
-        "description": "अपने OpenTelemetry कलेक्टर के कनेक्शन विवरण दर्ज करें। कनेक्शन जाँचने के लिए एक परीक्षण लॉग रिकॉर्ड भेजा जाएगा: \"{validation_message}\"।",
+        "description": "अपने OpenTelemetry कलेक्टर के कनेक्शन विवरण दर्ज करें। कनेक्शन जाँचने के लिए एक परीक्षण लॉग रिकॉर्ड भेजा जाएगा: \"{validation_message}\"।\n\n[इन सेटिंग्स के बारे में और जानें]({docs_url})",
         "data": {
           "host": "कलेक्टर होस्ट",
           "port": "कलेक्टर पोर्ट",
@@ -55,7 +55,7 @@
       },
       "syslog": {
         "title": "Syslog एंडपॉइंट कॉन्फ़िगर करें",
-        "description": "अपने RFC 5424 syslog सर्वर के कनेक्शन विवरण दर्ज करें।",
+        "description": "अपने RFC 5424 syslog सर्वर के कनेक्शन विवरण दर्ज करें।\n\n[इन सेटिंग्स के बारे में और जानें]({docs_url})",
         "data": {
           "host": "Syslog सर्वर होस्ट",
           "port": "Syslog सर्वर पोर्ट",
@@ -91,7 +91,7 @@
       },
       "reconfigure_otel": {
         "title": "OTLP एंडपॉइंट कॉन्फ़िगर करें",
-        "description": "अपने OpenTelemetry कलेक्टर के कनेक्शन विवरण अपडेट करें। कनेक्शन जाँचने के लिए एक परीक्षण लॉग रिकॉर्ड भेजा जाएगा: \"{validation_message}\"।",
+        "description": "अपने OpenTelemetry कलेक्टर के कनेक्शन विवरण अपडेट करें। कनेक्शन जाँचने के लिए एक परीक्षण लॉग रिकॉर्ड भेजा जाएगा: \"{validation_message}\"।\n\n[इन सेटिंग्स के बारे में और जानें]({docs_url})",
         "data": {
           "host": "कलेक्टर होस्ट",
           "port": "कलेक्टर पोर्ट",
@@ -123,7 +123,7 @@
       },
       "reconfigure_syslog": {
         "title": "Syslog एंडपॉइंट कॉन्फ़िगर करें",
-        "description": "अपने RFC 5424 syslog सर्वर के कनेक्शन विवरण अपडेट करें।",
+        "description": "अपने RFC 5424 syslog सर्वर के कनेक्शन विवरण अपडेट करें।\n\n[इन सेटिंग्स के बारे में और जानें]({docs_url})",
         "data": {
           "host": "Syslog सर्वर होस्ट",
           "port": "Syslog सर्वर पोर्ट",
@@ -159,7 +159,7 @@
       },
       "common": {
         "title": "अतिरिक्त Home Assistant इवेंट",
-        "description": "सिस्टम लॉग संदेशों से परे Home Assistant इवेंट वैकल्पिक रूप से सब्सक्राइब करें।",
+        "description": "सिस्टम लॉग संदेशों से परे Home Assistant इवेंट वैकल्पिक रूप से सब्सक्राइब करें।\n\n[इन सेटिंग्स के बारे में और जानें]({docs_url})",
         "data": {
           "log_ha_event_body": "इवेंट डेटा को लॉग बॉडी में सीरियलाइज़ करें",
           "suppress_system_log_event_name": "इवेंट नाम के रूप में system_log_event को दबाएँ",
@@ -215,7 +215,7 @@
     "step": {
       "events": {
         "title": "अतिरिक्त Home Assistant इवेंट",
-        "description": "सिस्टम लॉग संदेशों से परे Home Assistant इवेंट वैकल्पिक रूप से सब्सक्राइब करें।",
+        "description": "सिस्टम लॉग संदेशों से परे Home Assistant इवेंट वैकल्पिक रूप से सब्सक्राइब करें।\n\n[इन सेटिंग्स के बारे में और जानें]({docs_url})",
         "data": {
           "custom_events": "कस्टम इवेंट नाम",
           "log_ha_event_body": "इवेंट डेटा को लॉग बॉडी में सीरियलाइज़ करें",
@@ -289,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "{endpoint} के लिए प्रमाणीकरण विफल रहा।"
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "लॉग गंतव्य",
+      "endpoints_reachable": "एंडपॉइंट पहुँच योग्य",
+      "posted_last_hour": "पिछले एक घंटे में बिना त्रुटि के भेजा गया"
     }
   }
 }

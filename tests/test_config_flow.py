@@ -28,6 +28,12 @@ from custom_components.remote_logger.const import (
 )
 from custom_components.remote_logger.otel.const import ENCODING_JSON, VALIDATION_MESSAGE
 
+# Each form links to its own settings page from its description: the ? on the dialog is the one
+# manifest documentation URL for every step
+OTEL_DOCS = "https://remote-logger.rhizomatics.org.uk/configuration/otel/"
+SYSLOG_DOCS = "https://remote-logger.rhizomatics.org.uk/configuration/syslog/"
+EVENTS_DOCS = "https://remote-logger.rhizomatics.org.uk/configuration/events/"
+
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
@@ -56,7 +62,7 @@ class TestOtelConfigFlow:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "otel"})
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "otel"
-        assert result["description_placeholders"] == {"validation_message": VALIDATION_MESSAGE}
+        assert result["description_placeholders"] == {"validation_message": VALIDATION_MESSAGE, "docs_url": OTEL_DOCS}
 
     async def test_step_otel_success(self, hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -78,6 +84,7 @@ class TestOtelConfigFlow:
             )
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "common"
+        assert result["description_placeholders"] == {"docs_url": EVENTS_DOCS}
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
             {
@@ -185,6 +192,7 @@ class TestSyslogConfigFlow:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "syslog"})
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "syslog"
+        assert result["description_placeholders"] == {"docs_url": SYSLOG_DOCS}
 
     async def test_step_syslog_success(self, hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -299,6 +307,7 @@ class TestOptionsFlow:
         result = await flow.async_step_init(None)
         assert result["type"] == FlowResultType.FORM  # pyright: ignore[reportTypedDictNotRequiredAccess]
         assert result["step_id"] == "events"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+        assert result["description_placeholders"] == {"docs_url": EVENTS_DOCS}  # pyright: ignore[reportTypedDictNotRequiredAccess]
         fields = {str(k) for k in result["data_schema"].schema}  # type: ignore
         assert not fields & {CONF_HOST, CONF_PORT, CONF_USE_TLS, "token", "encoding"}
 
@@ -455,6 +464,7 @@ class TestReconfigureFlow:
         result = await entry.start_reconfigure_flow(hass)
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "reconfigure_otel"
+        assert result["description_placeholders"] == {"validation_message": VALIDATION_MESSAGE, "docs_url": OTEL_DOCS}
         suggested = {k.schema: k.description["suggested_value"] for k in result["data_schema"].schema if k.description}
         assert suggested[CONF_HOST] == "localhost"
         assert suggested["headers"] == ["a: 1", "b: 2"]
@@ -519,6 +529,7 @@ class TestReconfigureFlow:
         entry.add_to_hass(hass)
         result = await entry.start_reconfigure_flow(hass)
         assert result["step_id"] == "reconfigure_syslog"
+        assert result["description_placeholders"] == {"docs_url": SYSLOG_DOCS}
         result = await self._submit(hass, entry, {CONF_HOST: "new", CONF_PORT: 6514, CONF_PROTOCOL: "tcp", CONF_USE_TLS: True})
         assert result["reason"] == "reconfigure_successful"
         assert entry.data[CONF_HOST] == "new"

@@ -97,15 +97,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # oldest supported (hacs.json), the last before pytest-homeassistant, and the locked newest
+        # oldest supported (hacs.json), the last before pytest-homeassistant, and the locked newest.
+        # ha-test-package defaults to pytest-homeassistant; set it only for releases before 2026.11
         include:
           - ha-version: "2026.6"
             python-version: "3.14"
             ha-override: "2026.6.*"
+            ha-test-package: pytest-homeassistant-custom-component
           # the last release pytest-homeassistant-custom-component serves
           - ha-version: "2026.10"
             python-version: "3.14"
             ha-override: "2026.10.*"
+            ha-test-package: pytest-homeassistant-custom-component
           # locked, with Home Assistant's own pytest-homeassistant
           - ha-version: "2026.12"
             python-version: "3.14"
@@ -131,10 +134,10 @@ jobs:
         if: matrix.ha-override
         run: |
           uv pip uninstall pytest-homeassistant pytest-homeassistant-custom-component
-          if [ "${{ matrix.ha-test-package }}" = "pytest-homeassistant" ]; then
-            uv pip install --no-config "homeassistant==${{ matrix.ha-override }}" "pytest-homeassistant==${{ matrix.ha-override }}"
-          else
+          if [ "${{ matrix.ha-test-package }}" = "pytest-homeassistant-custom-component" ]; then
             uv pip install --no-config "homeassistant==${{ matrix.ha-override }}" pytest-homeassistant-custom-component
+          else
+            uv pip install --no-config "homeassistant==${{ matrix.ha-override }}" "pytest-homeassistant==${{ matrix.ha-override }}"
           fi
           uv run --no-sync python -c "import homeassistant.const as c; v = c.__version__; print('Home Assistant', v); assert v.startswith('${{ matrix.ha-version }}.'), v"
 

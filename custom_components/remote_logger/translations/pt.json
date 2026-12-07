@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "Configurar o endpoint OTLP",
-        "description": "Introduza os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".",
+        "description": "Introduza os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do coletor",
           "port": "Porta do coletor",
@@ -55,7 +55,7 @@
       },
       "syslog": {
         "title": "Configurar o endpoint Syslog",
-        "description": "Introduza os detalhes de ligação do seu servidor syslog RFC 5424.",
+        "description": "Introduza os detalhes de ligação do seu servidor syslog RFC 5424.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do servidor Syslog",
           "port": "Porta do servidor Syslog",
@@ -91,7 +91,7 @@
       },
       "reconfigure_otel": {
         "title": "Configurar o endpoint OTLP",
-        "description": "Atualize os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".",
+        "description": "Atualize os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do coletor",
           "port": "Porta do coletor",
@@ -123,7 +123,7 @@
       },
       "reconfigure_syslog": {
         "title": "Configurar o endpoint Syslog",
-        "description": "Atualize os detalhes de ligação do seu servidor syslog RFC 5424.",
+        "description": "Atualize os detalhes de ligação do seu servidor syslog RFC 5424.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do servidor Syslog",
           "port": "Porta do servidor Syslog",
@@ -159,7 +159,7 @@
       },
       "common": {
         "title": "Eventos adicionais do Home Assistant",
-        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.",
+        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "log_ha_event_body": "Serializar dados do evento para o corpo do registo",
           "suppress_system_log_event_name": "Suprimir system_log_event como nome do evento",
@@ -215,7 +215,7 @@
     "step": {
       "events": {
         "title": "Eventos adicionais do Home Assistant",
-        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.",
+        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "custom_events": "Nomes de eventos personalizados",
           "log_ha_event_body": "Serializar dados do evento para o corpo do registo",
@@ -289,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Falha na autenticação para {endpoint}."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Destinos de registo",
+      "endpoints_reachable": "Endpoints acessíveis",
+      "posted_last_hour": "Enviado sem erros na última hora"
     }
   }
 }

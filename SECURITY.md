@@ -67,7 +67,7 @@ log collector it is configured with.
 
 - Redaction goes by the name of a key. A secret under another name, or inside a log message or a state value,
   is exported as it is. Only subscribe to the events you need, see
-  [Security](https://remote-logger.rhizomatics.org.uk/security/).
+  [Security](https://remote-logger.rhizomatics.org.uk/help/security/).
 - Syslog over UDP, and OTLP over plain HTTP, can be read and altered by anyone on the network path.
 - A syslog receiver can't tell who sent a record: anything that can reach it can send records that look like
   Home Assistant's, unless it requires client certificates.

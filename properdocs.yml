@@ -47,6 +47,26 @@ hooks:
 plugins:
   - search
   - autorefs
+  # Pages moved in the Usage / Help / Developer reorganisation, linked from earlier releases' READMEs
+  # and changelogs. configuration.md isn't here: configuration/index.md is served at the same address
+  - redirects:
+      redirect_maps:
+        aggregators.md: usage/logging_services.md
+        usage/aggregators.md: usage/logging_services.md
+        events.md: usage/events.md
+        security.md: help/security.md
+        troubleshooting.md: help/troubleshooting.md
+        developer/design/design_principles.md: developer/design_principles.md
+        examples/index.md: usage/examples/index.md
+        examples/vector_greptimedb/index.md: usage/examples/vector_greptimedb/index.md
+        examples/vector_greptimedb/docker-compose.md: usage/examples/vector_greptimedb/docker-compose.md
+        examples/vector_greptimedb/greptime.toml.md: usage/examples/vector_greptimedb/greptime.toml.md
+        examples/vector_greptimedb/vector.yaml.md: usage/examples/vector_greptimedb/vector.yaml.md
+        examples/vector_openobserve/index.md: usage/examples/vector_openobserve/index.md
+        examples/vector_openobserve/docker-compose.md: usage/examples/vector_openobserve/docker-compose.md
+        examples/vector_openobserve/docker_to_otlp.md: usage/examples/vector_openobserve/docker_to_otlp.md
+        examples/vector_openobserve/syslog_to_otlp.md: usage/examples/vector_openobserve/syslog_to_otlp.md
+        examples/vector_openobserve/vector.yaml.md: usage/examples/vector_openobserve/vector.yaml.md
   - pagetree
   - optimize
   - meta-descriptions

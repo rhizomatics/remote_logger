@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "OTLP-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector eingeben. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".",
+        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector eingeben. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Collector-Host",
           "port": "Collector-Port",
@@ -55,7 +55,7 @@
       },
       "syslog": {
         "title": "Syslog-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server eingeben.",
+        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server eingeben.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Syslog-Server-Host",
           "port": "Syslog-Server-Port",
@@ -91,7 +91,7 @@
       },
       "reconfigure_otel": {
         "title": "OTLP-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector aktualisieren. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".",
+        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector aktualisieren. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Collector-Host",
           "port": "Collector-Port",
@@ -123,7 +123,7 @@
       },
       "reconfigure_syslog": {
         "title": "Syslog-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server aktualisieren.",
+        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server aktualisieren.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Syslog-Server-Host",
           "port": "Syslog-Server-Port",
@@ -159,7 +159,7 @@
       },
       "common": {
         "title": "Zusätzliche HA-Ereignisse",
-        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.",
+        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "log_ha_event_body": "Ereignisdaten in den Log-Körper serialisieren",
           "suppress_system_log_event_name": "system_log_event als Ereignisname unterdrücken",
@@ -215,7 +215,7 @@
     "step": {
       "events": {
         "title": "Zusätzliche HA-Ereignisse",
-        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.",
+        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "log_ha_event_body": "Ereignisdaten in den Log-Körper serialisieren",
           "suppress_system_log_event_name": "system_log_event als Ereignisname unterdrücken",
@@ -289,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Authentifizierung bei {endpoint} fehlgeschlagen."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Log-Ziele",
+      "endpoints_reachable": "Endpunkte erreichbar",
+      "posted_last_hour": "In der letzten Stunde fehlerfrei gesendet"
     }
   }
 }

@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "配置 OTLP 端点",
-        "description": "输入 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。",
+        "description": "输入 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "采集器主机",
           "port": "采集器端口",
@@ -55,7 +55,7 @@
       },
       "syslog": {
         "title": "配置 Syslog 端点",
-        "description": "输入 RFC 5424 Syslog 服务器的连接信息。",
+        "description": "输入 RFC 5424 Syslog 服务器的连接信息。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "Syslog 服务器主机",
           "port": "Syslog 服务器端口",
@@ -91,7 +91,7 @@
       },
       "reconfigure_otel": {
         "title": "配置 OTLP 端点",
-        "description": "更新 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。",
+        "description": "更新 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "采集器主机",
           "port": "采集器端口",
@@ -123,7 +123,7 @@
       },
       "reconfigure_syslog": {
         "title": "配置 Syslog 端点",
-        "description": "更新 RFC 5424 Syslog 服务器的连接信息。",
+        "description": "更新 RFC 5424 Syslog 服务器的连接信息。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "Syslog 服务器主机",
           "port": "Syslog 服务器端口",
@@ -159,7 +159,7 @@
       },
       "common": {
         "title": "附加 Home Assistant 事件",
-        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。",
+        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "log_ha_event_body": "将事件数据序列化到日志正文",
           "suppress_system_log_event_name": "将 system_log_event 作为事件名称时进行抑制",
@@ -215,7 +215,7 @@
     "step": {
       "events": {
         "title": "附加 Home Assistant 事件",
-        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。",
+        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "custom_events": "自定义事件名称",
           "log_ha_event_body": "将事件数据序列化到日志正文",
@@ -289,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "{endpoint} 身份验证失败。"
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "日志目标",
+      "endpoints_reachable": "端点可访问",
+      "posted_last_hour": "过去一小时内发送无错误"
     }
   }
 }

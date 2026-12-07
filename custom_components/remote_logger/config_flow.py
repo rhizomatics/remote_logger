@@ -37,6 +37,9 @@ from .const import (
     CONF_TLS_CLIENT_KEY,
     CONF_USE_TLS,
     DEFAULT_LOG_LEVEL,
+    DOCS_EVENTS_URL,
+    DOCS_OTEL_URL,
+    DOCS_SYSLOG_URL,
     DOMAIN,
 )
 from .otel.const import (
@@ -225,7 +228,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="otel",
             data_schema=self.add_suggested_values_to_schema(OTEL_DATA_SCHEMA, user_input or {}),
             errors=errors,
-            description_placeholders={"validation_message": VALIDATION_MESSAGE},
+            description_placeholders={"validation_message": VALIDATION_MESSAGE, "docs_url": DOCS_OTEL_URL},
         )
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
@@ -304,7 +307,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure_otel",
             data_schema=self.add_suggested_values_to_schema(OTEL_DATA_SCHEMA, suggested),
             errors=errors,
-            description_placeholders={"validation_message": VALIDATION_MESSAGE},
+            description_placeholders={"validation_message": VALIDATION_MESSAGE, "docs_url": DOCS_OTEL_URL},
         )
 
     async def async_step_reconfigure_syslog(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -326,6 +329,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure_syslog",
             data_schema=self.add_suggested_values_to_schema(SYSLOG_DATA_SCHEMA, user_input or dict(entry.data)),
             errors=errors,
+            description_placeholders={"docs_url": DOCS_SYSLOG_URL},
         )
 
     async def _async_update_connection(
@@ -374,6 +378,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="syslog",
             data_schema=self.add_suggested_values_to_schema(SYSLOG_DATA_SCHEMA, user_input or {}),
             errors=errors,
+            description_placeholders={"docs_url": DOCS_SYSLOG_URL},
         )
 
     async def async_step_common(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -397,9 +402,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="common",
             data_schema=self.add_suggested_values_to_schema(COMMON_DATA_SCHEMA, user_input or {}),
             errors=errors,
-            description_placeholders={
-                "learn_more": "[Learn about HA events](https://www.home-assistant.io/docs/configuration/events/)",
-            },
+            description_placeholders={"docs_url": DOCS_EVENTS_URL},
         )
 
 
@@ -448,7 +451,5 @@ class RemoteLoggerOptionsFlow(OptionsFlow):
             step_id="events",
             data_schema=self.add_suggested_values_to_schema(COMMON_DATA_SCHEMA, suggested),
             errors=errors,
-            description_placeholders={
-                "learn_more": "[Learn about HA events](https://www.home-assistant.io/docs/configuration/events/)",
-            },
+            description_placeholders={"docs_url": DOCS_EVENTS_URL},
         )

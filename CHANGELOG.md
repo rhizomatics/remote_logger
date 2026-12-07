@@ -7,9 +7,14 @@ Home Assistant **2026.5** no longer automatically tested for compatibility as pa
 ## ✨ Enhancements
 - Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
   - See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url)
+- Remote Logger has a section in Home Assistant's **System information**, showing whether every log destination can be reached, and whether any failed to send in the last hour
+  - See [System Information](https://remote-logger.rhizomatics.org.uk/help/diagnostics/#system-information)
 
 ## 📚 Documentation
-- Documentation reorganized with new 'help', 'configuratio' and 'usage' sections
+- Documentation reorganized with new 'help', 'configuration' and 'usage' sections
+  - The **?** on the setup and settings dialogs now opens the [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/) pages, rather than the home page
+  - Pages that moved, such as Troubleshooting and Security, redirect from their old addresses, so links from earlier releases keep working
+  - The OTLP, Syslog and events forms each link to the page describing their settings. The events forms' link to Home Assistant's events documentation, lost in 2.10, is replaced by this
 - Example Frigate dashboard added for OpenObserve, with JSON source
 - New clear icon for app
 - Added new articles on debugging frigate, and using remote logger to help agents debug issues
