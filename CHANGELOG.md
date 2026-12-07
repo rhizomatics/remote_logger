@@ -1,19 +1,20 @@
 # 2.14.0
 
+## 🚨 Breaking changes
+Home Assistant **2026.5** no longer automatically tested for compatibility as part of build and release, in line with the 6-month support window policy.
+**2026.12** is now automatically tested, along with 2026.6. No changes were needed for 2026.12 compatibility.
+
 ## ✨ Enhancements
-- Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's
-  shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
-  See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url)
+- Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
+  - See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url)
 
 ## 📚 Documentation
-- Documentation reorganized with new 'help' and 'usage' sections
+- Documentation reorganized with new 'help', 'configuratio' and 'usage' sections
 - Example Frigate dashboard added for OpenObserve, with JSON source
 - New clear icon for app
 - Added new articles on debugging frigate, and using remote logger to help agents debug issues
-- The Frigate example remap keeps each camera's stats as a record of its own, and nested objects as one JSON field,
-  rather than a column for every member; it also now finds recognized licence plates on events
 - The Configuration page gave **Serialize event data into log body** a default of off, when new entries have it on
-- Links from the READMEs and this changelog to pages moved in the reorganization
+
 
 # 2.13.0
 
