@@ -439,7 +439,9 @@ class TestOtlpLogExporter:
         ok_session.post = MagicMock(return_value=mock_resp)
 
         caplog.set_level(logging.INFO, logger="custom_components.remote_logger")
-        with patch("custom_components.remote_logger.otel.exporter.async_get_clientsession", return_value=failing_session):
+        with patch(
+            "custom_components.remote_logger.otel.exporter.async_get_clientsession", return_value=failing_session
+        ):
             for _ in range(3):
                 exporter.handle_event(mock_event)
                 await exporter.flush()

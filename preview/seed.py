@@ -92,7 +92,9 @@ class Preview:
         await self.post("/api/onboarding/analytics")
         await self.post("/api/onboarding/integration", {"client_id": self.client_id, "redirect_uri": self.client_id})
         await self.ws("config/core/update", location_name="Remote Logger Preview", country="GB")
-        TOKEN_FILE.write_text(await self.ws("auth/long_lived_access_token", client_name="ha-repl preview", lifespan=3650))
+        TOKEN_FILE.write_text(
+            await self.ws("auth/long_lived_access_token", client_name="ha-repl preview", lifespan=3650)
+        )
 
     async def remote_logger(self, query_url: str) -> None:
         # the OTLP step sends a test record, so OpenObserve has to be up first

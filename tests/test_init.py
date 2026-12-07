@@ -176,7 +176,9 @@ class TestEventBasedLogging:
         with patch.object(hass.config_entries, "async_unload_platforms", AsyncMock(return_value=True)):
             await async_unload_entry(hass, mock_entry_otel)
 
-    async def test_event_based_true_uses_listener_not_handler(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
+    async def test_event_based_true_uses_listener_not_handler(
+        self, hass: HomeAssistant, mock_entry_otel: MagicMock
+    ) -> None:
         mock_entry_otel.data = {**mock_entry_otel.data, CONF_EVENT_BASED_LOGGING: True}
         with patch.object(hass.config_entries, "async_forward_entry_setups", AsyncMock()):
             await async_setup_entry(hass, mock_entry_otel)
@@ -323,7 +325,9 @@ class TestUniqueIdMigration:
         assert len(er.async_entries_for_config_entry(registry, entry.entry_id)) == 4
         await hass.config_entries.async_unload(entry.entry_id)
 
-    async def test_conflicting_and_unknown_unique_ids_left_alone(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
+    async def test_conflicting_and_unknown_unique_ids_left_alone(
+        self, hass: HomeAssistant, mock_entry_otel: MagicMock
+    ) -> None:
         entry = MockConfigEntry(
             domain=DOMAIN,
             version=2,
@@ -375,7 +379,9 @@ class TestConnectionOptionsMigration:
         assert entry.runtime_data.exporter.endpoint_url == "http://optshost:4318/v1/logs"
         await hass.config_entries.async_unload(entry.entry_id)
 
-    async def test_syslog_options_connection_moved_to_data(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    async def test_syslog_options_connection_moved_to_data(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock
+    ) -> None:
         entry = await self._migrate(
             hass,
             {**mock_entry_syslog.data, CONF_EVENT_BASED_LOGGING: True},

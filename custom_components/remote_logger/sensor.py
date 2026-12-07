@@ -137,7 +137,9 @@ async def async_setup_entry(
         name=f"{exporter.name} Remote Logger",
         configuration_url=query_url,
     )
-    async_add_entities(LoggerEntity(exporter, description, device_info, entry.entry_id, query_url) for description in SENSORS)
+    async_add_entities(
+        LoggerEntity(exporter, description, device_info, entry.entry_id, query_url) for description in SENSORS
+    )
 
     # Remove any disabled duplicate devices for this config entry that are not
     # the canonical one (identified by entry.entry_id). These can accumulate

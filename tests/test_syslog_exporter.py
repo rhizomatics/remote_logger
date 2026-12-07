@@ -308,7 +308,9 @@ class TestSyslogExporter:
         assert len(exporter._buffer) == 0
         mock_transport.sendto.assert_called_once()
 
-    async def test_flush_udp_failure_counts_posting_error(self, exporter: SyslogExporter, mock_event: MagicMock) -> None:
+    async def test_flush_udp_failure_counts_posting_error(
+        self, exporter: SyslogExporter, mock_event: MagicMock
+    ) -> None:
         """Regression: a failed send was counted as a successful posting, not as a posting error."""
         from unittest.mock import AsyncMock, patch
 
@@ -323,7 +325,9 @@ class TestSyslogExporter:
         assert exporter.last_posting_error_message == "network unreachable"
         assert exporter.posting_count == 0
 
-    async def test_flush_tcp_failure_counts_posting_error(self, exporter: SyslogExporter, mock_event: MagicMock) -> None:
+    async def test_flush_tcp_failure_counts_posting_error(
+        self, exporter: SyslogExporter, mock_event: MagicMock
+    ) -> None:
         """Regression: a failed send was counted as a successful posting, not as a posting error."""
         from unittest.mock import AsyncMock, patch
 
@@ -496,7 +500,9 @@ class TestSyslogExporter:
         mock_reader = MagicMock()
         mock_writer = MagicMock()
 
-        with patch("asyncio.open_connection", new=AsyncMock(return_value=(mock_reader, mock_writer))) as open_connection:
+        with patch(
+            "asyncio.open_connection", new=AsyncMock(return_value=(mock_reader, mock_writer))
+        ) as open_connection:
             await exporter._connect_tcp()
 
         assert exporter._tcp_writer is mock_writer
@@ -717,7 +723,9 @@ class TestSyslogStrictMode:
         mock_entry_syslog.options = opts
         return SyslogExporter(hass, mock_entry_syslog)
 
-    def test_off_by_default_keeps_long_msgid_and_otel_names(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    def test_off_by_default_keeps_long_msgid_and_otel_names(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock
+    ) -> None:
         exporter = self._exporter(hass, mock_entry_syslog, enterprise_number=12345)
         line = exporter.create_log_record({"entity_id": "light.x"}, LONG_EVENT, None).payload.decode("utf-8")
         assert line.split(" ")[5] == LONG_EVENT

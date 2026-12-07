@@ -32,7 +32,9 @@ class TestExportingLogHandler:
         log_handler.emit(self._record("custom_components.remote_logger.otel.exporter"))
         mock_handler.assert_not_called()
 
-    def test_emit_calls_handler_for_other_loggers(self, log_handler: ExportingLogHandler, mock_handler: MagicMock) -> None:
+    def test_emit_calls_handler_for_other_loggers(
+        self, log_handler: ExportingLogHandler, mock_handler: MagicMock
+    ) -> None:
         log_handler.emit(self._record("homeassistant.components.sensor"))
         mock_handler.assert_called_once()
 
@@ -51,7 +53,9 @@ class TestExportingLogHandler:
         assert "time_fired" in kwargs
         assert isinstance(kwargs["time_fired"], dt.datetime)
 
-    def test_emit_time_fired_matches_record_created(self, log_handler: ExportingLogHandler, mock_handler: MagicMock) -> None:
+    def test_emit_time_fired_matches_record_created(
+        self, log_handler: ExportingLogHandler, mock_handler: MagicMock
+    ) -> None:
         record = self._record("homeassistant.core")
         log_handler.emit(record)
         _, kwargs = mock_handler.call_args

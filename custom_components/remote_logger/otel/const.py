@@ -65,7 +65,9 @@ OTEL_DATA_SCHEMA = vol.Schema({
     vol.Optional(CONF_BATCH_MAX_SIZE, default=DEFAULT_BATCH_MAX_SIZE): vol.All(int, vol.Range(min=1, max=10000)),
     vol.Optional(CONF_RESOURCE_ATTRIBUTES, default=DEFAULT_RESOURCE_ATTRIBUTES): str,
     vol.Optional(CONF_TOKEN_TYPE, default=DEFAULT_TOKEN_TYPE): selector.SelectSelector(
-        selector.SelectSelectorConfig(options=[TOKEN_TYPE_BEARER, TOKEN_TYPE_BASIC, TOKEN_TYPE_RAW_BASIC, TOKEN_TYPE_API_KEY]),
+        selector.SelectSelectorConfig(
+            options=[TOKEN_TYPE_BEARER, TOKEN_TYPE_BASIC, TOKEN_TYPE_RAW_BASIC, TOKEN_TYPE_API_KEY]
+        ),
     ),
     vol.Optional(CONF_TOKEN, default=""): selector.TextSelector(
         selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD),
@@ -74,12 +76,16 @@ OTEL_DATA_SCHEMA = vol.Schema({
     vol.Optional(CONF_PATH, default=OTLP_LOGS_PATH): str,
     vol.Optional(CONF_CLIENT_TIMEOUT, default=DEFAULT_CLIENT_TIMEOUT): vol.All(int, vol.Range(min=1, max=300)),
     # Web address of the log store's own search page, for a link from Home Assistant
-    vol.Optional(CONF_QUERY_URL): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.URL)),
+    vol.Optional(CONF_QUERY_URL): selector.TextSelector(
+        selector.TextSelectorConfig(type=selector.TextSelectorType.URL)
+    ),
 })
 
 REAUTH_OTEL_DATA_SCHEMA = vol.Schema({
     vol.Optional(CONF_TOKEN_TYPE, default=DEFAULT_TOKEN_TYPE): selector.SelectSelector(
-        selector.SelectSelectorConfig(options=[TOKEN_TYPE_BEARER, TOKEN_TYPE_BASIC, TOKEN_TYPE_RAW_BASIC, TOKEN_TYPE_API_KEY]),
+        selector.SelectSelectorConfig(
+            options=[TOKEN_TYPE_BEARER, TOKEN_TYPE_BASIC, TOKEN_TYPE_RAW_BASIC, TOKEN_TYPE_API_KEY]
+        ),
     ),
     vol.Optional(CONF_TOKEN, default=""): selector.TextSelector(
         selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD),

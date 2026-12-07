@@ -423,7 +423,9 @@ class OtlpLogExporter(LogExporter):
 
         else:
             for k, v in data.items():
-                for flat_key, flat_val in flatten_event_data(f"event.data.{k}" if k != "event.data" else k, v, state_only):
+                for flat_key, flat_val in flatten_event_data(
+                    f"event.data.{k}" if k != "event.data" else k, v, state_only
+                ):
                     append_attr(attributes, flat_key, flat_val)
 
         # https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/logs/v1/logs.proto
@@ -459,7 +461,9 @@ class OtlpLogExporter(LogExporter):
             session: aiohttp.ClientSession = async_get_clientsession(self._hass, verify_ssl=self._use_tls)
             timeout = aiohttp.ClientTimeout(total=self._client_timeout)
             # allow_redirects=False: a redirect would be sent the credential headers, possibly over plain HTTP
-            async with session.post(self.endpoint_url, timeout=timeout, allow_redirects=False, **submission.body()) as resp:
+            async with session.post(
+                self.endpoint_url, timeout=timeout, allow_redirects=False, **submission.body()
+            ) as resp:
                 self.on_reachable()
                 if resp.status in (401, 403):
                     _LOGGER.warning("remote_logger: OTLP authentication failed (%s), triggering reauth", resp.status)
@@ -485,7 +489,9 @@ class OtlpLogExporter(LogExporter):
             self.on_posting_error(str(err))
         except RuntimeError as err:
             if "Session is closed" in str(err):
-                _LOGGER.debug("remote_logger: session closed during flush (shutdown), dropping %d records", len(records or []))
+                _LOGGER.debug(
+                    "remote_logger: session closed during flush (shutdown), dropping %d records", len(records or [])
+                )
             else:
                 _LOGGER.exception("remote_logger: unexpected error sending logs, skipping records")
                 self.on_posting_error(str(err))
@@ -493,7 +499,9 @@ class OtlpLogExporter(LogExporter):
             _LOGGER.exception("remote_logger: unexpected error sending logs, skipping records")
             self.on_posting_error(str(e))
 
-    def log_direct(self, event_name: str, message: str, level: str, attributes: dict[str, typing.Any] | None = None) -> None:
+    def log_direct(
+        self, event_name: str, message: str, level: str, attributes: dict[str, typing.Any] | None = None
+    ) -> None:
         """Buffer a custom log record without requiring a HA Event."""
         now = time.time()
         time_unix_nano = str(int(now * 1_000_000_000))

@@ -104,7 +104,9 @@ class TestActionPermissions:
     ) -> None:
         await _setup(hass, mock_entry_otel)
         with pytest.raises(Unauthorized):
-            await hass.services.async_call(DOMAIN, "flush", {}, blocking=True, context=Context(user_id=hass_read_only_user.id))
+            await hass.services.async_call(
+                DOMAIN, "flush", {}, blocking=True, context=Context(user_id=hass_read_only_user.id)
+            )
 
     async def test_last_log_allowed_for_admin(
         self, hass: HomeAssistant, mock_entry_otel: MagicMock, hass_admin_user: Any
@@ -158,7 +160,12 @@ class TestRedaction:
     @pytest.mark.parametrize("event_body", [True, False])
     @pytest.mark.parametrize("backend", ["otel", "syslog"])
     def test_service_call_code_not_exported(
-        self, hass: HomeAssistant, mock_entry_otel: MagicMock, mock_entry_syslog: MagicMock, backend: str, event_body: bool
+        self,
+        hass: HomeAssistant,
+        mock_entry_otel: MagicMock,
+        mock_entry_syslog: MagicMock,
+        backend: str,
+        event_body: bool,
     ) -> None:
         exporter: LogExporter = (
             OtlpLogExporter(hass, mock_entry_otel) if backend == "otel" else SyslogExporter(hass, mock_entry_syslog)
@@ -178,12 +185,18 @@ class TestRedaction:
         assert "alarm_control_panel.home" in str(exporter._buffer[0].payload)
 
     @pytest.mark.parametrize("event_body", [True, False])
-    def test_camera_access_token_not_exported(self, hass: HomeAssistant, mock_entry_otel: MagicMock, event_body: bool) -> None:
+    def test_camera_access_token_not_exported(
+        self, hass: HomeAssistant, mock_entry_otel: MagicMock, event_body: bool
+    ) -> None:
         exporter = OtlpLogExporter(hass, mock_entry_otel)
         state = State(
             "camera.drive",
             "idle",
-            {"access_token": SECRET, "entity_picture": f"/api/camera_proxy/camera.drive?token={SECRET}", "brand": "Acme"},
+            {
+                "access_token": SECRET,
+                "entity_picture": f"/api/camera_proxy/camera.drive?token={SECRET}",
+                "brand": "Acme",
+            },
         )
         event = Event("state_changed", {"entity_id": "camera.drive", "old_state": None, "new_state": state})
         exporter.handle_ha_event("state_changed", event, event_body=event_body)
@@ -233,7 +246,9 @@ class TestBufferCap:
             exporter.log_direct("e", f"m{i}", "INFO")
         assert len(exporter._buffer) == MAX_BUFFERED_RECORDS
 
-    async def test_syslog_backlog_bounded_while_server_down(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    async def test_syslog_backlog_bounded_while_server_down(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock
+    ) -> None:
         mock_entry_syslog.data = {**mock_entry_syslog.data, "protocol": "tcp"}
         exporter = SyslogExporter(hass, mock_entry_syslog)
         exporter._batch_max_size = MAX_BUFFERED_RECORDS * 10
@@ -262,7 +277,9 @@ class TestSyslogInjection:
         # a continuation line can't start with a PRI, so a line-splitting receiver sees no second record
         assert "\n<" not in line
 
-    def test_event_type_and_data_keys_cannot_forge_fields(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    def test_event_type_and_data_keys_cannot_forge_fields(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock
+    ) -> None:
         exporter = SyslogExporter(hass, mock_entry_syslog)
         record = exporter.create_log_record({'k="1" x': "v"}, event_type="my event", message_override=["hello"])
         line = record.payload.decode()
@@ -298,7 +315,9 @@ class TestOtlpRedirects:
 
 
 class TestResponseBodyTruncated:
-    async def test_error_body_truncated_in_sensor_attribute(self, hass: HomeAssistant, mock_entry_otel: MagicMock) -> None:
+    async def test_error_body_truncated_in_sensor_attribute(
+        self, hass: HomeAssistant, mock_entry_otel: MagicMock
+    ) -> None:
         exporter = OtlpLogExporter(hass, mock_entry_otel)
         exporter.log_direct("e", "m", "INFO")
         session = _session(_response(500, "x" * 5000))
@@ -336,7 +355,9 @@ class TestSyslogCustomTls:
         mock_entry_syslog.data = {**mock_entry_syslog.data, "protocol": "tcp", "use_tls": True, **extra}
         return mock_entry_syslog
 
-    async def test_private_ca_and_client_certificate_used(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    async def test_private_ca_and_client_certificate_used(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock
+    ) -> None:
         exporter = SyslogExporter(
             hass,
             self._entry(

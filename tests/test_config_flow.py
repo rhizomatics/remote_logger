@@ -453,7 +453,9 @@ class TestReconfigureFlow:
     ) -> Any:
         result = await entry.start_reconfigure_flow(hass)
         with (
-            patch("custom_components.remote_logger.config_flow.otel_validate", new=AsyncMock(return_value=errors or {})),
+            patch(
+                "custom_components.remote_logger.config_flow.otel_validate", new=AsyncMock(return_value=errors or {})
+            ),
             patch("custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value=None)),
             patch.object(hass.config_entries, "async_schedule_reload"),
         ):
@@ -488,7 +490,9 @@ class TestReconfigureFlow:
 
     async def test_otel_keeps_user_title(self, hass: HomeAssistant) -> None:
         entry = self._otel_entry(hass, title="My collector")
-        await self._submit(hass, entry, {CONF_HOST: "newhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON})
+        await self._submit(
+            hass, entry, {CONF_HOST: "newhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON}
+        )
         assert entry.title == "My collector"
 
     async def test_otel_validation_error_shown(self, hass: HomeAssistant) -> None:
@@ -506,7 +510,9 @@ class TestReconfigureFlow:
     async def test_otel_aborts_if_other_entry_has_endpoint(self, hass: HomeAssistant) -> None:
         from tests.ha_testing import MockConfigEntry
 
-        MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_otel_other_4318", data={"backend": "otel"}).add_to_hass(hass)
+        MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_otel_other_4318", data={"backend": "otel"}).add_to_hass(
+            hass
+        )
         entry = self._otel_entry(hass)
         result = await self._submit(
             hass, entry, {CONF_HOST: "other", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON}
@@ -530,7 +536,9 @@ class TestReconfigureFlow:
         result = await entry.start_reconfigure_flow(hass)
         assert result["step_id"] == "reconfigure_syslog"
         assert result["description_placeholders"] == {"docs_url": SYSLOG_DOCS}
-        result = await self._submit(hass, entry, {CONF_HOST: "new", CONF_PORT: 6514, CONF_PROTOCOL: "tcp", CONF_USE_TLS: True})
+        result = await self._submit(
+            hass, entry, {CONF_HOST: "new", CONF_PORT: 6514, CONF_PROTOCOL: "tcp", CONF_USE_TLS: True}
+        )
         assert result["reason"] == "reconfigure_successful"
         assert entry.data[CONF_HOST] == "new"
         assert entry.data[CONF_PROTOCOL] == "tcp"
@@ -542,7 +550,11 @@ class TestReconfigureFlow:
 
         connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
         entry = MockConfigEntry(
-            domain=DOMAIN, version=2, minor_version=3, unique_id=f"{DOMAIN}_syslog", data={"backend": "syslog", **connection}
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
         )
         entry.add_to_hass(hass)
         result = await self._submit(hass, entry, {**connection, "strict_mode": True, "enterprise_number": 32473})
@@ -561,7 +573,11 @@ class TestReconfigureFlow:
 
         connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
         entry = MockConfigEntry(
-            domain=DOMAIN, version=2, minor_version=3, unique_id=f"{DOMAIN}_syslog", data={"backend": "syslog", **connection}
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
         )
         entry.add_to_hass(hass)
         result = await entry.start_reconfigure_flow(hass)
@@ -580,7 +596,9 @@ class TestReconfigureFlow:
         )
         entry.add_to_hass(hass)
         result = await entry.start_reconfigure_flow(hass)
-        with patch("custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value="cannot_connect")):
+        with patch(
+            "custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value="cannot_connect")
+        ):
             result = await hass.config_entries.flow.async_configure(
                 result["flow_id"], {CONF_HOST: "new", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
             )
@@ -593,7 +611,13 @@ class TestReconfigureFlow:
         result = await self._submit(
             hass,
             entry,
-            {CONF_HOST: "localhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON, "headers": headers},
+            {
+                CONF_HOST: "localhost",
+                CONF_PORT: 4318,
+                CONF_USE_TLS: False,
+                "encoding": ENCODING_JSON,
+                "headers": headers,
+            },
         )
         if error:
             assert result["errors"] == {"headers": error}
@@ -639,7 +663,11 @@ class TestReconfigureFlow:
 
         connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
         entry = MockConfigEntry(
-            domain=DOMAIN, version=2, minor_version=3, unique_id=f"{DOMAIN}_syslog", data={"backend": "syslog", **connection}
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
         )
         entry.add_to_hass(hass)
         syslog_check = AsyncMock(return_value=None)

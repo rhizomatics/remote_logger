@@ -69,7 +69,7 @@ namespaces = true # to disable scanning PEP 420 namespaces (true by default)
 
 
 [tool.ruff]
-line-length = 128
+line-length = 120
 indent-width = 4
 target-version = "py314"
 exclude = [

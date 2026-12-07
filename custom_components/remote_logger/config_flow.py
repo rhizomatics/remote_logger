@@ -127,7 +127,9 @@ async def _async_validate_otel(
     """Check OTLP form input: query URL, header and attribute formats, then a test record to the collector."""
     errors: dict[str, str] = _validate_query_url(user_input)
     use_tls = user_input[CONF_USE_TLS]
-    url = _build_endpoint_url(user_input[CONF_HOST], user_input[CONF_PORT], use_tls, user_input.get(CONF_PATH, OTLP_LOGS_PATH))
+    url = _build_endpoint_url(
+        user_input[CONF_HOST], user_input[CONF_PORT], use_tls, user_input.get(CONF_PATH, OTLP_LOGS_PATH)
+    )
 
     # Validate header fields format before connecting
     extra_headers: dict[str, str] = {}

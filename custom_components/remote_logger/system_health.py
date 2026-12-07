@@ -41,7 +41,9 @@ async def system_health_info(hass: HomeAssistant) -> dict[str, Any]:
         DOMAIN, include_ignore=False, include_disabled=False
     )
     # an entry not loaded, such as one retrying setup while its collector is down, has no exporter
-    reachable = all(entry.state is ConfigEntryState.LOADED and entry.runtime_data.exporter.reachable for entry in entries)
+    reachable = all(
+        entry.state is ConfigEntryState.LOADED and entry.runtime_data.exporter.reachable for entry in entries
+    )
     since = dt_util.now() - RECENT_POSTING_ERRORS
     posted = not any(
         entry.state is ConfigEntryState.LOADED
