@@ -34,6 +34,8 @@ POSTING_FAILED = {
 async def setup_system_health(hass: HomeAssistant, enable_custom_integrations: None) -> None:
     assert await async_setup_component(hass, "system_health", {})
     assert await async_setup_component(hass, DOMAIN, {})
+    # on older releases, such as 2026.6, the system_health platform is registered by a task after setup returns
+    await hass.async_block_till_done()
 
 
 def _entry(template: MagicMock, **kwargs: Any) -> MockConfigEntry:
