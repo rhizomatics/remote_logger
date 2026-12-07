@@ -1,4 +1,8 @@
-"""Replace a `{{ child_pills }}` marker with a pill per first-level child page, showing its icon, title and description."""
+"""Replace a `{{ child_pills }}` marker with a pill per first-level child page, showing its icon, title and description.
+
+Shared by every properdocs site (policies/docs.md): kept in rhizomatics/hq admin/templates/properdocs/ and copied
+into each repo by sync-admin, so change it there, not here.
+"""
 
 from __future__ import annotations
 

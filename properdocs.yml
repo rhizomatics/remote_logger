@@ -36,6 +36,7 @@ theme:
     - toc.follow
     - toc.integrate
 extra_css:
+  - assets/stylesheets/shared.css
   - assets/stylesheets/extra.css
 
 hooks:
@@ -43,6 +44,7 @@ hooks:
   - docs_hooks/slugs.py
   - docs_hooks/llmstxt_hooks.py
   - docs_hooks/child_pills.py
+  - docs_hooks/external_links.py
 
 plugins:
   - search
@@ -57,6 +59,7 @@ plugins:
         security.md: help/security.md
         troubleshooting.md: help/troubleshooting.md
         developer/design/design_principles.md: developer/design_principles.md
+        developer/roadmap.md: help/roadmap.md
         examples/index.md: usage/examples/index.md
         examples/vector_greptimedb/index.md: usage/examples/vector_greptimedb/index.md
         examples/vector_greptimedb/docker-compose.md: usage/examples/vector_greptimedb/docker-compose.md
@@ -102,7 +105,7 @@ plugins:
           - usage/examples/dashboards/*.md
         Optional:
           - changelog.md: Release history
-          - developer/roadmap.md: Roadmap for future development
+          - help/roadmap.md: Roadmap for future development
           - developer/design_principles.md: Design principles and architecture
         Translations:
           - de/index.md: Overview in German
