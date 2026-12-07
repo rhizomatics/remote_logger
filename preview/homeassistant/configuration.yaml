@@ -1,0 +1,15 @@
+# Preview Home Assistant - everything else in this folder is created by Home Assistant and not
+# committed. Remote Logger itself is added by seed.py, or from Settings -> Devices & services, as a
+# user would; see docs/developer/preview.md.
+default_config:
+
+# entities that change, for state change and service call events to log
+demo:
+
+# live and exec modes of ha-repl, installed by compose.yaml's ha-repl-server service
+ha_repl_server:
+
+logger:
+  default: info
+  logs:
+    custom_components.remote_logger: debug
