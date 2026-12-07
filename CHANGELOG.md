@@ -3,7 +3,7 @@
 ## ✨ Enhancements
 - Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's
   shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
-  See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/#web-query-url)
+  See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url)
 
 ## 📚 Documentation
 - Documentation reorganized with new 'help' and 'usage' sections

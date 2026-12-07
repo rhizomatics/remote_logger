@@ -26,8 +26,8 @@ builds on the [OpenObserve with Vector example](examples/vector_openobserve/inde
 
 ## Home Assistant
 
-Set up Remote Logger to send OTLP to OpenObserve, as in [Log Aggregators](aggregators.md#openobserve). For Frigate,
-these [event settings](../configuration.md#event-settings) help:
+Set up Remote Logger to send OTLP to OpenObserve, as in [Logging Services](logging_services.md#openobserve). For Frigate,
+these [event settings](../configuration/events.md#event-settings) help:
 
 - **Home Assistant lifecycle events**, so a restart isn't mistaken for a camera fault
 - **State changes, without attributes or context**, so camera, motion and object entities going `unavailable` or
