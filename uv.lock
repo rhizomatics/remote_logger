@@ -16,7 +16,9 @@ exclude-newer-span = "P7D"
 [options.exclude-newer-package]
 hass-nabucasa = { timestamp = "0001-01-01T00:00:00Z", span = "P2D" }
 homeassistant = { timestamp = "0001-01-01T00:00:00Z", span = "P2D" }
+homeassistant-stubs = { timestamp = "0001-01-01T00:00:00Z", span = "P2D" }
 pytest-homeassistant = { timestamp = "0001-01-01T00:00:00Z", span = "P2D" }
+pytest-homeassistant-custom-component = { timestamp = "0001-01-01T00:00:00Z", span = "P2D" }
 uv = { timestamp = "0001-01-01T00:00:00Z", span = "P2D" }
 
 [manifest]
