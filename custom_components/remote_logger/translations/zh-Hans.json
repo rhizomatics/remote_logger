@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "配置 OTLP 端点",
-        "description": "输入 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。",
+        "description": "输入 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "采集器主机",
           "port": "采集器端口",
@@ -23,7 +23,8 @@
           "token": "Authorization 请求头的访问令牌",
           "headers": "附加请求头",
           "path": "日志端点路径",
-          "client_timeout": "客户端超时（秒）"
+          "client_timeout": "客户端超时（秒）",
+          "query_url": "网页查询 URL"
         },
         "data_description": {
           "host": "OTLP 采集器的主机名或 IP 地址。",
@@ -36,7 +37,8 @@
           "token": "可选令牌，将在 Authorization 请求头中发送。",
           "headers": "可选的附加 HTTP 请求头，格式为'名称: 值'（例如 stream-name: my-stream）。每条请求头单独填写一项。",
           "path": "附加到 host:port 的日志端点路径（默认：/v1/logs）。可在前面加上 API 专用路径（例如 /api/otlp/v1/logs）。",
-          "client_timeout": "等待端点响应的秒数（1-300，默认：10）。"
+          "client_timeout": "等待端点响应的秒数（1-300，默认：10）。",
+          "query_url": "可选，日志存储自身搜索页面的网址，例如 OpenObserve 的日志页面。显示为设备页面上的链接，并作为其传感器的 query_url 属性。"
         }
       },
       "reauth_otel": {
@@ -53,7 +55,7 @@
       },
       "syslog": {
         "title": "配置 Syslog 端点",
-        "description": "输入 RFC 5424 Syslog 服务器的连接信息。",
+        "description": "输入 RFC 5424 Syslog 服务器的连接信息。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "Syslog 服务器主机",
           "port": "Syslog 服务器端口",
@@ -67,7 +69,8 @@
           "batch_max_size": "批量最大条数",
           "client_timeout": "客户端超时（秒）",
           "strict_mode": "严格 RFC 5424 模式",
-          "enterprise_number": "企业编号（严格模式）"
+          "enterprise_number": "企业编号（严格模式）",
+          "query_url": "网页查询 URL"
         },
         "data_description": {
           "host": "Syslog 服务器的主机名或 IP 地址。",
@@ -82,12 +85,13 @@
           "batch_max_size": "刷新前缓冲的最大日志记录条数（1-10000，默认：20）。",
           "client_timeout": "等待端点响应的秒数（1-300，默认：10）。",
           "strict_mode": "发送 syslog 原生输出：Home Assistant 参数名按 RFC 5424 限制缩短，MSGID 截断为 32 个字符，并使用私有 SD-ID homeassistant@PEN。如果接收端拒绝消息（例如 Grafana Alloy），请启用。",
-          "enterprise_number": "严格模式 SD-ID homeassistant@PEN 使用的可选 IANA 私有企业编号。默认为 67614，即 Rhizomatics 的 PEN。测试时可改用 32473，即 RFC 5612 的文档用编号。"
+          "enterprise_number": "严格模式 SD-ID homeassistant@PEN 使用的可选 IANA 私有企业编号。默认为 67614，即 Rhizomatics 的 PEN。测试时可改用 32473，即 RFC 5612 的文档用编号。",
+          "query_url": "可选，日志存储自身搜索页面的网址，例如 OpenObserve 的日志页面。显示为设备页面上的链接，并作为其传感器的 query_url 属性。"
         }
       },
       "reconfigure_otel": {
         "title": "配置 OTLP 端点",
-        "description": "更新 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。",
+        "description": "更新 OpenTelemetry 采集器的连接信息。将发送一条测试日志记录以检查连接：“{validation_message}”。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "采集器主机",
           "port": "采集器端口",
@@ -99,7 +103,8 @@
           "token": "Authorization 请求头的访问令牌",
           "headers": "附加请求头",
           "path": "日志端点路径",
-          "client_timeout": "客户端超时（秒）"
+          "client_timeout": "客户端超时（秒）",
+          "query_url": "网页查询 URL"
         },
         "data_description": {
           "host": "OTLP 采集器的主机名或 IP 地址。",
@@ -112,12 +117,13 @@
           "token": "可选令牌，将在 Authorization 请求头中发送。",
           "headers": "可选的附加 HTTP 请求头，格式为'名称: 值'（例如 stream-name: my-stream）。每条请求头单独填写一项。",
           "path": "附加到 host:port 的日志端点路径（默认：/v1/logs）。可在前面加上 API 专用路径（例如 /api/otlp/v1/logs）。",
-          "client_timeout": "等待端点响应的秒数（1-300，默认：10）。"
+          "client_timeout": "等待端点响应的秒数（1-300，默认：10）。",
+          "query_url": "可选，日志存储自身搜索页面的网址，例如 OpenObserve 的日志页面。显示为设备页面上的链接，并作为其传感器的 query_url 属性。"
         }
       },
       "reconfigure_syslog": {
         "title": "配置 Syslog 端点",
-        "description": "更新 RFC 5424 Syslog 服务器的连接信息。",
+        "description": "更新 RFC 5424 Syslog 服务器的连接信息。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "host": "Syslog 服务器主机",
           "port": "Syslog 服务器端口",
@@ -131,7 +137,8 @@
           "batch_max_size": "批量最大条数",
           "client_timeout": "客户端超时（秒）",
           "strict_mode": "严格 RFC 5424 模式",
-          "enterprise_number": "企业编号（严格模式）"
+          "enterprise_number": "企业编号（严格模式）",
+          "query_url": "网页查询 URL"
         },
         "data_description": {
           "host": "Syslog 服务器的主机名或 IP 地址。",
@@ -146,12 +153,13 @@
           "batch_max_size": "刷新前缓冲的最大日志记录条数（1-10000，默认：20）。",
           "client_timeout": "等待端点响应的秒数（1-300，默认：10）。",
           "strict_mode": "发送 syslog 原生输出：Home Assistant 参数名按 RFC 5424 限制缩短，MSGID 截断为 32 个字符，并使用私有 SD-ID homeassistant@PEN。如果接收端拒绝消息（例如 Grafana Alloy），请启用。",
-          "enterprise_number": "严格模式 SD-ID homeassistant@PEN 使用的可选 IANA 私有企业编号。默认为 67614，即 Rhizomatics 的 PEN。测试时可改用 32473，即 RFC 5612 的文档用编号。"
+          "enterprise_number": "严格模式 SD-ID homeassistant@PEN 使用的可选 IANA 私有企业编号。默认为 67614，即 Rhizomatics 的 PEN。测试时可改用 32473，即 RFC 5612 的文档用编号。",
+          "query_url": "可选，日志存储自身搜索页面的网址，例如 OpenObserve 的日志页面。显示为设备页面上的链接，并作为其传感器的 query_url 属性。"
         }
       },
       "common": {
         "title": "附加 Home Assistant 事件",
-        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。",
+        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "log_ha_event_body": "将事件数据序列化到日志正文",
           "suppress_system_log_event_name": "将 system_log_event 作为事件名称时进行抑制",
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "只能选择一种状态变更选项。",
       "tls_requires_tcp": "TLS 仅适用于 TCP。请选择 TCP 或关闭 TLS。",
       "invalid_tls_files": "无法读取 TLS 证书或密钥文件。请检查路径，并确认它们是 PEM 文件。",
-      "unknown": "发生意外错误。"
+      "unknown": "发生意外错误。",
+      "invalid_query_url": "请输入以 http:// 或 https:// 开头的完整网址。"
     },
     "abort": {
       "already_configured": "该端点已配置。",
@@ -206,7 +215,7 @@
     "step": {
       "events": {
         "title": "附加 Home Assistant 事件",
-        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。",
+        "description": "可选择订阅系统日志消息以外的 Home Assistant 事件。\n\n[进一步了解这些设置]({docs_url})",
         "data": {
           "custom_events": "自定义事件名称",
           "log_ha_event_body": "将事件数据序列化到日志正文",
@@ -280,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "{endpoint} 身份验证失败。"
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "日志目标",
+      "endpoints_reachable": "端点可访问",
+      "posted_last_hour": "过去一小时内发送无错误"
     }
   }
 }

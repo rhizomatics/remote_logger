@@ -7,6 +7,14 @@ DOMAIN = "remote_logger"
 
 PLATFORMS: list[EntityPlatforms] = [Platform.SENSOR]
 
+# Settings pages linked from each form's description: the dialog's ? is the manifest's
+# documentation URL, the same for every step
+DOCS_CONFIGURATION_URL = "https://remote-logger.rhizomatics.org.uk/configuration/"
+DOCS_OTEL_URL = f"{DOCS_CONFIGURATION_URL}otel/"
+DOCS_SYSLOG_URL = f"{DOCS_CONFIGURATION_URL}syslog/"
+DOCS_EVENTS_URL = f"{DOCS_CONFIGURATION_URL}events/"
+DOCS_TROUBLESHOOTING_URL = "https://remote-logger.rhizomatics.org.uk/help/troubleshooting/"
+
 # Backend selection
 CONF_BACKEND = "backend"
 BACKEND_OTEL = "otel"
@@ -14,6 +22,8 @@ BACKEND_SYSLOG = "syslog"
 
 # Common config entry data keys
 CONF_USE_TLS = "use_tls"
+# Web address of the destination's own search UI, as its device's link and a sensor attribute
+CONF_QUERY_URL = "query_url"
 
 # OTel-specific config keys
 CONF_RESOURCE_ATTRIBUTES = "resource_attributes"

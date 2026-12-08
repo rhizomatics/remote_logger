@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "OTLP-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector eingeben. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".",
+        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector eingeben. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Collector-Host",
           "port": "Collector-Port",
@@ -23,7 +23,8 @@
           "token": "Zugriffstoken für den Authorization-Header",
           "headers": "Zusätzliche Header",
           "path": "Endpunkt-Pfad für Protokolle",
-          "client_timeout": "Client-Timeout (Sekunden)"
+          "client_timeout": "Client-Timeout (Sekunden)",
+          "query_url": "Web-Abfrage-URL"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des OTLP-Collectors.",
@@ -36,7 +37,8 @@
           "token": "Optionales Token. Wird im Authorization-Header gesendet.",
           "headers": "Optionale zusätzliche HTTP-Header im Format 'Name: Wert' (z. B. stream-name: mein-stream). Einen Header pro Eintrag eingeben.",
           "path": "Pfad, der an Host:Port für den Protokoll-Endpunkt angehängt wird (Standard: /v1/logs).",
-          "client_timeout": "Sekunden, die auf eine Antwort des Endpunkts gewartet wird (1–300, Standard: 10)."
+          "client_timeout": "Sekunden, die auf eine Antwort des Endpunkts gewartet wird (1–300, Standard: 10).",
+          "query_url": "Optionale Webadresse der Suchseite des Protokollspeichers, etwa der Log-Seite von OpenObserve. Erscheint als Link auf der Geräteseite und als Attribut query_url seiner Sensoren."
         }
       },
       "reauth_otel": {
@@ -53,7 +55,7 @@
       },
       "syslog": {
         "title": "Syslog-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server eingeben.",
+        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server eingeben.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Syslog-Server-Host",
           "port": "Syslog-Server-Port",
@@ -67,7 +69,8 @@
           "batch_max_size": "Maximale Batch-Größe",
           "client_timeout": "Client-Timeout (Sekunden)",
           "strict_mode": "Strikter RFC 5424-Modus",
-          "enterprise_number": "Enterprise-Nummer (strikter Modus)"
+          "enterprise_number": "Enterprise-Nummer (strikter Modus)",
+          "query_url": "Web-Abfrage-URL"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des Syslog-Servers.",
@@ -82,12 +85,13 @@
           "batch_max_size": "Maximale Anzahl von Protokolleinträgen im Puffer vor dem Senden (1–10000, Standard: 20).",
           "client_timeout": "Sekunden, die auf eine Antwort des Endpunkts gewartet wird (1–300, Standard: 10).",
           "strict_mode": "Syslog-native Ausgabe senden: Home Assistant-Parameternamen, gekürzt auf die Grenzen von RFC 5424, MSGID auf 32 Zeichen gekürzt und eine private SD-ID homeassistant@PEN. Aktivieren, wenn der Empfänger Nachrichten ablehnt (z. B. Grafana Alloy).",
-          "enterprise_number": "Optionale IANA Private Enterprise Number für die SD-ID homeassistant@PEN im strikten Modus. Standard ist 67614, die PEN von Rhizomatics. Zum Testen kann stattdessen 32473, die Dokumentationsnummer aus RFC 5612, verwendet werden."
+          "enterprise_number": "Optionale IANA Private Enterprise Number für die SD-ID homeassistant@PEN im strikten Modus. Standard ist 67614, die PEN von Rhizomatics. Zum Testen kann stattdessen 32473, die Dokumentationsnummer aus RFC 5612, verwendet werden.",
+          "query_url": "Optionale Webadresse der Suchseite des Protokollspeichers, etwa der Log-Seite von OpenObserve. Erscheint als Link auf der Geräteseite und als Attribut query_url seiner Sensoren."
         }
       },
       "reconfigure_otel": {
         "title": "OTLP-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector aktualisieren. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".",
+        "description": "Verbindungsdetails für Ihren OpenTelemetry-Collector aktualisieren. Zur Prüfung der Verbindung wird ein Test-Logeintrag gesendet: \"{validation_message}\".\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Collector-Host",
           "port": "Collector-Port",
@@ -99,7 +103,8 @@
           "token": "Zugriffstoken für den Authorization-Header",
           "headers": "Zusätzliche Header",
           "path": "Endpunkt-Pfad für Protokolle",
-          "client_timeout": "Client-Timeout (Sekunden)"
+          "client_timeout": "Client-Timeout (Sekunden)",
+          "query_url": "Web-Abfrage-URL"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des OTLP-Collectors.",
@@ -112,12 +117,13 @@
           "token": "Optionales Token. Wird im Authorization-Header gesendet.",
           "headers": "Optionale zusätzliche HTTP-Header im Format 'Name: Wert' (z. B. stream-name: mein-stream). Einen Header pro Eintrag eingeben.",
           "path": "Pfad, der an Host:Port für den Protokoll-Endpunkt angehängt wird (Standard: /v1/logs).",
-          "client_timeout": "Sekunden, die auf eine Antwort des Endpunkts gewartet wird (1–300, Standard: 10)."
+          "client_timeout": "Sekunden, die auf eine Antwort des Endpunkts gewartet wird (1–300, Standard: 10).",
+          "query_url": "Optionale Webadresse der Suchseite des Protokollspeichers, etwa der Log-Seite von OpenObserve. Erscheint als Link auf der Geräteseite und als Attribut query_url seiner Sensoren."
         }
       },
       "reconfigure_syslog": {
         "title": "Syslog-Endpunkt konfigurieren",
-        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server aktualisieren.",
+        "description": "Verbindungsdetails für Ihren RFC 5424-Syslog-Server aktualisieren.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "host": "Syslog-Server-Host",
           "port": "Syslog-Server-Port",
@@ -131,7 +137,8 @@
           "batch_max_size": "Maximale Batch-Größe",
           "client_timeout": "Client-Timeout (Sekunden)",
           "strict_mode": "Strikter RFC 5424-Modus",
-          "enterprise_number": "Enterprise-Nummer (strikter Modus)"
+          "enterprise_number": "Enterprise-Nummer (strikter Modus)",
+          "query_url": "Web-Abfrage-URL"
         },
         "data_description": {
           "host": "Hostname oder IP-Adresse des Syslog-Servers.",
@@ -146,12 +153,13 @@
           "batch_max_size": "Maximale Anzahl von Protokolleinträgen im Puffer vor dem Senden (1–10000, Standard: 20).",
           "client_timeout": "Sekunden, die auf eine Antwort des Endpunkts gewartet wird (1–300, Standard: 10).",
           "strict_mode": "Syslog-native Ausgabe senden: Home Assistant-Parameternamen, gekürzt auf die Grenzen von RFC 5424, MSGID auf 32 Zeichen gekürzt und eine private SD-ID homeassistant@PEN. Aktivieren, wenn der Empfänger Nachrichten ablehnt (z. B. Grafana Alloy).",
-          "enterprise_number": "Optionale IANA Private Enterprise Number für die SD-ID homeassistant@PEN im strikten Modus. Standard ist 67614, die PEN von Rhizomatics. Zum Testen kann stattdessen 32473, die Dokumentationsnummer aus RFC 5612, verwendet werden."
+          "enterprise_number": "Optionale IANA Private Enterprise Number für die SD-ID homeassistant@PEN im strikten Modus. Standard ist 67614, die PEN von Rhizomatics. Zum Testen kann stattdessen 32473, die Dokumentationsnummer aus RFC 5612, verwendet werden.",
+          "query_url": "Optionale Webadresse der Suchseite des Protokollspeichers, etwa der Log-Seite von OpenObserve. Erscheint als Link auf der Geräteseite und als Attribut query_url seiner Sensoren."
         }
       },
       "common": {
         "title": "Zusätzliche HA-Ereignisse",
-        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.",
+        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "log_ha_event_body": "Ereignisdaten in den Log-Körper serialisieren",
           "suppress_system_log_event_name": "system_log_event als Ereignisname unterdrücken",
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "Nur eine Zustandsänderungs-Option auswählen.",
       "tls_requires_tcp": "TLS ist nur mit TCP verfügbar. TCP wählen oder TLS ausschalten.",
       "invalid_tls_files": "Die TLS-Zertifikats- oder Schlüsseldateien konnten nicht gelesen werden. Pfade prüfen und sicherstellen, dass es PEM-Dateien sind.",
-      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten.",
+      "invalid_query_url": "Vollständige Webadresse eingeben, die mit http:// oder https:// beginnt."
     },
     "abort": {
       "already_configured": "Dieser Endpunkt ist bereits konfiguriert.",
@@ -206,7 +215,7 @@
     "step": {
       "events": {
         "title": "Zusätzliche HA-Ereignisse",
-        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.",
+        "description": "Optionale Abonnements für Home Assistant-Ereignisse über Systemprotokolle hinaus.\n\n[Mehr zu diesen Einstellungen]({docs_url})",
         "data": {
           "log_ha_event_body": "Ereignisdaten in den Log-Körper serialisieren",
           "suppress_system_log_event_name": "system_log_event als Ereignisname unterdrücken",
@@ -280,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Authentifizierung bei {endpoint} fehlgeschlagen."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Log-Ziele",
+      "endpoints_reachable": "Endpunkte erreichbar",
+      "posted_last_hour": "In der letzten Stunde fehlerfrei gesendet"
     }
   }
 }

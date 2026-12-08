@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.system_log import EVENT_SYSTEM_LOG
+# in system_log.const from 2026.11, which 2026.6 lacks; the package re-exports it implicitly
+from homeassistant.components.system_log import EVENT_SYSTEM_LOG  # type: ignore[attr-defined,unused-ignore]
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
     CONF_TOKEN,
@@ -185,7 +186,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: RemoteLoggerConfigEntry)
         )
     if error:
         raise ConfigEntryNotReady(
-            translation_domain=DOMAIN, translation_key="setup_cannot_connect", translation_placeholders={"endpoint": label}
+            translation_domain=DOMAIN,
+            translation_key="setup_cannot_connect",
+            translation_placeholders={"endpoint": label},
         )
 
     # Options take precedence over initial data for the three event-subscription keys
@@ -230,13 +233,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: RemoteLoggerConfigEntry)
 
     if opts.get(CONF_LOG_HA_LIFECYCLE):
         cancel_listeners.extend(
-            hass.bus.async_listen(et, partial(exporter.handle_ha_event, et, event_body=event_body)) for et in LIFECYCLE_EVENTS
+            hass.bus.async_listen(et, partial(exporter.handle_ha_event, et, event_body=event_body))
+            for et in LIFECYCLE_EVENTS
         )
         _LOGGER.info("remote_logger: listening for HA lifecycle events")
 
     if opts.get(CONF_LOG_HA_CORE_CHANGES):
         cancel_listeners.extend(
-            hass.bus.async_listen(et, partial(exporter.handle_ha_event, et, event_body=event_body)) for et in CORE_CHANGE_EVENTS
+            hass.bus.async_listen(et, partial(exporter.handle_ha_event, et, event_body=event_body))
+            for et in CORE_CHANGE_EVENTS
         )
         _LOGGER.info("remote_logger: listening for HA core config events")
 
@@ -263,7 +268,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: RemoteLoggerConfigEntry)
 
     for et in opts.get(CONF_CUSTOM_EVENTS, []):
         if et.strip():
-            cancel_listeners.append(hass.bus.async_listen(et, partial(exporter.handle_ha_event, et, event_body=event_body)))
+            cancel_listeners.append(
+                hass.bus.async_listen(et, partial(exporter.handle_ha_event, et, event_body=event_body))
+            )
             _LOGGER.info("remote_logger: Subscribed to custom event %s", et)
 
     flush_task: asyncio.Task[None] = asyncio.create_task(exporter.flush_loop())

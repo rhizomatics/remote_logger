@@ -1,3 +1,7 @@
+---
+icon: material/lightning-bolt
+description: Logging Home Assistant events as well as log records
+---
 # Event Logging
 
 The core job of Remote Logger is listening to either the root system logger (Python `logging`) or subscribe to the `system_log_events` raised by Home Assistant, and forwarding on as Syslog or OTLP messages. The resulting message is the same whatever mechanism is used, the main difference is the Root Logger approach allows `INFO` or `DEBUG` logs.
@@ -18,7 +22,7 @@ However, it can also be useful to listen and log many of the other [events](http
 
 The screen below is shown as a second config page once you submit the main configure logging hub configuration.
 
-![Additional Events Configuration](assets/images/config_addntl_ha_events.png){align=right}
+![Additional Events Configuration](../assets/images/config_addntl_ha_events.png){align=right}
 
 The free-form event box can be used as an alternative to pick specific
 Home Assistant events, or any other custom component events.

@@ -3,8 +3,8 @@
 import re
 from typing import Any
 
-# pagetree macros are only expanded in the final HTML, after llmstxt has read the page
-PAGETREE_MACRO = re.compile(r"^\s*\{\{\s*pagetree\(.*\)\s*\}\}\s*$")
+# pagetree and child_pills macros are only expanded in the final HTML, after llmstxt has read the page
+PAGETREE_MACRO = re.compile(r"^\s*\{\{\s*(pagetree\(.*\)|child_pills)\s*\}\}\s*$")
 
 
 def preprocess(soup: Any, output: str) -> None:

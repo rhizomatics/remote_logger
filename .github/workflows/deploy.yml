@@ -17,6 +17,12 @@ env:
   # on every run, as it reduces the one environment in [tool.uv] to "always true".
   UV_FROZEN: "1"
 
+# A newer push to a pull request cancels the run it supersedes. Other runs get a group of their own, so
+# they never cancel each other (one release run can call several of these workflows).
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('deploy-pr-{0}', github.event.pull_request.number) || format('deploy-{0}', github.run_id) }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,7 +40,9 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
+    # HACS can't load a pull request's merge ref ("Not Found"), so it validates main, tags and the schedule only (rhizomatics/hq#30)
     - name: Marketplace validation
+      if: github.event_name != 'pull_request'
       uses: "hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa"
       with:
         category: "integration"
@@ -52,11 +60,12 @@ jobs:
         enable-cache: false
     - name: Install dependencies
       run: |
-        sudo apt-get install -y pngquant
         uv sync
     - name: Ruff
+      if: github.event_name != 'pull_request'
       uses:  astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89
     - name: Test with pytest
+      if: github.event_name != 'pull_request'
       run: |
         uv run pytest . --junitxml=junit/test-results-${{ matrix.python-version }}.xml --cov=custom_components.remote_logger --cov-report=xml --cov-report=html
     - name: Upload pytest test results
@@ -67,7 +76,7 @@ jobs:
           junit/test-results-${{ matrix.python-version }}.xml
           coverage.xml
         # Use always() to always run this step to publish test results when there are test failures
-      if: ${{ always() }}
+      if: ${{ always() && github.event_name != 'pull_request' }}
     - name: Verify docs build
       # PRs only verify the docs build, the publish job deploys them for everything else
       if: ${{ github.event_name == 'pull_request' }}
@@ -104,7 +113,6 @@ jobs:
         enable-cache: false
     - name: Install dependencies
       run: |
-        sudo apt-get install -y pngquant
         uv sync --group docs
     - name: Download pytest test results
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

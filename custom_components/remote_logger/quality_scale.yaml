@@ -131,12 +131,13 @@ rules:
 
   docs-configuration-parameters:
     status: done
-    comment: docs/configuration.md "Event Settings" describes every options field, with defaults.
+    comment: docs/configuration/events.md "Event Settings" describes every options field, with defaults.
 
   docs-installation-parameters:
     status: done
     comment: |
-      docs/configuration.md describes every OTLP and Syslog setup and reconfigure field, with defaults.
+      docs/configuration/otel.md and docs/configuration/syslog.md describe every OTLP and Syslog setup and
+      reconfigure field, with defaults.
 
   entity-unavailable:
     status: exempt
@@ -194,31 +195,31 @@ rules:
   docs-data-update:
     status: done
     comment: |
-      docs/configuration.md "Sending Logs": batch size, 120s flush, flush on stop and unload, retries.
+      docs/usage/how_it_works.md "Sending Logs": batch size, 120s flush, flush on stop and unload, retries.
 
   docs-examples:
     status: done
-    comment: docs/examples (Vector with GreptimeDB and OpenObserve) and docs/aggregators.md.
+    comment: docs/usage/examples (Vector with GreptimeDB and OpenObserve) and docs/usage/logging_services.md.
 
   docs-known-limitations:
     status: done
-    comment: docs/troubleshooting.md "Known Limitations".
+    comment: docs/help/troubleshooting.md "Known Limitations".
 
   docs-supported-devices:
     status: done
-    comment: README "Log Servers" and docs/aggregators.md list the tested collectors.
+    comment: docs/usage/logging_services.md lists the tested collectors.
 
   docs-supported-functions:
     status: done
-    comment: README "Events", "Diagnostic Entities" and "Diagnostic Actions".
+    comment: docs/usage/events.md, and docs/help/diagnostics.md "Diagnostic Entities" and "Diagnostic Actions".
 
   docs-troubleshooting:
     status: done
-    comment: docs/troubleshooting.md.
+    comment: docs/help/troubleshooting.md.
 
   docs-use-cases:
     status: done
-    comment: README introduction and docs/aggregators.md.
+    comment: README introduction and docs/usage/logging_services.md.
 
   dynamic-devices:
     status: exempt

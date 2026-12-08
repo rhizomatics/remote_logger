@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_HEADERS, CONF_HOST, CONF_PATH, CONF_PORT, CONF_PROTOCOL, CONF_TOKEN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -28,6 +29,7 @@ from .const import (
     CONF_LOG_HA_LIFECYCLE,
     CONF_LOG_HA_STATE_CHANGES,
     CONF_LOG_LEVEL,
+    CONF_QUERY_URL,
     CONF_RESOURCE_ATTRIBUTES,
     CONF_SUPPRESS_SYSTEM_LOG_EVENT_NAME,
     CONF_TLS_CA_FILE,
@@ -35,6 +37,9 @@ from .const import (
     CONF_TLS_CLIENT_KEY,
     CONF_USE_TLS,
     DEFAULT_LOG_LEVEL,
+    DOCS_EVENTS_URL,
+    DOCS_OTEL_URL,
+    DOCS_SYSLOG_URL,
     DOMAIN,
 )
 from .otel.const import (
@@ -106,13 +111,25 @@ def _syslog_title(host: str, port: int, protocol: str) -> str:
     return f"Syslog @ {host}:{port} ({protocol.upper()})"
 
 
+def _validate_query_url(user_input: dict[str, Any]) -> dict[str, str]:
+    """The query URL becomes the device's link, which Home Assistant only allows for http(s) addresses."""
+    if query_url := user_input.get(CONF_QUERY_URL):
+        try:
+            cv.url(query_url)
+        except vol.Invalid:
+            return {CONF_QUERY_URL: "invalid_query_url"}
+    return {}
+
+
 async def _async_validate_otel(
     hass: HomeAssistant, user_input: dict[str, Any], warn_plain_token: bool = False
 ) -> dict[str, str]:
-    """Check OTLP form input: header and attribute formats, then a test record to the collector."""
-    errors: dict[str, str] = {}
+    """Check OTLP form input: query URL, header and attribute formats, then a test record to the collector."""
+    errors: dict[str, str] = _validate_query_url(user_input)
     use_tls = user_input[CONF_USE_TLS]
-    url = _build_endpoint_url(user_input[CONF_HOST], user_input[CONF_PORT], use_tls, user_input.get(CONF_PATH, OTLP_LOGS_PATH))
+    url = _build_endpoint_url(
+        user_input[CONF_HOST], user_input[CONF_PORT], use_tls, user_input.get(CONF_PATH, OTLP_LOGS_PATH)
+    )
 
     # Validate header fields format before connecting
     extra_headers: dict[str, str] = {}
@@ -146,6 +163,8 @@ async def _async_validate_otel(
 
 async def _async_validate_syslog(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]:
     """Check the syslog server can be reached with the form's settings."""
+    if errors := _validate_query_url(user_input):
+        return errors
     use_tls: bool = user_input.get(CONF_USE_TLS, False)
     if use_tls and user_input[CONF_PROTOCOL] == PROTOCOL_UDP:
         # rather than quietly send unencrypted
@@ -211,7 +230,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="otel",
             data_schema=self.add_suggested_values_to_schema(OTEL_DATA_SCHEMA, user_input or {}),
             errors=errors,
-            description_placeholders={"validation_message": VALIDATION_MESSAGE},
+            description_placeholders={"validation_message": VALIDATION_MESSAGE, "docs_url": DOCS_OTEL_URL},
         )
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
@@ -290,7 +309,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure_otel",
             data_schema=self.add_suggested_values_to_schema(OTEL_DATA_SCHEMA, suggested),
             errors=errors,
-            description_placeholders={"validation_message": VALIDATION_MESSAGE},
+            description_placeholders={"validation_message": VALIDATION_MESSAGE, "docs_url": DOCS_OTEL_URL},
         )
 
     async def async_step_reconfigure_syslog(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -312,6 +331,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure_syslog",
             data_schema=self.add_suggested_values_to_schema(SYSLOG_DATA_SCHEMA, user_input or dict(entry.data)),
             errors=errors,
+            description_placeholders={"docs_url": DOCS_SYSLOG_URL},
         )
 
     async def _async_update_connection(
@@ -360,6 +380,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="syslog",
             data_schema=self.add_suggested_values_to_schema(SYSLOG_DATA_SCHEMA, user_input or {}),
             errors=errors,
+            description_placeholders={"docs_url": DOCS_SYSLOG_URL},
         )
 
     async def async_step_common(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -383,9 +404,7 @@ class OtelLogsConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="common",
             data_schema=self.add_suggested_values_to_schema(COMMON_DATA_SCHEMA, user_input or {}),
             errors=errors,
-            description_placeholders={
-                "learn_more": "[Learn about HA events](https://www.home-assistant.io/docs/configuration/events/)",
-            },
+            description_placeholders={"docs_url": DOCS_EVENTS_URL},
         )
 
 
@@ -434,7 +453,5 @@ class RemoteLoggerOptionsFlow(OptionsFlow):
             step_id="events",
             data_schema=self.add_suggested_values_to_schema(COMMON_DATA_SCHEMA, suggested),
             errors=errors,
-            description_placeholders={
-                "learn_more": "[Learn about HA events](https://www.home-assistant.io/docs/configuration/events/)",
-            },
+            description_placeholders={"docs_url": DOCS_EVENTS_URL},
         )

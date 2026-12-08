@@ -11,7 +11,7 @@
       ZO_DATA_DIR: "/data"
       ZO_ALLOW_USER_DEFINED_SCHEMAS: true
       ZO_SMTP_ENABLED: true
-      ZO_SMTP_HOST: 10.111.10.100
+      ZO_SMTP_HOST: localhost
       RUST_LOG: warn
       O2_AI_ENABLED: true
       O2_TOOL_API_URL: http://localhost:5080

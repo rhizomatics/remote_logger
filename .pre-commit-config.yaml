@@ -2,6 +2,16 @@ default_language_version:
   python: python3.14
 
 repos:
+  - repo: local
+    hooks:
+      - id: optimize-png
+        name: optimize PNGs
+        entry: python docgen/optimize_png.py
+        language: python
+        additional_dependencies: [pngquant-cli==3.0.3]
+        types: [png]
+        # the docs' own, compressed once as committed, so the docs build needs no pngquant (hq policies/docs_toolchain.md)
+        files: ^docs/
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
@@ -32,27 +42,16 @@ repos:
         args:
           - --quiet
         files: ^(custom_components)/.+\.py$
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: 'v2.4.1'
+  - repo: local
     hooks:
+      # the project's own environment, so mypy sees the Home Assistant and test packages in uv.lock
       - id: mypy
-        args:
-          - --pretty
-          - --explicit-package-bases
-          - --show-error-codes
-          - --show-error-context
-          - --follow-untyped-imports
+        name: mypy
+        entry: uv run --frozen mypy --pretty --explicit-package-bases --show-error-codes --show-error-context --follow-untyped-imports
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
         exclude: docgen/.*\.py
-        additional_dependencies:
-          - homeassistant-stubs
-          - types-python-slugify>=8.0.2.20240310
-          - voluptuous-stubs>=0.1.1
-          - pytest
-          - types-PyYAML
-          - types-aiofiles
-          - pytest_unordered
-          - pytest_mock
-          - pytest-homeassistant-custom-component
   - repo: https://github.com/astral-sh/ty-pre-commit
     rev: v0.0.109
     hooks:

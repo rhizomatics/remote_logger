@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "OTLP-eindpunt configureren",
-        "description": "Voer de verbindingsgegevens in voor uw OpenTelemetry-collector. Er wordt een testlogrecord verzonden om de verbinding te controleren: \"{validation_message}\".",
+        "description": "Voer de verbindingsgegevens in voor uw OpenTelemetry-collector. Er wordt een testlogrecord verzonden om de verbinding te controleren: \"{validation_message}\".\n\n[Meer over deze instellingen]({docs_url})",
         "data": {
           "host": "Collector-host",
           "port": "Collector-poort",
@@ -23,7 +23,8 @@
           "token": "Toegangstoken voor de Authorization-header",
           "headers": "Aanvullende headers",
           "path": "Pad van het logboekeindpunt",
-          "client_timeout": "Client-time-out (seconden)"
+          "client_timeout": "Client-time-out (seconden)",
+          "query_url": "Webzoek-URL"
         },
         "data_description": {
           "host": "Hostnaam of IP-adres van de OTLP-collector.",
@@ -36,7 +37,8 @@
           "token": "Optioneel token. Verstuurd in de 'Authorization'-header.",
           "headers": "Optionele extra HTTP-headers in het formaat 'Naam: waarde' (bijv. stream-name: my-stream). Voer één header per invoer in.",
           "path": "Pad dat wordt toegevoegd aan host:poort voor het logboekeindpunt (standaard: /v1/logs). Voeg een API-specifiek pad toe als voorvoegsel (bijv. /api/otlp/v1/logs).",
-          "client_timeout": "Aantal seconden wachten op een antwoord van het eindpunt (1-300, standaard: 10)."
+          "client_timeout": "Aantal seconden wachten op een antwoord van het eindpunt (1-300, standaard: 10).",
+          "query_url": "Optioneel webadres van de zoekpagina van de logopslag, zoals de logpagina van OpenObserve. Wordt getoond als link op de apparaatpagina en als attribuut query_url van de sensoren."
         }
       },
       "reauth_otel": {
@@ -53,7 +55,7 @@
       },
       "syslog": {
         "title": "Syslog-eindpunt configureren",
-        "description": "Voer de verbindingsgegevens in voor uw RFC 5424-syslogserver.",
+        "description": "Voer de verbindingsgegevens in voor uw RFC 5424-syslogserver.\n\n[Meer over deze instellingen]({docs_url})",
         "data": {
           "host": "Syslogserver-host",
           "port": "Syslogserver-poort",
@@ -67,7 +69,8 @@
           "batch_max_size": "Maximale batchgrootte",
           "client_timeout": "Client-time-out (seconden)",
           "strict_mode": "Strikte RFC 5424-modus",
-          "enterprise_number": "Enterprise-nummer (strikte modus)"
+          "enterprise_number": "Enterprise-nummer (strikte modus)",
+          "query_url": "Webzoek-URL"
         },
         "data_description": {
           "host": "Hostnaam of IP-adres van de syslogserver.",
@@ -82,12 +85,13 @@
           "batch_max_size": "Maximum aantal logrecords in de buffer voor het doorsturen (1-10000, standaard: 20).",
           "client_timeout": "Aantal seconden wachten op een antwoord van het eindpunt (1-300, standaard: 10).",
           "strict_mode": "Verstuur syslog-eigen uitvoer: Home Assistant-parameternamen ingekort tot de limieten van RFC 5424, MSGID ingekort tot 32 tekens en een privé SD-ID homeassistant@PEN. Inschakelen als de ontvanger berichten weigert (bijvoorbeeld Grafana Alloy).",
-          "enterprise_number": "Optioneel IANA Private Enterprise Number voor de SD-ID homeassistant@PEN in strikte modus. Standaard 67614, het PEN van Rhizomatics. Voor tests kan in plaats daarvan 32473, het documentatienummer uit RFC 5612, worden gebruikt."
+          "enterprise_number": "Optioneel IANA Private Enterprise Number voor de SD-ID homeassistant@PEN in strikte modus. Standaard 67614, het PEN van Rhizomatics. Voor tests kan in plaats daarvan 32473, het documentatienummer uit RFC 5612, worden gebruikt.",
+          "query_url": "Optioneel webadres van de zoekpagina van de logopslag, zoals de logpagina van OpenObserve. Wordt getoond als link op de apparaatpagina en als attribuut query_url van de sensoren."
         }
       },
       "reconfigure_otel": {
         "title": "OTLP-eindpunt configureren",
-        "description": "Werk de verbindingsgegevens bij voor uw OpenTelemetry-collector. Er wordt een testlogrecord verzonden om de verbinding te controleren: \"{validation_message}\".",
+        "description": "Werk de verbindingsgegevens bij voor uw OpenTelemetry-collector. Er wordt een testlogrecord verzonden om de verbinding te controleren: \"{validation_message}\".\n\n[Meer over deze instellingen]({docs_url})",
         "data": {
           "host": "Collector-host",
           "port": "Collector-poort",
@@ -99,7 +103,8 @@
           "token": "Toegangstoken voor de Authorization-header",
           "headers": "Aanvullende headers",
           "path": "Pad van het logboekeindpunt",
-          "client_timeout": "Client-time-out (seconden)"
+          "client_timeout": "Client-time-out (seconden)",
+          "query_url": "Webzoek-URL"
         },
         "data_description": {
           "host": "Hostnaam of IP-adres van de OTLP-collector.",
@@ -112,12 +117,13 @@
           "token": "Optioneel token. Verstuurd in de 'Authorization'-header.",
           "headers": "Optionele extra HTTP-headers in het formaat 'Naam: waarde' (bijv. stream-name: my-stream). Voer één header per invoer in.",
           "path": "Pad dat wordt toegevoegd aan host:poort voor het logboekeindpunt (standaard: /v1/logs). Voeg een API-specifiek pad toe als voorvoegsel (bijv. /api/otlp/v1/logs).",
-          "client_timeout": "Aantal seconden wachten op een antwoord van het eindpunt (1-300, standaard: 10)."
+          "client_timeout": "Aantal seconden wachten op een antwoord van het eindpunt (1-300, standaard: 10).",
+          "query_url": "Optioneel webadres van de zoekpagina van de logopslag, zoals de logpagina van OpenObserve. Wordt getoond als link op de apparaatpagina en als attribuut query_url van de sensoren."
         }
       },
       "reconfigure_syslog": {
         "title": "Syslog-eindpunt configureren",
-        "description": "Werk de verbindingsgegevens bij voor uw RFC 5424-syslogserver.",
+        "description": "Werk de verbindingsgegevens bij voor uw RFC 5424-syslogserver.\n\n[Meer over deze instellingen]({docs_url})",
         "data": {
           "host": "Syslogserver-host",
           "port": "Syslogserver-poort",
@@ -131,7 +137,8 @@
           "batch_max_size": "Maximale batchgrootte",
           "client_timeout": "Client-time-out (seconden)",
           "strict_mode": "Strikte RFC 5424-modus",
-          "enterprise_number": "Enterprise-nummer (strikte modus)"
+          "enterprise_number": "Enterprise-nummer (strikte modus)",
+          "query_url": "Webzoek-URL"
         },
         "data_description": {
           "host": "Hostnaam of IP-adres van de syslogserver.",
@@ -146,12 +153,13 @@
           "batch_max_size": "Maximum aantal logrecords in de buffer voor het doorsturen (1-10000, standaard: 20).",
           "client_timeout": "Aantal seconden wachten op een antwoord van het eindpunt (1-300, standaard: 10).",
           "strict_mode": "Verstuur syslog-eigen uitvoer: Home Assistant-parameternamen ingekort tot de limieten van RFC 5424, MSGID ingekort tot 32 tekens en een privé SD-ID homeassistant@PEN. Inschakelen als de ontvanger berichten weigert (bijvoorbeeld Grafana Alloy).",
-          "enterprise_number": "Optioneel IANA Private Enterprise Number voor de SD-ID homeassistant@PEN in strikte modus. Standaard 67614, het PEN van Rhizomatics. Voor tests kan in plaats daarvan 32473, het documentatienummer uit RFC 5612, worden gebruikt."
+          "enterprise_number": "Optioneel IANA Private Enterprise Number voor de SD-ID homeassistant@PEN in strikte modus. Standaard 67614, het PEN van Rhizomatics. Voor tests kan in plaats daarvan 32473, het documentatienummer uit RFC 5612, worden gebruikt.",
+          "query_url": "Optioneel webadres van de zoekpagina van de logopslag, zoals de logpagina van OpenObserve. Wordt getoond als link op de apparaatpagina en als attribuut query_url van de sensoren."
         }
       },
       "common": {
         "title": "Aanvullende Home Assistant-gebeurtenissen",
-        "description": "Abonneer u optioneel op Home Assistant-gebeurtenissen buiten de systeemlogberichten.",
+        "description": "Abonneer u optioneel op Home Assistant-gebeurtenissen buiten de systeemlogberichten.\n\n[Meer over deze instellingen]({docs_url})",
         "data": {
           "log_ha_event_body": "Gebeurtenisdata serialiseren naar de logbodytekst",
           "suppress_system_log_event_name": "system_log_event als gebeurtenisnaam onderdrukken",
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "Selecteer slechts één optie voor statuswijzigingen.",
       "tls_requires_tcp": "TLS is alleen beschikbaar met TCP. Kies TCP of schakel TLS uit.",
       "invalid_tls_files": "De TLS-certificaat- of sleutelbestanden konden niet worden gelezen. Controleer de paden en of het PEM-bestanden zijn.",
-      "unknown": "Er is een onverwachte fout opgetreden."
+      "unknown": "Er is een onverwachte fout opgetreden.",
+      "invalid_query_url": "Voer een volledig webadres in dat begint met http:// of https://."
     },
     "abort": {
       "already_configured": "Dit eindpunt is al geconfigureerd.",
@@ -206,7 +215,7 @@
     "step": {
       "events": {
         "title": "Aanvullende Home Assistant-gebeurtenissen",
-        "description": "Abonneer u optioneel op Home Assistant-gebeurtenissen buiten de systeemlogberichten.",
+        "description": "Abonneer u optioneel op Home Assistant-gebeurtenissen buiten de systeemlogberichten.\n\n[Meer over deze instellingen]({docs_url})",
         "data": {
           "custom_events": "Aangepaste gebeurtenisnamen",
           "log_ha_event_body": "Gebeurtenisdata serialiseren naar de logbodytekst",
@@ -280,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Authenticatie mislukt voor {endpoint}."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Logbestemmingen",
+      "endpoints_reachable": "Eindpunten bereikbaar",
+      "posted_last_hour": "Zonder fouten verzonden in het afgelopen uur"
     }
   }
 }

@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "Configurar o endpoint OTLP",
-        "description": "Introduza os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".",
+        "description": "Introduza os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do coletor",
           "port": "Porta do coletor",
@@ -23,7 +23,8 @@
           "token": "Token de acesso para o cabeçalho Authorization",
           "headers": "Cabeçalhos adicionais",
           "path": "Caminho do endpoint de registos",
-          "client_timeout": "Tempo limite do cliente (segundos)"
+          "client_timeout": "Tempo limite do cliente (segundos)",
+          "query_url": "URL de consulta web"
         },
         "data_description": {
           "host": "Nome do anfitrião ou endereço IP do coletor OTLP.",
@@ -36,7 +37,8 @@
           "token": "Token opcional. Enviado no cabeçalho 'Authorization'.",
           "headers": "Cabeçalhos HTTP adicionais opcionais no formato 'Nome: valor' (ex.: stream-name: my-stream). Introduza um cabeçalho por entrada.",
           "path": "Caminho acrescentado a anfitrião:porta para o endpoint de registos (predefinição: /v1/logs). Adicione qualquer caminho específico da API como prefixo (ex.: /api/otlp/v1/logs).",
-          "client_timeout": "Segundos de espera pela resposta do endpoint (1-300, predefinição: 10)."
+          "client_timeout": "Segundos de espera pela resposta do endpoint (1-300, predefinição: 10).",
+          "query_url": "Endereço web opcional da página de pesquisa do armazenamento de registos, como a página de registos do OpenObserve. Mostrado como ligação na página do dispositivo e como atributo query_url dos seus sensores."
         }
       },
       "reauth_otel": {
@@ -53,7 +55,7 @@
       },
       "syslog": {
         "title": "Configurar o endpoint Syslog",
-        "description": "Introduza os detalhes de ligação do seu servidor syslog RFC 5424.",
+        "description": "Introduza os detalhes de ligação do seu servidor syslog RFC 5424.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do servidor Syslog",
           "port": "Porta do servidor Syslog",
@@ -67,7 +69,8 @@
           "batch_max_size": "Tamanho máximo do lote",
           "client_timeout": "Tempo limite do cliente (segundos)",
           "strict_mode": "Modo RFC 5424 estrito",
-          "enterprise_number": "Número de empresa (modo estrito)"
+          "enterprise_number": "Número de empresa (modo estrito)",
+          "query_url": "URL de consulta web"
         },
         "data_description": {
           "host": "Nome do anfitrião ou endereço IP do servidor syslog.",
@@ -82,12 +85,13 @@
           "batch_max_size": "Número máximo de registos no buffer antes do envio (1-10000, predefinição: 20).",
           "client_timeout": "Segundos de espera pela resposta do endpoint (1-300, predefinição: 10).",
           "strict_mode": "Envia uma saída nativa de syslog: nomes de parâmetros do Home Assistant encurtados para os limites do RFC 5424, MSGID truncado para 32 caracteres e um SD-ID privado homeassistant@PEN. Ative se o recetor rejeitar mensagens (por exemplo Grafana Alloy).",
-          "enterprise_number": "IANA Private Enterprise Number opcional para o SD-ID homeassistant@PEN do modo estrito. Por omissão 67614, o PEN da Rhizomatics. Para testes, pode usar-se 32473, o número de documentação do RFC 5612."
+          "enterprise_number": "IANA Private Enterprise Number opcional para o SD-ID homeassistant@PEN do modo estrito. Por omissão 67614, o PEN da Rhizomatics. Para testes, pode usar-se 32473, o número de documentação do RFC 5612.",
+          "query_url": "Endereço web opcional da página de pesquisa do armazenamento de registos, como a página de registos do OpenObserve. Mostrado como ligação na página do dispositivo e como atributo query_url dos seus sensores."
         }
       },
       "reconfigure_otel": {
         "title": "Configurar o endpoint OTLP",
-        "description": "Atualize os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".",
+        "description": "Atualize os detalhes de ligação do seu coletor OpenTelemetry. Será enviado um registo de teste para verificar a ligação: \"{validation_message}\".\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do coletor",
           "port": "Porta do coletor",
@@ -99,7 +103,8 @@
           "token": "Token de acesso para o cabeçalho Authorization",
           "headers": "Cabeçalhos adicionais",
           "path": "Caminho do endpoint de registos",
-          "client_timeout": "Tempo limite do cliente (segundos)"
+          "client_timeout": "Tempo limite do cliente (segundos)",
+          "query_url": "URL de consulta web"
         },
         "data_description": {
           "host": "Nome do anfitrião ou endereço IP do coletor OTLP.",
@@ -112,12 +117,13 @@
           "token": "Token opcional. Enviado no cabeçalho 'Authorization'.",
           "headers": "Cabeçalhos HTTP adicionais opcionais no formato 'Nome: valor' (ex.: stream-name: my-stream). Introduza um cabeçalho por entrada.",
           "path": "Caminho acrescentado a anfitrião:porta para o endpoint de registos (predefinição: /v1/logs). Adicione qualquer caminho específico da API como prefixo (ex.: /api/otlp/v1/logs).",
-          "client_timeout": "Segundos de espera pela resposta do endpoint (1-300, predefinição: 10)."
+          "client_timeout": "Segundos de espera pela resposta do endpoint (1-300, predefinição: 10).",
+          "query_url": "Endereço web opcional da página de pesquisa do armazenamento de registos, como a página de registos do OpenObserve. Mostrado como ligação na página do dispositivo e como atributo query_url dos seus sensores."
         }
       },
       "reconfigure_syslog": {
         "title": "Configurar o endpoint Syslog",
-        "description": "Atualize os detalhes de ligação do seu servidor syslog RFC 5424.",
+        "description": "Atualize os detalhes de ligação do seu servidor syslog RFC 5424.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "host": "Anfitrião do servidor Syslog",
           "port": "Porta do servidor Syslog",
@@ -131,7 +137,8 @@
           "batch_max_size": "Tamanho máximo do lote",
           "client_timeout": "Tempo limite do cliente (segundos)",
           "strict_mode": "Modo RFC 5424 estrito",
-          "enterprise_number": "Número de empresa (modo estrito)"
+          "enterprise_number": "Número de empresa (modo estrito)",
+          "query_url": "URL de consulta web"
         },
         "data_description": {
           "host": "Nome do anfitrião ou endereço IP do servidor syslog.",
@@ -146,12 +153,13 @@
           "batch_max_size": "Número máximo de registos no buffer antes do envio (1-10000, predefinição: 20).",
           "client_timeout": "Segundos de espera pela resposta do endpoint (1-300, predefinição: 10).",
           "strict_mode": "Envia uma saída nativa de syslog: nomes de parâmetros do Home Assistant encurtados para os limites do RFC 5424, MSGID truncado para 32 caracteres e um SD-ID privado homeassistant@PEN. Ative se o recetor rejeitar mensagens (por exemplo Grafana Alloy).",
-          "enterprise_number": "IANA Private Enterprise Number opcional para o SD-ID homeassistant@PEN do modo estrito. Por omissão 67614, o PEN da Rhizomatics. Para testes, pode usar-se 32473, o número de documentação do RFC 5612."
+          "enterprise_number": "IANA Private Enterprise Number opcional para o SD-ID homeassistant@PEN do modo estrito. Por omissão 67614, o PEN da Rhizomatics. Para testes, pode usar-se 32473, o número de documentação do RFC 5612.",
+          "query_url": "Endereço web opcional da página de pesquisa do armazenamento de registos, como a página de registos do OpenObserve. Mostrado como ligação na página do dispositivo e como atributo query_url dos seus sensores."
         }
       },
       "common": {
         "title": "Eventos adicionais do Home Assistant",
-        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.",
+        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "log_ha_event_body": "Serializar dados do evento para o corpo do registo",
           "suppress_system_log_event_name": "Suprimir system_log_event como nome do evento",
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "Selecione apenas uma opção de alteração de estado.",
       "tls_requires_tcp": "O TLS só está disponível com TCP. Escolha TCP ou desative o TLS.",
       "invalid_tls_files": "Não foi possível ler os ficheiros de certificado ou de chave TLS. Verifique os caminhos e se são ficheiros PEM.",
-      "unknown": "Ocorreu um erro inesperado."
+      "unknown": "Ocorreu um erro inesperado.",
+      "invalid_query_url": "Introduza um endereço web completo, começado por http:// ou https://."
     },
     "abort": {
       "already_configured": "Este endpoint já está configurado.",
@@ -206,7 +215,7 @@
     "step": {
       "events": {
         "title": "Eventos adicionais do Home Assistant",
-        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.",
+        "description": "Subscreva opcionalmente eventos do Home Assistant para além das mensagens do registo do sistema.\n\n[Mais informações sobre estas definições]({docs_url})",
         "data": {
           "custom_events": "Nomes de eventos personalizados",
           "log_ha_event_body": "Serializar dados do evento para o corpo do registo",
@@ -280,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Falha na autenticação para {endpoint}."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Destinos de registo",
+      "endpoints_reachable": "Endpoints acessíveis",
+      "posted_last_hour": "Enviado sem erros na última hora"
     }
   }
 }

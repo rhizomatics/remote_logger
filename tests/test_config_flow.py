@@ -28,6 +28,12 @@ from custom_components.remote_logger.const import (
 )
 from custom_components.remote_logger.otel.const import ENCODING_JSON, VALIDATION_MESSAGE
 
+# Each form links to its own settings page from its description: the ? on the dialog is the one
+# manifest documentation URL for every step
+OTEL_DOCS = "https://remote-logger.rhizomatics.org.uk/configuration/otel/"
+SYSLOG_DOCS = "https://remote-logger.rhizomatics.org.uk/configuration/syslog/"
+EVENTS_DOCS = "https://remote-logger.rhizomatics.org.uk/configuration/events/"
+
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
@@ -56,7 +62,7 @@ class TestOtelConfigFlow:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "otel"})
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "otel"
-        assert result["description_placeholders"] == {"validation_message": VALIDATION_MESSAGE}
+        assert result["description_placeholders"] == {"validation_message": VALIDATION_MESSAGE, "docs_url": OTEL_DOCS}
 
     async def test_step_otel_success(self, hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -78,6 +84,7 @@ class TestOtelConfigFlow:
             )
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "common"
+        assert result["description_placeholders"] == {"docs_url": EVENTS_DOCS}
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
             {
@@ -185,6 +192,7 @@ class TestSyslogConfigFlow:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "syslog"})
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "syslog"
+        assert result["description_placeholders"] == {"docs_url": SYSLOG_DOCS}
 
     async def test_step_syslog_success(self, hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -222,6 +230,26 @@ class TestSyslogConfigFlow:
         )
         assert result["type"] == FlowResultType.CREATE_ENTRY
         assert "Syslog @" in result["title"]
+
+    async def test_step_syslog_query_url_stored(self, hass: HomeAssistant) -> None:
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "syslog"})
+        with patch("custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value=None)):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"],
+                {
+                    CONF_HOST: "syslog.example.com",
+                    CONF_PORT: 514,
+                    CONF_PROTOCOL: "udp",
+                    CONF_USE_TLS: False,
+                    "query_url": "https://logs.example.com/search",
+                },
+            )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"ha_standard_events": {}, "custom_events": []}
+        )
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert result["data"]["query_url"] == "https://logs.example.com/search"
 
     async def test_step_syslog_connection_error(self, hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -279,6 +307,7 @@ class TestOptionsFlow:
         result = await flow.async_step_init(None)
         assert result["type"] == FlowResultType.FORM  # pyright: ignore[reportTypedDictNotRequiredAccess]
         assert result["step_id"] == "events"  # pyright: ignore[reportTypedDictNotRequiredAccess]
+        assert result["description_placeholders"] == {"docs_url": EVENTS_DOCS}  # pyright: ignore[reportTypedDictNotRequiredAccess]
         fields = {str(k) for k in result["data_schema"].schema}  # type: ignore
         assert not fields & {CONF_HOST, CONF_PORT, CONF_USE_TLS, "token", "encoding"}
 
@@ -424,7 +453,9 @@ class TestReconfigureFlow:
     ) -> Any:
         result = await entry.start_reconfigure_flow(hass)
         with (
-            patch("custom_components.remote_logger.config_flow.otel_validate", new=AsyncMock(return_value=errors or {})),
+            patch(
+                "custom_components.remote_logger.config_flow.otel_validate", new=AsyncMock(return_value=errors or {})
+            ),
             patch("custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value=None)),
             patch.object(hass.config_entries, "async_schedule_reload"),
         ):
@@ -435,6 +466,7 @@ class TestReconfigureFlow:
         result = await entry.start_reconfigure_flow(hass)
         assert result["type"] == FlowResultType.FORM
         assert result["step_id"] == "reconfigure_otel"
+        assert result["description_placeholders"] == {"validation_message": VALIDATION_MESSAGE, "docs_url": OTEL_DOCS}
         suggested = {k.schema: k.description["suggested_value"] for k in result["data_schema"].schema if k.description}
         assert suggested[CONF_HOST] == "localhost"
         assert suggested["headers"] == ["a: 1", "b: 2"]
@@ -458,7 +490,9 @@ class TestReconfigureFlow:
 
     async def test_otel_keeps_user_title(self, hass: HomeAssistant) -> None:
         entry = self._otel_entry(hass, title="My collector")
-        await self._submit(hass, entry, {CONF_HOST: "newhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON})
+        await self._submit(
+            hass, entry, {CONF_HOST: "newhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON}
+        )
         assert entry.title == "My collector"
 
     async def test_otel_validation_error_shown(self, hass: HomeAssistant) -> None:
@@ -476,7 +510,9 @@ class TestReconfigureFlow:
     async def test_otel_aborts_if_other_entry_has_endpoint(self, hass: HomeAssistant) -> None:
         from tests.ha_testing import MockConfigEntry
 
-        MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_otel_other_4318", data={"backend": "otel"}).add_to_hass(hass)
+        MockConfigEntry(domain=DOMAIN, unique_id=f"{DOMAIN}_otel_other_4318", data={"backend": "otel"}).add_to_hass(
+            hass
+        )
         entry = self._otel_entry(hass)
         result = await self._submit(
             hass, entry, {CONF_HOST: "other", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON}
@@ -499,7 +535,10 @@ class TestReconfigureFlow:
         entry.add_to_hass(hass)
         result = await entry.start_reconfigure_flow(hass)
         assert result["step_id"] == "reconfigure_syslog"
-        result = await self._submit(hass, entry, {CONF_HOST: "new", CONF_PORT: 6514, CONF_PROTOCOL: "tcp", CONF_USE_TLS: True})
+        assert result["description_placeholders"] == {"docs_url": SYSLOG_DOCS}
+        result = await self._submit(
+            hass, entry, {CONF_HOST: "new", CONF_PORT: 6514, CONF_PROTOCOL: "tcp", CONF_USE_TLS: True}
+        )
         assert result["reason"] == "reconfigure_successful"
         assert entry.data[CONF_HOST] == "new"
         assert entry.data[CONF_PROTOCOL] == "tcp"
@@ -511,7 +550,11 @@ class TestReconfigureFlow:
 
         connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
         entry = MockConfigEntry(
-            domain=DOMAIN, version=2, minor_version=3, unique_id=f"{DOMAIN}_syslog", data={"backend": "syslog", **connection}
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
         )
         entry.add_to_hass(hass)
         result = await self._submit(hass, entry, {**connection, "strict_mode": True, "enterprise_number": 32473})
@@ -530,7 +573,11 @@ class TestReconfigureFlow:
 
         connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
         entry = MockConfigEntry(
-            domain=DOMAIN, version=2, minor_version=3, unique_id=f"{DOMAIN}_syslog", data={"backend": "syslog", **connection}
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
         )
         entry.add_to_hass(hass)
         result = await entry.start_reconfigure_flow(hass)
@@ -549,7 +596,9 @@ class TestReconfigureFlow:
         )
         entry.add_to_hass(hass)
         result = await entry.start_reconfigure_flow(hass)
-        with patch("custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value="cannot_connect")):
+        with patch(
+            "custom_components.remote_logger.config_flow.syslog_validate", new=AsyncMock(return_value="cannot_connect")
+        ):
             result = await hass.config_entries.flow.async_configure(
                 result["flow_id"], {CONF_HOST: "new", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
             )
@@ -562,10 +611,70 @@ class TestReconfigureFlow:
         result = await self._submit(
             hass,
             entry,
-            {CONF_HOST: "localhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON, "headers": headers},
+            {
+                CONF_HOST: "localhost",
+                CONF_PORT: 4318,
+                CONF_USE_TLS: False,
+                "encoding": ENCODING_JSON,
+                "headers": headers,
+            },
         )
         if error:
             assert result["errors"] == {"headers": error}
         else:
             assert result["reason"] == "reconfigure_successful"
             assert entry.data["headers"] == headers
+
+    async def test_query_url_set_and_cleared(self, hass: HomeAssistant) -> None:
+        """The web query URL is connection data: set in the form, and removed when cleared there."""
+        entry = self._otel_entry(hass)
+        connection = {CONF_HOST: "localhost", CONF_PORT: 4318, CONF_USE_TLS: False, "encoding": ENCODING_JSON}
+        result = await self._submit(hass, entry, {**connection, "query_url": "http://openobserve.local:5080/web/logs"})
+        assert result["reason"] == "reconfigure_successful"
+        assert entry.data["query_url"] == "http://openobserve.local:5080/web/logs"
+
+        await self._submit(hass, entry, connection)
+        assert "query_url" not in entry.data
+
+    @pytest.mark.parametrize("query_url", ["openobserve.local:5080", "ftp://logs.local/", "javascript:alert(1)"])
+    async def test_query_url_must_be_web_address(self, hass: HomeAssistant, query_url: str) -> None:
+        """It becomes the device's link, which Home Assistant only allows for http(s), so the form refuses others."""
+        entry = self._otel_entry(hass)
+        otel_check = AsyncMock(return_value={})
+        result = await entry.start_reconfigure_flow(hass)
+        with patch("custom_components.remote_logger.config_flow.otel_validate", new=otel_check):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"],
+                {
+                    CONF_HOST: "localhost",
+                    CONF_PORT: 4318,
+                    CONF_USE_TLS: False,
+                    "encoding": ENCODING_JSON,
+                    "query_url": query_url,
+                },
+            )
+        assert result["errors"] == {"query_url": "invalid_query_url"}
+        # Refused before any record is sent to the collector
+        otel_check.assert_not_called()
+        assert "query_url" not in entry.data
+
+    async def test_syslog_query_url_must_be_web_address(self, hass: HomeAssistant) -> None:
+        from tests.ha_testing import MockConfigEntry
+
+        connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
+        )
+        entry.add_to_hass(hass)
+        syslog_check = AsyncMock(return_value=None)
+        result = await entry.start_reconfigure_flow(hass)
+        with patch("custom_components.remote_logger.config_flow.syslog_validate", new=syslog_check):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {**connection, "query_url": "logs.local"}
+            )
+        assert result["errors"] == {"query_url": "invalid_query_url"}
+        syslog_check.assert_not_called()

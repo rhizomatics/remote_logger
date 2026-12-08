@@ -1,3 +1,8 @@
+---
+icon: material/compass-outline
+description: Guiding principles for the design and implementation of Remote Logger, including what it intentionally not do.
+---
+
 # Design Principles
 
 The principles remote_logger is designed by. They start from the [Rhizomatics HQ policies](https://hq.rhizomatics.org.uk/policies/) that every
@@ -25,9 +30,9 @@ remote_logger aims to be an exemplary Home Assistant citizen ([Home Assistant al
 
 ## How the design changes
 
-- Major changes are planned as RFCs in `docs/developer/design/rfcs/` ([design policy](https://hq.rhizomatics.org.uk/policies/design/)). They're
+- Major changes are planned as RFCs in `docs/developer/rfcs/` ([design policy](https://hq.rhizomatics.org.uk/policies/design/)). They're
   listed with every other Rhizomatics product's on the [HQ RFCs page](https://hq.rhizomatics.org.uk/rfcs/).
-- Expected work, large and small, is summarised in the roadmap.
+- Expected work, large and small, is summarised in the [roadmap](../help/roadmap.md).
 - Releases follow the [release policy](https://hq.rhizomatics.org.uk/policies/release/): semantic versions, immutable, built and published by
   GitHub Actions.
 - Everything else follows the [project standards](https://hq.rhizomatics.org.uk/policies/project_standards/) shared by all Rhizomatics repos.

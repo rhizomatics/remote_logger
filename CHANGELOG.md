@@ -1,3 +1,26 @@
+# 2.14.0
+
+## 🚨 Breaking changes
+Home Assistant **2026.5** no longer automatically tested for compatibility as part of build and release, in line with the 6-month support window policy.
+**2026.12** is now automatically tested, along with 2026.6. No changes were needed for 2026.12 compatibility.
+
+## ✨ Enhancements
+- Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
+  - See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url)
+- Remote Logger has a section in Home Assistant's **System information**, showing whether every log destination can be reached, and whether any failed to send in the last hour
+  - See [System Information](https://remote-logger.rhizomatics.org.uk/help/diagnostics/#system-information)
+
+## 📚 Documentation
+- Documentation reorganized with new 'help', 'configuration' and 'usage' sections
+  - The **?** on the setup and settings dialogs now opens the [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/) pages, rather than the home page
+  - Pages that moved, such as Troubleshooting and Security, redirect from their old addresses, so links from earlier releases keep working
+  - The OTLP, Syslog and events forms each link to the page describing their settings. The events forms' link to Home Assistant's events documentation, lost in 2.10, is replaced by this
+- Example Frigate dashboard added for OpenObserve, with JSON source
+- New clear icon for app
+- Added new articles on debugging frigate, and using remote logger to help agents debug issues
+- The Configuration page gave **Serialize event data into log body** a default of off, when new entries have it on
+
+
 # 2.13.0
 
 Remote Logger now meets Platinum, the highest level of the Home Assistant
@@ -11,7 +34,7 @@ for how each rule is met.
 - The **Log Events** and **Postings** sensors are disabled by default for new entries, since they change on most updates. Existing entries keep their sensors as they are
 - Icons for the diagnostic sensors and the actions
 - New [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/) page describing every setting with its default, and how logs are batched and sent
-- New [Troubleshooting](https://remote-logger.rhizomatics.org.uk/troubleshooting/) page, including the known limitations
+- New [Troubleshooting](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/) page, including the known limitations
 - The translated READMEs have the same additions as the English one
 
 ## 🐛 Bug fixes
@@ -27,7 +50,7 @@ for how each rule is met.
 # 2.12.0
 
 A security review of the integration and of how it is built and released. See the new
-[Security](https://remote-logger.rhizomatics.org.uk/security/) page for what is exported and how to protect it.
+[Security](https://remote-logger.rhizomatics.org.uk/help/security/) page for what is exported and how to protect it.
 
 ## 🚨 Breaking changes
 - The `last_log` and `flush` actions are now for administrators only. Automations, and scripts they start, are not affected

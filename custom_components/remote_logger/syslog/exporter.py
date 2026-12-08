@@ -11,7 +11,8 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-from homeassistant.components.system_log import EVENT_SYSTEM_LOG
+# in system_log.const from 2026.11, which 2026.6 lacks; the package re-exports it implicitly
+from homeassistant.components.system_log import EVENT_SYSTEM_LOG  # type: ignore[attr-defined,unused-ignore]
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_PROTOCOL
 from homeassistant.util.ssl import client_context
 
@@ -178,7 +179,10 @@ class SyslogExporter(LogExporter):
                 if self._strict_mode:
                     sd_params.append(f'source="{_sd_escape(f"{source_path}:{source_linenum}")}"')
                 else:
-                    sd_params.extend([f'code.file.path="{_sd_escape(source_path)}"', f'code.line.number="{source_linenum}"'])
+                    sd_params.extend([
+                        f'code.file.path="{_sd_escape(source_path)}"',
+                        f'code.line.number="{source_linenum}"',
+                    ])
             logger_name = data.get("name")
             if logger_name:
                 sd_params.append(f'{names["logger"]}="{_sd_escape(logger_name)}"')
@@ -205,7 +209,9 @@ class SyslogExporter(LogExporter):
                     for flat_key, flat_val in flatten_event_data(k, v, state_only):
                         sd_params.append(f'{_strict_param_name(flat_key)}="{_sd_escape(str(flat_val))}"')
                 else:
-                    for flat_key, flat_val in flatten_event_data(f"event.data.{k}" if k != "event.data" else k, v, state_only):
+                    for flat_key, flat_val in flatten_event_data(
+                        f"event.data.{k}" if k != "event.data" else k, v, state_only
+                    ):
                         sd_params.append(f'{_sd_name(flat_key)}="{_sd_escape(str(flat_val))}"')
 
         if sd_params:
@@ -383,7 +389,9 @@ async def _async_ssl_context(
     if not use_tls:
         return None
     if ca_file or client_cert:
-        return cast("ssl.SSLContext", await hass.async_add_executor_job(_build_ssl_context, ca_file, client_cert, client_key))
+        return cast(
+            "ssl.SSLContext", await hass.async_add_executor_job(_build_ssl_context, ca_file, client_cert, client_key)
+        )
     # HA's shared client context is built once at startup; ssl.create_default_context() loads
     # the CA store on every call, which HA reports as blocking I/O in the event loop.
     return client_context()
@@ -412,7 +420,9 @@ async def validate(
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             try:
                 sock.setblocking(False)
-                await loop.run_in_executor(None, lambda: socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_DGRAM))
+                await loop.run_in_executor(
+                    None, lambda: socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_DGRAM)
+                )
             finally:
                 sock.close()
         else:

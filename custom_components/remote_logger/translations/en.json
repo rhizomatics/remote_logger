@@ -11,7 +11,7 @@
       },
       "otel": {
         "title": "Configure OTLP Endpoint",
-        "description": "Enter the connection details for your OpenTelemetry collector. A test log record will be sent to check the connection: \"{validation_message}\".",
+        "description": "Enter the connection details for your OpenTelemetry collector. A test log record will be sent to check the connection: \"{validation_message}\".\n\n[More about these settings]({docs_url})",
         "data": {
           "host": "Collector host",
           "port": "Collector port",
@@ -23,7 +23,8 @@
           "token": "Access token for Authorization header",
           "headers": "Additional headers",
           "path": "Logs endpoint path",
-          "client_timeout": "Client timeout (seconds)"
+          "client_timeout": "Client timeout (seconds)",
+          "query_url": "Web query URL"
         },
         "data_description": {
           "host": "Hostname or IP address of the OTLP collector.",
@@ -36,7 +37,8 @@
           "token": "Optional token. Sent in the 'Authorization' header.",
           "headers": "Optional extra HTTP headers in 'Name: value' format (e.g. stream-name: my-stream). Enter one header per entry.",
           "path": "Path appended to host:port for the logs endpoint (default /v1/logs). Prefix with any API-specific path (e.g. /api/otlp/v1/logs).",
-          "client_timeout": "Seconds to wait for the endpoint to respond (1-300, default 10)."
+          "client_timeout": "Seconds to wait for the endpoint to respond (1-300, default 10).",
+          "query_url": "Optional web address of the log store's own search page, such as OpenObserve's logs page. Shown as a link on the device's page, and as the query_url attribute of its sensors."
         }
       },
       "reauth_otel": {
@@ -53,7 +55,7 @@
       },
       "syslog": {
         "title": "Configure Syslog Endpoint",
-        "description": "Enter the connection details for your RFC 5424 syslog server.",
+        "description": "Enter the connection details for your RFC 5424 syslog server.\n\n[More about these settings]({docs_url})",
         "data": {
           "host": "Syslog server host",
           "port": "Syslog server port",
@@ -67,7 +69,8 @@
           "batch_max_size": "Batch max size",
           "client_timeout": "Client timeout (seconds)",
           "strict_mode": "Strict RFC 5424 mode",
-          "enterprise_number": "Enterprise number (strict mode)"
+          "enterprise_number": "Enterprise number (strict mode)",
+          "query_url": "Web query URL"
         },
         "data_description": {
           "host": "Hostname or IP address of the syslog server.",
@@ -82,12 +85,13 @@
           "batch_max_size": "Maximum number of log records to buffer before flushing (1-10000, default 20).",
           "client_timeout": "Seconds to wait for the endpoint to respond (1-300, default 10).",
           "strict_mode": "Send syslog-native output: Home Assistant parameter names shortened to fit RFC 5424 limits, MSGID cut to 32 characters, and a private SD-ID of homeassistant@PEN. Enable if your receiver rejects messages (for example Grafana Alloy).",
-          "enterprise_number": "Optional IANA Private Enterprise Number (PEN) for the strict mode SD-ID homeassistant@PEN. Defaults to 67614, the Rhizomatics PEN. For testing, 32473, the RFC 5612 documentation number, can be used instead."
+          "enterprise_number": "Optional IANA Private Enterprise Number (PEN) for the strict mode SD-ID homeassistant@PEN. Defaults to 67614, the Rhizomatics PEN. For testing, 32473, the RFC 5612 documentation number, can be used instead.",
+          "query_url": "Optional web address of the log store's own search page, such as OpenObserve's logs page. Shown as a link on the device's page, and as the query_url attribute of its sensors."
         }
       },
       "reconfigure_otel": {
         "title": "Configure OTLP Endpoint",
-        "description": "Update the connection details for your OpenTelemetry collector. A test log record will be sent to check the connection: \"{validation_message}\".",
+        "description": "Update the connection details for your OpenTelemetry collector. A test log record will be sent to check the connection: \"{validation_message}\".\n\n[More about these settings]({docs_url})",
         "data": {
           "host": "Collector host",
           "port": "Collector port",
@@ -99,7 +103,8 @@
           "token": "Access token for Authorization header",
           "headers": "Additional headers",
           "path": "Logs endpoint path",
-          "client_timeout": "Client timeout (seconds)"
+          "client_timeout": "Client timeout (seconds)",
+          "query_url": "Web query URL"
         },
         "data_description": {
           "host": "Hostname or IP address of the OTLP collector.",
@@ -112,12 +117,13 @@
           "token": "Optional token. Sent in the 'Authorization' header.",
           "headers": "Optional extra HTTP headers in 'Name: value' format (e.g. stream-name: my-stream). Enter one header per entry.",
           "path": "Path appended to host:port for the logs endpoint (default /v1/logs). Prefix with any API-specific path (e.g. /api/otlp/v1/logs).",
-          "client_timeout": "Seconds to wait for the endpoint to respond (1-300, default 10)."
+          "client_timeout": "Seconds to wait for the endpoint to respond (1-300, default 10).",
+          "query_url": "Optional web address of the log store's own search page, such as OpenObserve's logs page. Shown as a link on the device's page, and as the query_url attribute of its sensors."
         }
       },
       "reconfigure_syslog": {
         "title": "Configure Syslog Endpoint",
-        "description": "Update the connection details for your RFC 5424 syslog server.",
+        "description": "Update the connection details for your RFC 5424 syslog server.\n\n[More about these settings]({docs_url})",
         "data": {
           "host": "Syslog server host",
           "port": "Syslog server port",
@@ -131,7 +137,8 @@
           "batch_max_size": "Batch max size",
           "client_timeout": "Client timeout (seconds)",
           "strict_mode": "Strict RFC 5424 mode",
-          "enterprise_number": "Enterprise number (strict mode)"
+          "enterprise_number": "Enterprise number (strict mode)",
+          "query_url": "Web query URL"
         },
         "data_description": {
           "host": "Hostname or IP address of the syslog server.",
@@ -146,12 +153,13 @@
           "batch_max_size": "Maximum number of log records to buffer before flushing (1-10000, default 20).",
           "client_timeout": "Seconds to wait for the endpoint to respond (1-300, default 10).",
           "strict_mode": "Send syslog-native output: Home Assistant parameter names shortened to fit RFC 5424 limits, MSGID cut to 32 characters, and a private SD-ID of homeassistant@PEN. Enable if your receiver rejects messages (for example Grafana Alloy).",
-          "enterprise_number": "Optional IANA Private Enterprise Number (PEN) for the strict mode SD-ID homeassistant@PEN. Defaults to 67614, the Rhizomatics PEN. For testing, 32473, the RFC 5612 documentation number, can be used instead."
+          "enterprise_number": "Optional IANA Private Enterprise Number (PEN) for the strict mode SD-ID homeassistant@PEN. Defaults to 67614, the Rhizomatics PEN. For testing, 32473, the RFC 5612 documentation number, can be used instead.",
+          "query_url": "Optional web address of the log store's own search page, such as OpenObserve's logs page. Shown as a link on the device's page, and as the query_url attribute of its sensors."
         }
       },
       "common": {
         "title": "Additional Home Assistant Events",
-        "description": "Optionally subscribe to Home Assistant events beyond system log messages.",
+        "description": "Optionally subscribe to Home Assistant events beyond system log messages.\n\n[More about these settings]({docs_url})",
         "data": {
           "event_based_logging": "Use System Log events in place of Python root logger",
           "log_level": "Minimum log level (root logger mode only)",
@@ -195,7 +203,8 @@
       "state_changes_exclusive": "Select only one state change option.",
       "tls_requires_tcp": "TLS is only available with TCP. Choose TCP, or switch TLS off.",
       "invalid_tls_files": "The TLS certificate or key files could not be read. Check the paths and that they are PEM files.",
-      "unknown": "An unexpected error occurred."
+      "unknown": "An unexpected error occurred.",
+      "invalid_query_url": "Enter a full web address, starting with http:// or https://."
     },
     "abort": {
       "already_configured": "This endpoint is already configured.",
@@ -206,7 +215,7 @@
     "step": {
       "events": {
         "title": "Additional Home Assistant Events",
-        "description": "Optionally subscribe to Home Assistant events beyond system log messages.",
+        "description": "Optionally subscribe to Home Assistant events beyond system log messages.\n\n[More about these settings]({docs_url})",
         "data": {
           "event_based_logging": "Use system_log_event instead of Python root logger",
           "log_level": "Minimum log level (root logger mode only)",
@@ -280,6 +289,13 @@
     },
     "setup_auth_failed": {
       "message": "Authentication failed for {endpoint}."
+    }
+  },
+  "system_health": {
+    "info": {
+      "destinations": "Log destinations",
+      "endpoints_reachable": "Endpoints reachable",
+      "posted_last_hour": "Posted without errors in the last hour"
     }
   }
 }

@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -122,7 +122,7 @@ Eine gut funktionierende Kombination ist [Vector](https://vector.dev) und [Grept
 
 Home Assistant-Sensoren werden erstellt und aktualisiert, um die Protokollaktivität sowie etwaige Fehler bei der Erzeugung von Protokollmeldungen oder deren Übertragung an entfernte Server zu überwachen. Die Zähler **Protokollereignisse** und **Sendungen** ändern sich bei fast jeder Aktualisierung und sind daher standardmäßig deaktiviert; aktivieren Sie sie bei Bedarf am Remote Logger-Gerät.
 
-Wenn keine Protokolle ankommen, siehe [Fehlerbehebung](https://remote-logger.rhizomatics.org.uk/troubleshooting/); dort sind auch die bekannten Einschränkungen aufgeführt.
+Wenn keine Protokolle ankommen, siehe [Fehlerbehebung](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/); dort sind auch die bekannten Einschränkungen aufgeführt.
 
 ![Diagnostische Entitäten](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 

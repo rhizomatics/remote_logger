@@ -152,7 +152,9 @@ class LogExporter:
         pass
 
     @callback
-    def handle_ha_event(self, event_type: str, event: Event, state_only: bool = False, event_body: bool = False) -> None:
+    def handle_ha_event(
+        self, event_type: str, event: Event, state_only: bool = False, event_body: bool = False
+    ) -> None:
         """Handle a non-system-log HA event (lifecycle, core change, or custom)."""
         self.on_event()
         title_fields: list[str] = ["message", "id", "entity_id", "name", "component", "device_id"]

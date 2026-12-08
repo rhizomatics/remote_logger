@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 
+{# seo_title in a page's front matter: the browser and search result title, when the page's own title is
+   kept short for the navigation #}
+{% block htmltitle %}
+  {% if page and page.meta and page.meta.seo_title %}
+    <title>{{ page.meta.seo_title }}</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
 {% block extrahead %}
   {{ super() }}
   {% if page and page.meta.markdown_url %}

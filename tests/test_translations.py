@@ -140,3 +140,27 @@ def test_every_form_field_has_label_and_description(path: Path) -> None:
                 if key not in texts[part]:
                     missing.append(f"{step_path}.{part}.{key}")
     assert missing == []
+
+
+# Steps whose description links to their settings page: the dialog's ? is the manifest
+# documentation URL, the same for every step. The {learn_more} on the events forms was lost
+# with strings.json, so the link it was passed was never shown.
+_DOC_LINK_STEPS = (
+    "config.otel",
+    "config.reconfigure_otel",
+    "config.syslog",
+    "config.reconfigure_syslog",
+    "config.common",
+    "options.events",
+)
+
+
+@pytest.mark.parametrize("path", sorted(_TRANSLATIONS_DIR.glob("*.json")), ids=lambda p: p.stem)
+def test_forms_link_to_their_settings_page(path: Path) -> None:
+    translations = _load(path)
+    unlinked = [
+        step_path
+        for step_path in _DOC_LINK_STEPS
+        if "]({docs_url})" not in translations[step_path.split(".")[0]]["step"][step_path.split(".")[1]]["description"]
+    ]
+    assert unlinked == []

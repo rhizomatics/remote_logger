@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -115,7 +115,7 @@ SyslogのこのレベルではOTELタクソノミーに標準的な対応物が�
 
 Home Assistantのセンサーが作成・更新され、ログアクティビティを監視するとともに、ログメッセージの生成やリモートサーバーへの送信中に発生したエラーも追跡します。**ログイベント** と **送信数** のカウンターはほぼ毎回の更新で変化するため、デフォルトで無効になっています。必要な場合は Remote Logger デバイスで有効にしてください。
 
-ログが届かない場合は、既知の制限事項も記載している[トラブルシューティング](https://remote-logger.rhizomatics.org.uk/troubleshooting/)を参照してください。
+ログが届かない場合は、既知の制限事項も記載している[トラブルシューティング](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/)を参照してください。
 
 ![診断エンティティ](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 

@@ -11,10 +11,10 @@ dependencies = [
 
 [dependency-groups]
 dev=[
-    "homeassistant-stubs",
-    "pytest==9.0.3",
+    "pytest>=9.0.0",
     "pytest-cov",
-    "pytest-homeassistant-custom-component",
+    "pytest-homeassistant>=2026.11.0",
+    "pytest-timeout>=2.4.0,<3.0.0", # was a dependency of pytest-homeassistant-custom-component
     "pytest-unordered",
     "pytest-mock",
     "pytest-xdist",
@@ -34,7 +34,6 @@ docs=[
     "mkdocs-coverage",
     "mkdocs-pagetree-plugin",
     "properdocs",
-    "pngquant",
     "mkdocstrings",
     "mkdocstrings-python",
     "mkdocs-git-revision-date-localized-plugin",
@@ -44,6 +43,7 @@ docs=[
     "mkdocs-minify-plugin",
     "mkdocs-material-extensions",
     "mkdocs-llmstxt>=0.5.1",
+    "mkdocs-redirects>=1.2.3,<2.0.0",
 ]
 
 [tool.bandit]
@@ -68,7 +68,7 @@ namespaces = true # to disable scanning PEP 420 namespaces (true by default)
 
 
 [tool.ruff]
-line-length = 128
+line-length = 120
 indent-width = 4
 target-version = "py314"
 exclude = [
@@ -152,6 +152,7 @@ skip = "./.*,*.csv,*.json,uv.lock,./htmlcov,./junit,./site,cov.xml,./README.??.m
 quiet-level = 2
 
 [tool.uv]
+prerelease = "disallow"
 exclude-newer = "7 days"
 exclude-newer-package = { uv = "2 days", homeassistant = "2 days", homeassistant-stubs = "2 days", pytest-homeassistant = "2 days", pytest-homeassistant-custom-component = "2 days", hass-nabucasa = "2 days" }
 add-bounds = "major"

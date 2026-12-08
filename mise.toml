@@ -8,3 +8,52 @@ prek = "latest"
 ruff = { version = "latest", minimum_release_age = "2d" }
 ty = { version = "latest", minimum_release_age = "2d" }
 uv = { version = "latest", minimum_release_age = "2d" }
+vector = "latest"
+
+# The preview runs in an Incus instance on the dev server, through preview/remote.sh: dev machines
+# have no container runtime. preview/compose.sh runs it directly where there is one.
+[tasks.preview-start]
+description = "Start the preview, Home Assistant with Remote Logger and an OpenObserve, seeding it the first time"
+usage = 'flag "-o --open" help="Open Home Assistant in the browser once it is ready"'
+run = [
+    "preview/remote.sh preview/compose.sh up -d",
+    "if [ \"${usage_open:-}\" = true ]; then preview/open.sh; fi",
+]
+
+[tasks.preview-stop]
+description = "Stop the preview, keeping its state"
+run = "preview/remote.sh preview/compose.sh down"
+
+[tasks.preview-branch]
+usage = 'flag "-o --open" help="Open Home Assistant in the browser once it is ready"'
+description = "Check out this checkout's branch, as pushed, in the preview, and restart it with that Remote Logger"
+run = [
+    "preview/remote.sh bash -c 'git fetch -q origin \"$0\" && git checkout -q -B \"$0\" FETCH_HEAD && git log --oneline -1' \"$(git branch --show-current)\"",
+    "preview/remote.sh preview/compose.sh up -d --force-recreate",
+    "if [ \"${usage_open:-}\" = true ]; then preview/open.sh; fi",
+]
+
+[tasks.preview-open]
+description = "Open the preview's Home Assistant in the browser, once it has finished seeding"
+run = "preview/open.sh"
+
+[tasks.preview-clean]
+description = "Stop the preview and delete its Home Assistant and OpenObserve state"
+run = [
+    "preview/remote.sh preview/compose.sh down --remove-orphans",
+    "preview/remote.sh find preview/homeassistant -mindepth 1 -maxdepth 1 ! -name configuration.yaml -exec rm -rf {} +",
+]
+
+[tasks.preview-refresh]
+description = "Pull the latest images and recreate the preview, keeping its state"
+run = ["preview/remote.sh preview/compose.sh pull", "preview/remote.sh preview/compose.sh up -d --force-recreate"]
+
+[tasks.preview-rebuild]
+description = "Remove the preview, pull the latest images, and start a freshly seeded preview"
+depends = ["preview-clean"]
+usage = 'flag "-o --open" help="Open Home Assistant in the browser once it is ready"'
+run = [
+    "preview/remote.sh preview/compose.sh pull",
+    "preview/remote.sh preview/compose.sh up -d",
+    "if [ \"${usage_open:-}\" = true ]; then preview/open.sh; fi",
+]

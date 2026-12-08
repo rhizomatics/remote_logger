@@ -12,6 +12,8 @@ theme:
   custom_dir: overrides
   highlightjs: true
   language: en
+  logo: assets/images/icon.png
+  favicon: assets/images/icon.png
   icon:
     repo: fontawesome/brands/github
   features:
@@ -34,18 +36,41 @@ theme:
     - toc.follow
     - toc.integrate
 extra_css:
+  - assets/stylesheets/shared.css
   - assets/stylesheets/extra.css
 
 hooks:
   # heading anchors match GitHub (incl. non-ASCII), so translated README links work
   - docs_hooks/slugs.py
   - docs_hooks/llmstxt_hooks.py
+  - docs_hooks/child_pills.py
+  - docs_hooks/external_links.py
 
 plugins:
   - search
   - autorefs
+  # Pages moved in the Usage / Help / Developer reorganisation, linked from earlier releases' READMEs
+  # and changelogs. configuration.md isn't here: configuration/index.md is served at the same address
+  - redirects:
+      redirect_maps:
+        aggregators.md: usage/logging_services.md
+        usage/aggregators.md: usage/logging_services.md
+        events.md: usage/events.md
+        security.md: help/security.md
+        troubleshooting.md: help/troubleshooting.md
+        developer/design/design_principles.md: developer/design_principles.md
+        developer/roadmap.md: help/roadmap.md
+        examples/index.md: usage/examples/index.md
+        examples/vector_greptimedb/index.md: usage/examples/vector_greptimedb/index.md
+        examples/vector_greptimedb/docker-compose.md: usage/examples/vector_greptimedb/docker-compose.md
+        examples/vector_greptimedb/greptime.toml.md: usage/examples/vector_greptimedb/greptime.toml.md
+        examples/vector_greptimedb/vector.yaml.md: usage/examples/vector_greptimedb/vector.yaml.md
+        examples/vector_openobserve/index.md: usage/examples/vector_openobserve/index.md
+        examples/vector_openobserve/docker-compose.md: usage/examples/vector_openobserve/docker-compose.md
+        examples/vector_openobserve/docker_to_otlp.md: usage/examples/vector_openobserve/docker_to_otlp.md
+        examples/vector_openobserve/syslog_to_otlp.md: usage/examples/vector_openobserve/syslog_to_otlp.md
+        examples/vector_openobserve/vector.yaml.md: usage/examples/vector_openobserve/vector.yaml.md
   - pagetree
-  - optimize
   - meta-descriptions
   - tags
   - htmlproofer:
@@ -60,17 +85,27 @@ plugins:
       sections:
         Getting started:
           - index.md: Overview, installation, configuration and supported protocols
-          - configuration.md: Every connection and event setting, with defaults, and how logs are batched and sent
+          - configuration/quick_start.md: Installing, adding an entry, and changing its settings later
+          - configuration/otel.md: Every OTLP connection setting, with defaults
+          - configuration/syslog.md: Every Syslog connection setting, with defaults
+          - configuration/events.md: Which log records and Home Assistant events are sent
         Guides:
-          - events.md: Logging Home Assistant events as well as log records
-          - aggregators.md: Log aggregators known to work with Syslog and OTLP
-          - security.md: What is exported, protecting it in transit, and who can use the actions
-          - troubleshooting.md: Known limitations, and what to check when logs don't arrive
+          - usage/events.md: Logging Home Assistant events as well as log records
+          - usage/logging_services.md: Log collectors, aggregators and stores known to work with Syslog and OTLP
+          - usage/frigate.md: Debugging Frigate from Home Assistant logs, Frigate's MQTT messages and Frigate's own logs
+          - usage/agents.md: Giving AI agents read access to logs, Home Assistant and MQTT through a lease, and what to send
+          - help/security.md: What is exported, protecting it in transit, and who can use the actions
+          - help/troubleshooting.md: Known limitations, and what to check when logs don't arrive
+          - help/faq.md: Frequently asked questions
+          - help/ai_help.md: How to use AI to help with Home Assistant logs and events
         Examples:
-          - examples/vector_openobserve/*.md
-          - examples/vector_greptimedb/*.md
+          - usage/examples/vector_openobserve/*.md
+          - usage/examples/vector_greptimedb/*.md
+          - usage/examples/dashboards/*.md
         Optional:
           - changelog.md: Release history
+          - help/roadmap.md: Roadmap for future development
+          - developer/design_principles.md: Design principles and architecture
         Translations:
           - de/index.md: Overview in German
           - es/index.md: Overview in Spanish
@@ -84,8 +119,8 @@ plugins:
           - zh/index.md: Overview in Simplified Chinese
   - minify:
       minify_html: true
-  - git-revision-date-localized:
-      enable_creation_date: true
+  #- git-revision-date-localized:
+  #    enable_creation_date: true
   - coverage:
       page_path: developer/coverage
       html_report_dir: htmlcov

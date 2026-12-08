@@ -1,4 +1,4 @@
-![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-256x256.png){ align=left }
+![Remote Logger](https://remote-logger.rhizomatics.org.uk/assets/images/remote-logger-dark-128x128.png){ align=left }
 
 
 # Home Assistant Remote Logger
@@ -114,7 +114,7 @@ OTEL 分类法同时用于 OTEL 和 Syslog，因为在此级别的 Syslog 中没
 
 系统会创建并更新 Home Assistant 传感器，用于监控日志活动，以及生成日志消息或将其发送到远程服务器时出现的任何错误。**日志事件** 和 **发送次数** 计数器几乎每次更新都会变化，因此默认禁用；如有需要，请在 Remote Logger 设备上启用。
 
-如果日志没有到达，请参阅[故障排除](https://remote-logger.rhizomatics.org.uk/troubleshooting/)，其中也列出了已知限制。
+如果日志没有到达，请参阅[故障排除](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/)，其中也列出了已知限制。
 
 ![诊断实体](https://remote-logger.rhizomatics.org.uk/assets/images/diagnostic_entities.png){width=480}
 
