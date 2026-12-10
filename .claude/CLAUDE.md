@@ -76,6 +76,14 @@ While this is a Home Assistant Marketplace component, it should be built whereve
 
 OpenTelemetry integration must align with the current [OTLP](https://opentelemetry.io/docs/specs/otlp/) standards.
 
+### Checking against a running Home Assistant
+
+Check how Remote Logger really behaves on a running instance rather than guessing from source, with `ha-repl` (the
+`ha-repl` skill, from the `homeassistant-repl` plugin in the rhizomatics/agent-plugins marketplace). Use the preview
+environment (`mise run preview-start`: Home Assistant with this checkout's Remote Logger and an OpenObserve to send to;
+see docs/developer/preview.md), which installs `ha_repl_server` for it. Use any other instance only when the user
+asks, and read-only unless told otherwise.
+
 ### Project Commands
 
 Common commands:
