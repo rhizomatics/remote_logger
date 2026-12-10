@@ -10,26 +10,30 @@ ty = { version = "latest", minimum_release_age = "2d" }
 uv = { version = "latest", minimum_release_age = "2d" }
 vector = "latest"
 
-# The preview runs in an Incus instance on the dev server, through preview/remote.sh: dev machines
-# have no container runtime. preview/compose.sh runs it directly where there is one.
+# The preview is a single Incus OCI instance (remote-logger-preview on devenv1), sending to the shared
+# openobserve instance there - see docs/developer/preview.md.
 [tasks.preview-start]
-description = "Start the preview, Home Assistant with Remote Logger and an OpenObserve, seeding it the first time"
+description = "Start the preview (a no-op if it's already running) and seed it (a no-op once already seeded)"
 usage = 'flag "-o --open" help="Open Home Assistant in the browser once it is ready"'
 run = [
-    "preview/remote.sh preview/compose.sh up -d",
+    "incus start ${PREVIEW_INSTANCE:-remote-logger-preview} 2>/dev/null || true",
+    "preview/remote.sh bash -c 'for _ in $(seq 1 60); do curl -fsS http://localhost:8123/api/onboarding >/dev/null 2>&1 && break; sleep 2; done'",
+    "preview/remote.sh env QUERY_URL=\"http://${PREVIEW_HOST:-devenv1.lab.barrsofcloak.org}:${OPENOBSERVE_PORT:-5080}/web/logs?org_identifier=default\" python3 preview/seed.py --url http://localhost:8123",
     "if [ \"${usage_open:-}\" = true ]; then preview/open.sh; fi",
 ]
 
 [tasks.preview-stop]
 description = "Stop the preview, keeping its state"
-run = "preview/remote.sh preview/compose.sh down"
+run = "incus stop ${PREVIEW_INSTANCE:-remote-logger-preview}"
 
 [tasks.preview-branch]
 usage = 'flag "-o --open" help="Open Home Assistant in the browser once it is ready"'
 description = "Check out this checkout's branch, as pushed, in the preview, and restart it with that Remote Logger"
 run = [
     "preview/remote.sh bash -c 'git fetch -q origin \"$0\" && git checkout -q -B \"$0\" FETCH_HEAD && git log --oneline -1' \"$(git branch --show-current)\"",
-    "preview/remote.sh preview/compose.sh up -d --force-recreate",
+    "incus restart ${PREVIEW_INSTANCE:-remote-logger-preview}",
+    "preview/remote.sh bash -c 'for _ in $(seq 1 60); do curl -fsS http://localhost:8123/api/onboarding >/dev/null 2>&1 && break; sleep 2; done'",
+    "preview/remote.sh env QUERY_URL=\"http://${PREVIEW_HOST:-devenv1.lab.barrsofcloak.org}:${OPENOBSERVE_PORT:-5080}/web/logs?org_identifier=default\" python3 preview/seed.py --url http://localhost:8123",
     "if [ \"${usage_open:-}\" = true ]; then preview/open.sh; fi",
 ]
 
@@ -38,22 +42,18 @@ description = "Open the preview's Home Assistant in the browser, once it has fin
 run = "preview/open.sh"
 
 [tasks.preview-clean]
-description = "Stop the preview and delete its Home Assistant and OpenObserve state"
+description = "Stop the preview and delete its Home Assistant state (Remote Logger and ha_repl_server are kept)"
 run = [
-    "preview/remote.sh preview/compose.sh down --remove-orphans",
-    "preview/remote.sh find preview/homeassistant -mindepth 1 -maxdepth 1 ! -name configuration.yaml -exec rm -rf {} +",
+    "incus exec ${PREVIEW_INSTANCE:-remote-logger-preview} -- find /config -mindepth 1 -maxdepth 1 ! -name configuration.yaml ! -name custom_components -exec rm -rf {} +",
+    "incus restart ${PREVIEW_INSTANCE:-remote-logger-preview}",
 ]
 
-[tasks.preview-refresh]
-description = "Pull the latest images and recreate the preview, keeping its state"
-run = ["preview/remote.sh preview/compose.sh pull", "preview/remote.sh preview/compose.sh up -d --force-recreate"]
-
 [tasks.preview-rebuild]
-description = "Remove the preview, pull the latest images, and start a freshly seeded preview"
-depends = ["preview-clean"]
+description = "Recreate the preview instance from scratch (fresh Home Assistant image, this checkout's Remote Logger) and seed it"
 usage = 'flag "-o --open" help="Open Home Assistant in the browser once it is ready"'
 run = [
-    "preview/remote.sh preview/compose.sh pull",
-    "preview/remote.sh preview/compose.sh up -d",
+    "preview/provision.sh",
+    "preview/remote.sh bash -c 'for _ in $(seq 1 60); do curl -fsS http://localhost:8123/api/onboarding >/dev/null 2>&1 && break; sleep 2; done'",
+    "preview/remote.sh env QUERY_URL=\"http://${PREVIEW_HOST:-devenv1.lab.barrsofcloak.org}:${OPENOBSERVE_PORT:-5080}/web/logs?org_identifier=default\" python3 preview/seed.py --url http://localhost:8123",
     "if [ \"${usage_open:-}\" = true ]; then preview/open.sh; fi",
 ]
