@@ -1,12 +1,14 @@
 #!/bin/bash
-# waits for the preview in the Incus container to finish seeding, then opens its Home Assistant in the browser
+# waits for the preview's Home Assistant to finish onboarding (seeding), then opens it in the browser
 set -euo pipefail
-cd "$(dirname "$0")/.."
-code=$(preview/remote.sh podman wait remote-logger-preview-seed-1)
-if [ "$code" != 0 ]; then
-    echo "Seeding failed: preview/remote.sh preview/compose.sh logs seed" >&2
+preview/remote.sh bash -c '
+    for _ in $(seq 1 60); do
+        curl -fsS "http://localhost:8123/api/onboarding" 2>/dev/null | grep -q "\"done\":true" && exit 0
+        sleep 2
+    done
+    echo "Home Assistant did not finish onboarding in time: mise run preview-start should seed it" >&2
     exit 1
-fi
-url=$(preview/remote.sh bash -c 'echo "http://${PREVIEW_HOST:-localhost}:${HA_PORT:-9124}"')
+'
+url="http://${PREVIEW_HOST:-devenv1.lab.barrsofcloak.org}:${HA_PORT:-9124}"
 echo "$url"
 open "$url"
