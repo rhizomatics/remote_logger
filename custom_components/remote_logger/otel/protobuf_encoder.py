@@ -44,7 +44,7 @@ def _encode_string_field(field_number: int, value: str) -> bytes:
     """Encode a string field (tag + length + UTF-8 bytes)."""
     try:
         data: bytes = value.encode("utf-8")
-    except Exception:  # ruff: ignore[blind-except]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         # don't log or there'll be infinite loop
         # _LOGGER.exception("remote_logger non string found at %s: %s", field_number, value)
         data = f"TYPE ERROR ({value})".encode()

@@ -340,7 +340,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: RemoteLoggerConfigEntry
     for cancel in data.cancel_listeners:
         try:
             cancel()
-        except Exception as e:  # ruff: ignore[blind-except]
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
             _LOGGER.warning("remote_logger: Failed to cancel listener on unload: %s", e)
 
     if data.log_handler is not None:

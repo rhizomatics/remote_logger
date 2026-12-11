@@ -207,7 +207,7 @@ async def validate(
     except aiohttp.ClientError as e2:
         errors["base"] = "cannot_connect"
         _LOGGER.error("remote_logger: connect client error: %s", e2)
-    except Exception as e3:  # ruff: ignore[blind-except]
+    except Exception as e3:  # ruff: ignore[catch-exception-or-base-exception]
         errors["base"] = "unknown"
         _LOGGER.error("remote_logger: connect unknown error: %s", e3)
     return errors

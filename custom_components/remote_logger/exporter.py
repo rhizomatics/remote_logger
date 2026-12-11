@@ -113,7 +113,7 @@ class LogExporter:
 
             if len(self._buffer) >= self._batch_max_size:
                 self._hass.async_create_task(self.flush())
-        except Exception as e:  # ruff: ignore[blind-except]
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
             # the event type only: event data can hold secrets, and this goes to the Home Assistant log
             _LOGGER.error("remote_logger: %s event handler failure %s on %s", self.logger_type, e, event.event_type)
             self.on_format_error(str(e))
@@ -135,7 +135,7 @@ class LogExporter:
                     # stopped at the end of shutdown, when the record can only stay buffered
                     if self._hass.loop.is_running():
                         self._hass.create_task(self.flush())
-        except Exception as e:  # ruff: ignore[blind-except]
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
             _LOGGER.error("remote_logger: %s entry handler failure %s on %s", self.logger_type, e, entry.get("name"))
             self.on_format_error(str(e))
 
@@ -226,7 +226,7 @@ class LogExporter:
             self._buffer.append(record)
             if len(self._buffer) >= self._batch_max_size:
                 self._hass.async_create_task(self.flush())
-        except Exception as e:  # ruff: ignore[blind-except]
+        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
             _LOGGER.error("remote_logger: %s ha_event handler failure %s on %s", self.logger_type, e, event_type)
             self.on_format_error(str(e))
 

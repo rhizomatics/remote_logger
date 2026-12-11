@@ -436,7 +436,7 @@ async def validate(
     except (OSError, TimeoutError, ConnectionRefusedError) as err:
         _LOGGER.error("remote_logger: Syslog connect failed: %s", err)
         return "cannot_connect"
-    except Exception as err:  # ruff: ignore[blind-except]
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception]
         _LOGGER.error("remote_logger: Syslog connect unknown error: %s", err)
         return "unknown"
     return None
