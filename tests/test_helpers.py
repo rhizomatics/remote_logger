@@ -1,5 +1,8 @@
 import datetime as dt
 from unittest.mock import patch
+import zoneinfo
+
+import pytest
 
 from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp
 
@@ -18,6 +21,28 @@ def test_utc_time() -> None:
 )
 def test_offset_time() -> None:
     assert isotimestamp(1771491792.3491662) == "2026-02-19T12:03:12.349166+03:00"
+
+
+@pytest.mark.parametrize("utc_zone", [dt.UTC, zoneinfo.ZoneInfo("UTC")])
+@pytest.mark.parametrize("time_value", [1797062400.0, 1797062400])
+def test_utc_whole_second(utc_zone: dt.tzinfo, time_value: float) -> None:
+    """Regression test for #170: whole seconds gave '+00:00Z'."""
+    with patch("custom_components.remote_logger.helpers.dt_util.get_default_time_zone", lambda: utc_zone):
+        assert isotimestamp(time_value) == "2026-12-12T08:00:00.000000Z"
+
+
+def test_utc_zoneinfo_uses_z() -> None:
+    with patch(
+        "custom_components.remote_logger.helpers.dt_util.get_default_time_zone", lambda: zoneinfo.ZoneInfo("UTC")
+    ):
+        assert isotimestamp(1771491792.3491662) == "2026-02-19T09:03:12.349166Z"
+
+
+@patch(
+    "custom_components.remote_logger.helpers.dt_util.get_default_time_zone", lambda: dt.timezone(dt.timedelta(hours=3))
+)
+def test_offset_whole_second() -> None:
+    assert isotimestamp(1797062400.0) == "2026-12-12T11:00:00.000000+03:00"
 
 
 class TestFlattenEventData:
