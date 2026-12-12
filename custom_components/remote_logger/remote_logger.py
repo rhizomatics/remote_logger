@@ -57,19 +57,23 @@ from .syslog.exporter import SyslogExporter
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SERVICE_SEND_LOG = "send_log"
-SERVICE_SEND_LOG_SCHEMA = vol.Schema({
-    vol.Required("event"): str,
-    vol.Required("message"): str,
-    vol.Optional("level", default="INFO"): vol.In(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]),
-    vol.Optional("attributes"): dict,
-})
+SERVICE_SEND_LOG_SCHEMA = vol.Schema(
+    {
+        vol.Required("event"): str,
+        vol.Required("message"): str,
+        vol.Optional("level", default="INFO"): vol.In(["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]),
+        vol.Optional("attributes"): dict,
+    }
+)
 
 SERVICE_FLUSH = "flush"
 
 SERVICE_LAST_LOG = "last_log"
-SERVICE_LAST_LOG_SCHEMA = vol.Schema({
-    vol.Required("config_entry_id"): str,
-})
+SERVICE_LAST_LOG_SCHEMA = vol.Schema(
+    {
+        vol.Required("config_entry_id"): str,
+    }
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -340,7 +344,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: RemoteLoggerConfigEntry
     for cancel in data.cancel_listeners:
         try:
             cancel()
-        except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
+        except Exception as e:
             _LOGGER.warning("remote_logger: Failed to cancel listener on unload: %s", e)
 
     if data.log_handler is not None:

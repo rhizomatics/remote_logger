@@ -101,18 +101,20 @@ DEFAULT_BATCH_MAX_SIZE = 20
 # Most records held while the endpoint can't be reached; the oldest are dropped beyond this
 MAX_BUFFERED_RECORDS = 10000
 # Event data and state attribute keys whose values are never exported
-REDACT_KEYS: frozenset[str] = frozenset({
-    "access_token",
-    "api_key",
-    "client_secret",
-    "code",
-    "entity_picture",
-    "password",
-    "pin",
-    "refresh_token",
-    "secret",
-    "token",
-})
+REDACT_KEYS: frozenset[str] = frozenset(
+    {
+        "access_token",
+        "api_key",
+        "client_secret",
+        "code",
+        "entity_picture",
+        "password",
+        "pin",
+        "refresh_token",
+        "secret",
+        "token",
+    }
+)
 
 DEFAULT_USE_TLS = False
 

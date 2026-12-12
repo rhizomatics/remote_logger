@@ -67,28 +67,32 @@ def _to_list(value: Any) -> list[str]:
     return [v.strip() for v in re.split(r"[\n,]+", str(value)) if v.strip()]
 
 
-COMMON_DATA_SCHEMA = vol.Schema({
-    vol.Optional(CONF_EVENT_BASED_LOGGING, default=False): selector.BooleanSelector(),
-    vol.Optional(CONF_LOG_LEVEL, default=DEFAULT_LOG_LEVEL): selector.SelectSelector(
-        selector.SelectSelectorConfig(
-            options=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-            mode=selector.SelectSelectorMode.DROPDOWN,
+COMMON_DATA_SCHEMA = vol.Schema(
+    {
+        vol.Optional(CONF_EVENT_BASED_LOGGING, default=False): selector.BooleanSelector(),
+        vol.Optional(CONF_LOG_LEVEL, default=DEFAULT_LOG_LEVEL): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            ),
         ),
-    ),
-    vol.Required("ha_standard_events"): section(
-        vol.Schema({
-            vol.Optional(CONF_LOG_HA_LIFECYCLE, default=False): selector.BooleanSelector(),
-            vol.Optional(CONF_LOG_HA_CORE_CHANGES, default=False): selector.BooleanSelector(),
-            vol.Optional(CONF_LOG_HA_CORE_ACTIVITY, default=False): selector.BooleanSelector(),
-            vol.Optional(CONF_LOG_HA_STATE_CHANGES, default=False): selector.BooleanSelector(),
-            vol.Optional(CONF_LOG_HA_FULL_STATE_CHANGES, default=False): selector.BooleanSelector(),
-        }),
-        {"collapsed": False},
-    ),
-    vol.Optional(CONF_LOG_HA_EVENT_BODY, default=True): selector.BooleanSelector(),
-    vol.Optional(CONF_SUPPRESS_SYSTEM_LOG_EVENT_NAME, default=True): selector.BooleanSelector(),
-    vol.Optional(CONF_CUSTOM_EVENTS, default=[]): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
-})
+        vol.Required("ha_standard_events"): section(
+            vol.Schema(
+                {
+                    vol.Optional(CONF_LOG_HA_LIFECYCLE, default=False): selector.BooleanSelector(),
+                    vol.Optional(CONF_LOG_HA_CORE_CHANGES, default=False): selector.BooleanSelector(),
+                    vol.Optional(CONF_LOG_HA_CORE_ACTIVITY, default=False): selector.BooleanSelector(),
+                    vol.Optional(CONF_LOG_HA_STATE_CHANGES, default=False): selector.BooleanSelector(),
+                    vol.Optional(CONF_LOG_HA_FULL_STATE_CHANGES, default=False): selector.BooleanSelector(),
+                }
+            ),
+            {"collapsed": False},
+        ),
+        vol.Optional(CONF_LOG_HA_EVENT_BODY, default=True): selector.BooleanSelector(),
+        vol.Optional(CONF_SUPPRESS_SYSTEM_LOG_EVENT_NAME, default=True): selector.BooleanSelector(),
+        vol.Optional(CONF_CUSTOM_EVENTS, default=[]): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
+    }
+)
 
 
 def _build_endpoint_url(host: str, port: int, use_tls: bool, path: str = OTLP_LOGS_PATH) -> str:
