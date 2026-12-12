@@ -16,20 +16,19 @@
 <!-- ha-marketplace:exclude-end -->
 
 <br/>
-<br/>
-<br/>
 
-Use log aggregation and analysis tools to get a complete picture of your home automation. Remote Logger for Home Assistant listens to Home Assistant logging at source and sends structured log events to a remote Syslog or OpenTelemetry (OTLP) collector. Optionally forwards other Home Assistant events, such as lifecycle events, service calls, configuration updates, state changes. Core and Marketplace Integrations are included.
+Use log aggregation and analysis tools to get a complete picture of your home automation. Remote Logger for Home Assistant listens to Home Assistant logging at source and sends structured log events to a remote Syslog or OpenTelemetry (OTLP) collector. It can also forward any other Home Assistant event, such as lifecycle events, service calls, configuration updates, state changes. Logs from Core and Marketplace Integrations are captured.
 
 ![Example OTEL Stack Trace](https://remote-logger.rhizomatics.org.uk/assets/images/otel_stack_trace.png){width=600}
 
-Unlike many logging solutions that scrape consoles logs, Remote Logger taps into either the root Python logger or the `system_log_event` Event fired by Home Assistant, preserving the **full structure so multi-line logs and stacktraces are preserved as single log entries**, utilizes the Home Assistant logic to **tie exceptions back to source code lines**, and will capture script names, line numbers and versions properly. So what might be 20 lines of stacktrace in a scraped log is a single event with Remote Logger.
+Unlike many logging solutions that scrape consoles logs, Remote Logger captures events rather than raw lines, tapping into either the root Python logger or the `system_log_event` Event fired by Home Assistant. This preserves the **full structure so multi-line logs and stacktraces are preserved as single log entries**, utilizes the Home Assistant logic to **tie exceptions back to source code lines**, and will capture script names, line numbers and versions properly. So what might be 20 lines of stacktrace in a scraped log is a single event with Remote Logger.
 
-Only Home Assistant server itself, with its custom components is supported. Logs from *Apps* (previously known as 'add-ins'), HAOS or the HA Supervisor aren't provided as events to be captured, so require an alternative solution, like Bert Baron's [LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout), which can be used in combination with *Remote Logger* so that Home Assistant has good structured logs, and everything else is at least logged.
+!!! note inline end "Home Assistant Apps"
+    Logs from Home Assistant OS *Apps* (previously known as 'add-ins'), HAOS itself or the HA Supervisor aren't available to be captured, so require an alternative solution. Bert Baron's [LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout) works well for this, and can be used in combination with *Remote Logger* so that Home Assistant has good structured logs, and everything else is at least logged.
 
-Since it uses Syslog and OTLP it can also be easily integrated with practically everything else in your environment, including SIEM cybersecurity logs from firewalls, Unifi networking, Docker logs, MQTT messages etc. See the section on [logging services](https://remote-logger.rhizomatics.org.uk/usage/logging_services/) for suggestions if you're not familiar with these.
+Since it uses Syslog and OTLP it can easily fit into a complete self-hosted logging approach, where  practically everything in your environment, including SIEM cybersecurity logs from firewalls, Unifi networking, Docker logs, MQTT messages etc is collected in one place, cleaned up and enriched where needed, then available for queries and analytics. This is not only convenient for finding things, it allows easy correlation of related events, such as a network changes impacting an API, and is a superpower for agents doing sysadmin or application debug. See the section on [logging services](https://remote-logger.rhizomatics.org.uk/usage/logging_services/) for suggestions if you're not familiar with these.
 
-*Remote Logger* can log any Home Assistant event, and knows about the core ones, in order to create a more readable message. Find out more in the [Events](https://remote-logger.rhizomatics.org.uk/usage/events/) guidance.
+*Remote Logger* can log **any Home Assistant event**, and to make it easier, offers built-in categorization of common events, so you can quickly select the ones of value and minimize noisy ones. It will also enrich the core events, in order to create a more readable message. Find out more in the [Events](https://remote-logger.rhizomatics.org.uk/usage/events/) guidance.
 
 Translations are available for Dutch, English, French, German, Hindi, Italian, Japanese, Polish, Portuguese, Simplified Mandarin and Spanish.
 

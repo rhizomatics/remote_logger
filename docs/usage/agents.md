@@ -166,6 +166,6 @@ notifications that should have been sent, by comparing Frigate's events and revi
 [Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) helps at both ends: its
 [health checks](https://camera-autonotify.rhizomatics.org.uk/health/) notify when Frigate stops responding or a
 camera stops sending video, which is often how you find out there's something to fix, and they tell you when it's
-back. A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/developer/design/rfcs/rfc0006_config_health_report/)
+back. A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/developer/rfcs/rfc0006_config_health_report/)
 is planned for it, bringing this kind of check into Home Assistant: an AI Task reviewing Frigate's config and logs on
 a schedule, and sending what it finds, with no agent access to set up.

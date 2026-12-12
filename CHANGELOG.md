@@ -1,3 +1,13 @@
+# 2.14.1
+
+## 🐞 Bug Fixes
+- Timestamp fixes
+  - Fixed a problem when UTC used outside of usual Home Assistant context and whole number seconds were incorrectly translated
+    - Resolves Issue #170
+  - Timestamps now always have six fractional digits, including whole seconds in non-UTC zones (for example 13:56:40.000000-08:00).
+  - UTC instances now send Z rather than +00:00.
+  - Integer first_occurred values are now formatted. Before, they were dropped.
+
 # 2.14.0
 
 ## 🚨 Breaking changes

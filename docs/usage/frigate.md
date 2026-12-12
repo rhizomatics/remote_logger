@@ -192,7 +192,7 @@ Frigate server stops responding, or a camera stops sending video, retrying first
 notifications are often the first sign of a fault, and give its start time for the searches above. Cameras switched off
 on purpose, by a PoE port or a schedule, are kept quiet.
 
-A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/developer/design/rfcs/rfc0006_config_health_report/)
+A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/developer/rfcs/rfc0006_config_health_report/)
 is planned for Camera AutoNotify: a periodic check, written up by a Home Assistant AI Task, of Frigate's config, its
 Frigate and go2rtc logs, and Home Assistant's own warnings, for the config problems that otherwise go unnoticed
 for days.
