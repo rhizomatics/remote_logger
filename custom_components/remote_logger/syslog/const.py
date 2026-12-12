@@ -95,28 +95,30 @@ STRICT_PARAM_ABBREVIATIONS: dict[str, str] = {
     "service_data": "data",
 }
 
-SYSLOG_DATA_SCHEMA = vol.Schema({
-    vol.Required(CONF_HOST): str,
-    vol.Optional(CONF_PORT, default=DEFAULT_SYSLOG_PORT): int,
-    vol.Optional(CONF_PROTOCOL, default=DEFAULT_PROTOCOL): selector.SelectSelector(
-        selector.SelectSelectorConfig(options=[PROTOCOL_UDP, PROTOCOL_TCP]),
-    ),
-    vol.Optional(CONF_USE_TLS, default=DEFAULT_USE_TLS): bool,
-    # A private certificate authority, and a client certificate for mutual TLS: paths to PEM files
-    vol.Optional(CONF_TLS_CA_FILE): str,
-    vol.Optional(CONF_TLS_CLIENT_CERT): str,
-    vol.Optional(CONF_TLS_CLIENT_KEY): str,
-    vol.Optional(CONF_APP_NAME, default=DEFAULT_APP_NAME): str,
-    vol.Optional(CONF_FACILITY, default=DEFAULT_FACILITY): selector.SelectSelector(
-        selector.SelectSelectorConfig(options=list(SYSLOG_FACILITY_MAP.keys())),
-    ),
-    vol.Optional(CONF_BATCH_MAX_SIZE, default=DEFAULT_BATCH_MAX_SIZE): vol.All(int, vol.Range(min=1, max=10000)),
-    vol.Optional(CONF_CLIENT_TIMEOUT, default=DEFAULT_CLIENT_TIMEOUT): vol.All(int, vol.Range(min=1, max=300)),
-    vol.Optional(CONF_STRICT_MODE, default=False): bool,
-    # IANA Private Enterprise Number, giving a private SD-ID of homeassistant@<number> in strict mode
-    vol.Optional(CONF_ENTERPRISE_NUMBER): vol.All(int, vol.Range(min=1)),
-    # Web address of the log store's own search page, for a link from Home Assistant
-    vol.Optional(CONF_QUERY_URL): selector.TextSelector(
-        selector.TextSelectorConfig(type=selector.TextSelectorType.URL)
-    ),
-})
+SYSLOG_DATA_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_HOST): str,
+        vol.Optional(CONF_PORT, default=DEFAULT_SYSLOG_PORT): int,
+        vol.Optional(CONF_PROTOCOL, default=DEFAULT_PROTOCOL): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=[PROTOCOL_UDP, PROTOCOL_TCP]),
+        ),
+        vol.Optional(CONF_USE_TLS, default=DEFAULT_USE_TLS): bool,
+        # A private certificate authority, and a client certificate for mutual TLS: paths to PEM files
+        vol.Optional(CONF_TLS_CA_FILE): str,
+        vol.Optional(CONF_TLS_CLIENT_CERT): str,
+        vol.Optional(CONF_TLS_CLIENT_KEY): str,
+        vol.Optional(CONF_APP_NAME, default=DEFAULT_APP_NAME): str,
+        vol.Optional(CONF_FACILITY, default=DEFAULT_FACILITY): selector.SelectSelector(
+            selector.SelectSelectorConfig(options=list(SYSLOG_FACILITY_MAP.keys())),
+        ),
+        vol.Optional(CONF_BATCH_MAX_SIZE, default=DEFAULT_BATCH_MAX_SIZE): vol.All(int, vol.Range(min=1, max=10000)),
+        vol.Optional(CONF_CLIENT_TIMEOUT, default=DEFAULT_CLIENT_TIMEOUT): vol.All(int, vol.Range(min=1, max=300)),
+        vol.Optional(CONF_STRICT_MODE, default=False): bool,
+        # IANA Private Enterprise Number, giving a private SD-ID of homeassistant@<number> in strict mode
+        vol.Optional(CONF_ENTERPRISE_NUMBER): vol.All(int, vol.Range(min=1)),
+        # Web address of the log store's own search page, for a link from Home Assistant
+        vol.Optional(CONF_QUERY_URL): selector.TextSelector(
+            selector.TextSelectorConfig(type=selector.TextSelectorType.URL)
+        ),
+    }
+)

@@ -317,10 +317,12 @@ class TestOptionsFlow:
         entry = self._make_otel_entry()
         flow = RemoteLoggerOptionsFlow(entry)
         flow.hass = hass
-        result = await flow.async_step_events({
-            "ha_standard_events": {CONF_LOG_HA_LIFECYCLE: True, CONF_LOG_HA_CORE_CHANGES: False},
-            CONF_CUSTOM_EVENTS: ["my_event"],
-        })
+        result = await flow.async_step_events(
+            {
+                "ha_standard_events": {CONF_LOG_HA_LIFECYCLE: True, CONF_LOG_HA_CORE_CHANGES: False},
+                CONF_CUSTOM_EVENTS: ["my_event"],
+            }
+        )
         assert result["type"] == FlowResultType.CREATE_ENTRY  # pyright: ignore[reportTypedDictNotRequiredAccess]
         assert result["data"] == {  # pyright: ignore[reportTypedDictNotRequiredAccess]
             CONF_LOG_HA_LIFECYCLE: True,
@@ -348,15 +350,17 @@ class TestOptionsFlow:
         flow = RemoteLoggerOptionsFlow(entry)
         flow.hass = hass
 
-        result = await flow.async_step_events({
-            "ha_standard_events": {
-                CONF_LOG_HA_LIFECYCLE: False,
-                CONF_LOG_HA_CORE_CHANGES: False,
-                CONF_LOG_HA_STATE_CHANGES: True,
-                CONF_LOG_HA_FULL_STATE_CHANGES: True,
-            },
-            CONF_CUSTOM_EVENTS: [],
-        })
+        result = await flow.async_step_events(
+            {
+                "ha_standard_events": {
+                    CONF_LOG_HA_LIFECYCLE: False,
+                    CONF_LOG_HA_CORE_CHANGES: False,
+                    CONF_LOG_HA_STATE_CHANGES: True,
+                    CONF_LOG_HA_FULL_STATE_CHANGES: True,
+                },
+                CONF_CUSTOM_EVENTS: [],
+            }
+        )
 
         assert result["type"] == FlowResultType.FORM  # pyright: ignore[reportTypedDictNotRequiredAccess]
         assert result["errors"] == {CONF_LOG_HA_FULL_STATE_CHANGES: "state_changes_exclusive"}  # pyright: ignore[reportTypedDictNotRequiredAccess]

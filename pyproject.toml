@@ -105,15 +105,16 @@ exclude = [
 ]
 
 [tool.ruff.lint]
-preview = true
+preview = false
 ignore = [
     "SIM117", # multiple with statements
+    "BLE001"  # blind except, used here for fault barriers
 ]
 unfixable = ["B"]
 
 
 [tool.ruff.format]
-preview = true
+preview = false
 
 [tool.mypy]
 # Home Assistant Integration Quality Scale (Platinum): strict-typing

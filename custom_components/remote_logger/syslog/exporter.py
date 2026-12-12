@@ -179,10 +179,12 @@ class SyslogExporter(LogExporter):
                 if self._strict_mode:
                     sd_params.append(f'source="{_sd_escape(f"{source_path}:{source_linenum}")}"')
                 else:
-                    sd_params.extend([
-                        f'code.file.path="{_sd_escape(source_path)}"',
-                        f'code.line.number="{source_linenum}"',
-                    ])
+                    sd_params.extend(
+                        [
+                            f'code.file.path="{_sd_escape(source_path)}"',
+                            f'code.line.number="{source_linenum}"',
+                        ]
+                    )
             logger_name = data.get("name")
             if logger_name:
                 sd_params.append(f'{names["logger"]}="{_sd_escape(logger_name)}"')
@@ -436,7 +438,7 @@ async def validate(
     except (OSError, TimeoutError, ConnectionRefusedError) as err:
         _LOGGER.error("remote_logger: Syslog connect failed: %s", err)
         return "cannot_connect"
-    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception]
+    except Exception as err:
         _LOGGER.error("remote_logger: Syslog connect unknown error: %s", err)
         return "unknown"
     return None
