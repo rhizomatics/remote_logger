@@ -19,7 +19,10 @@ There are a zillion possible solutions for capturing, analyzing, aggregating and
 
 This *Remote Logger* aims to be the best available collector for Home Assistant core.
 
-[LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout) is a recommended collector for HAOS, including core Home Assistant and all its Apps.
+[LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout) is a recommended collector for HAOS, including core Home Assistant and all its Apps. It emits a slightly richer Graylog `gelf` log in JSON than than the more basic `syslog` with docker container and image info.
+
+!!! tip
+    There is a native Python asyncio library that will collect syslog ( and netflow ) and is also tested with Remote Logger called [aio-syslog-netflow](https://github.com/johnnyh1975/aio-syslog-netflow), and the site has guidance on integrating syslog directly.
 
 ## Aggregators
 
@@ -31,7 +34,7 @@ Some aggregators can directly consume remote logs, while others need an ingestio
 
 These suggestions are for options that are open source and free, at least for home use, and will work in Docker.
 
-* [Vector](https://vector.dev) as the aggregator and [GreptimeDb](https://greptime.com) as the store and analytics - they are fast, lightweight, open source, customizable and run under Docker. Vector has support for OTEL logging, as well as Syslog, and has good remapping ability to fine tune each source. Its then easy to pull in logs from Docker servers, firewalls, Unifi switches or wherever else into one time-line, as well as server and network metrics.  See the [examples](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/) for a sample configuration.
+* [Vector](https://vector.dev) as the aggregator and [GreptimeDb](https://greptime.com) as the store and analytics - they are fast, lightweight, open source, customizable and run under Docker. Vector has support for OTEL logging, as well as Syslog, and has good remapping ability to fine tune each source. Its then easy to pull in logs from Docker servers, firewalls, Unifi switches, SIEM and Netflow for network analysis, or wherever else into one time-line, as well as server and network metrics.  See the [examples](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/) for a sample configuration.
 
 * [OpenObserve](https://openobserve.ai) can do all three jobs ( aggregator, store, analytics ) for many sources, although it now recommends using Vector for Syslog. It also has a more functional log query interface, especially for people used to Splunk, and reuses the *VRL* (Vector Remap Language) for its own pipelines.
 
