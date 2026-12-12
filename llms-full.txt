@@ -1,0 +1,2873 @@
+# Remote Logger for Home Assistant
+
+> Remote Logging for Home Assistant using Syslog or OTEL
+
+Remote Logger is a Home Assistant custom integration (installed via the Home Assistant Marketplace) that forwards Home Assistant log records and selected events to a remote Syslog server or an OpenTelemetry (OTLP) collector, with structured multi-line entries and stack traces.
+
+
+# Getting started
+
+# Remote Logger for Home Assistant
+
+Use log aggregation and analysis tools to get a complete picture of your home automation. Remote Logger for Home Assistant listens to Home Assistant logging at source and sends structured log events to a remote Syslog or OpenTelemetry (OTLP) collector. It can also forward any other Home Assistant event, such as lifecycle events, service calls, configuration updates, state changes. Logs from Core and Marketplace Integrations are captured.
+
+Unlike many logging solutions that scrape consoles logs, Remote Logger captures events rather than raw lines, tapping into either the root Python logger or the `system_log_event` Event fired by Home Assistant. This preserves the **full structure so multi-line logs and stacktraces are preserved as single log entries**, utilizes the Home Assistant logic to **tie exceptions back to source code lines**, and will capture script names, line numbers and versions properly. So what might be 20 lines of stacktrace in a scraped log is a single event with Remote Logger.
+
+Home Assistant Apps
+
+Logs from Home Assistant OS *Apps* (previously known as 'add-ins'), HAOS itself or the HA Supervisor aren't available to be captured, so require an alternative solution. Bert Baron's [LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout) works well for this, and can be used in combination with *Remote Logger* so that Home Assistant has good structured logs, and everything else is at least logged.
+
+Since it uses Syslog and OTLP it can easily fit into a complete self-hosted logging approach, where practically everything in your environment, including SIEM cybersecurity logs from firewalls, Unifi networking, Docker logs, MQTT messages etc is collected in one place, cleaned up and enriched where needed, then available for queries and analytics. This is not only convenient for finding things, it allows easy correlation of related events, such as a network changes impacting an API, and is a superpower for agents doing sysadmin or application debug. See the section on [logging services](https://remote-logger.rhizomatics.org.uk/usage/logging_services/) for suggestions if you're not familiar with these.
+
+*Remote Logger* can log **any Home Assistant event**, and to make it easier, offers built-in categorization of common events, so you can quickly select the ones of value and minimize noisy ones. It will also enrich the core events, in order to create a more readable message. Find out more in the [Events](https://remote-logger.rhizomatics.org.uk/usage/events/) guidance.
+
+Translations are available for Dutch, English, French, German, Hindi, Italian, Japanese, Polish, Portuguese, Simplified Mandarin and Spanish.
+
+## Rhizomatics Open Source for Home Assistant
+
+### Home Assistant Marketplace
+
+- [Appliance AutoNotify](https://appliance-autonotify.rhizomatics.org.uk) - Live activities on your phone for dishwashers, robot vacuums, power monitors etc with no config, no YAML, no blueprints, no automations.
+- [Auto Arm](https://autoarm.rhizomatics.org.uk) - Automatically arm and disarm Home Assistant alarm control panels using physical buttons, presence, calendars, sun and more. Integrates with Frigate profiles.
+- [Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) - Instant notifications for Frigate (and other camera systems coming) with no config, no blueprints, no YAML, no automations.
+- [Supernotify](https://supernotify.rhizomatics.org.uk) - Unified notification for easy multi-channel messaging, including powerful chime and security camera integration.
+
+### Python / Docker
+
+- [Anpr2MQTT](https://anpr2mqtt.rhizomatics.org.uk) - Integrate with ANPR/ALPR licence plate cameras via file system (NAS/FTP) to MQTT with optional image analysis and UK DVLA integration.
+- [Home Assistant REPL](https://homeassistant-repl.rhizomatics.org.uk) - Python REPL for direct internal API and SQL access for Home Assistant development and data exploration.
+- [Updates2MQTT](https://updates2mqtt.rhizomatics.org.uk) - Automatically notify via MQTT on Docker image updates, with advanced handling to extract versions and release notes from images, and option to remotely pull and restart containers from Home Assistant. Also available on [PyPI](https://pypi.org/project/updates2mqtt/)
+
+## Installation
+
+Install **Remote Logger** from the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace):
+
+- Go to **Settings → Marketplace** and search for **Remote Logger**.
+- Before Home Assistant 2026.11, install it from [HACS](https://www.hacs.xyz/docs/use/) instead.
+
+The integration installs using the Home Assistant integrations page, and has **no YAML configuration**. Every setting is described in these [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/index.md) pages.
+
+Choosing a Log Format
+
+If you're not sure about which log format to choose, *Open Telemetry* (*aka* **OTEL Logging**, *aka* **OTLP**) is the best if you have a modern logging service that can handle it. It has the richest format, for example knows how to hold a multi-line stacktrace attached to a log message, and generally requires minimal configuration. *Syslog* is the best choice if the back end logging is more primitive, since it has been around since the dawn of time, although is much more semantically limited.
+
+## Configuration
+
+Remote Logger is set up from **Settings** > **Devices & services** > **Add integration**. There is no YAML configuration. The settings come in two groups:
+
+- **Connection settings** say where logs go. They are asked for when the entry is added, and changed later with **Reconfigure** on the entry's menu. A test log record is sent to check them before they are saved.
+- **Event settings** say what is sent. They are asked for after the connection settings, and changed later with **Configure**.
+
+## End Points
+
+Add an endpoint for your logging service, such as Graylog, OpenObserve, Vector etc. These require a IP address or host name and port. There's more info on each of them at [Open Telemetry Configuration](https://remote-logger.rhizomatics.org.uk/configuration/otel/index.md) and [Syslog Configuration](https://remote-logger.rhizomatics.org.uk/configuration/syslog/index.md).
+
+## Changing Settings Later
+
+To change where logs are sent (host, port, TLS, token, headers and the other connection settings), open the entry on the integration's page and choose **Reconfigure**. The **Configure** button covers the log level and which Home Assistant events are forwarded.
+
+## Other Connections Settings
+
+### Web Query URL
+
+The optional web query URL is where you go to search the logs, rather than where they're sent. It must be a full `http://` or `https://` address. Home Assistant shows it as the **Visit** link on the entry's device page, and adds it as the `query_url` attribute of each of the entry's sensors, for dashboards and templates. A Markdown card, for example:
+
+```yaml
+type: markdown
+content: >-
+  [Search the logs]({{ state_attr('sensor.otlp_localhost_4318_remote_logger_posting_errors', 'query_url') }})
+```
+
+### Event Based Logging
+
+If choosing event based logging over the Python root logger, then the Home Assistant [System Log](https://www.home-assistant.io/integrations/system_log/) integration needs a YAML change to enable event forwarding for `system_log_event`. This is not required if using the default Python root logger approach.
+
+Home Assistant Configuration
+
+```yaml
+system_log:
+    fire_event: true
+```
+
+Question
+
+Why would you want to use System Log events? The main reason might be because its the 'official' API and doesn't involve direct access to Python loggers. It is however limited in the log levels it will produce, whereas using the Python loggers you can send DEBUG level if needed to your log aggregator while Home Assistant itself is logging at INFO.
+
+## Choosing Transport Types
+
+Syslog offers a choice of `udp` for best performance vs `tcp` for more reliable delivery. If in doubt choose `udp`, unless your back-end service insists on `tcp` or is on a different LAN.
+
+OTel has a choice of `protobuf` for best performance vs `json` for most flexibility, choose `protobuf` by default if you have the choice. Some OTel services support `gRPC` as an alternative to `http`, however Remote Logger is limited to `http`.
+
+Both logging types offer `tls` encrypted transport, which will require certificates to be set up and maintained.
+
+## Open Telemetry (OTEL)
+
+Logs are sent using Open Telemetry Logs specification over a [Open Telemetry Protocol](https://opentelemetry.io/docs/specs/otlp/)(**OTLP**) connection, either as Protobuf or JSON, and currently only as HTTP (gRPC may be added in future).
+
+For more information, see [OpenTelemetry Logging](https://opentelemetry.io/docs/specs/otel/logs/).
+
+Log records are collected and sent in a bundle
+
+## OpenTelemetry (OTLP) Connection
+
+Logs are posted over HTTP to `http(s)://<host>:<port><path>`.
+
+| Setting                    | Default    | Description                                                                                                                                                                                                                                        |
+| -------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Collector host             | (required) | Hostname or IP address of the OTLP collector.                                                                                                                                                                                                      |
+| Collector port             | `4318`     | HTTP port of the collector. gRPC (port 4317) isn't supported.                                                                                                                                                                                      |
+| Use TLS (HTTPS)            | off        | Send over HTTPS. The collector's certificate is checked.                                                                                                                                                                                           |
+| Payload encoding           | `protobuf` | `protobuf` or `json`. Both are standard OTLP; use `json` if your collector only accepts that.                                                                                                                                                      |
+| Batch max size             | `20`       | Records held before an early send, from 1 to 10000. See [Sending Logs](https://remote-logger.rhizomatics.org.uk/usage/how_it_works/#sending-logs).                                                                                                 |
+| Custom resource attributes | (none)     | Comma-separated `key=value` pairs added to the resource of every record, for example `deployment.environment=production,service.namespace=home`.                                                                                                   |
+| Token type                 | `bearer`   | How the token is put in the `Authorization` header: `bearer` sends `Bearer <token>`; `basic` base64-encodes a `username:password` token; `raw_basic` sends `Basic <token>` with a token that is already encoded; `api_key` sends `ApiKey <token>`. |
+| Access token               | (none)     | Optional token for the `Authorization` header. Use TLS when sending a token, or a repair issue is raised.                                                                                                                                          |
+| Additional headers         | (none)     | Extra HTTP headers, one `Name: value` per entry, for example `stream-name: my-stream`.                                                                                                                                                             |
+| Logs endpoint path         | `/v1/logs` | Path after `host:port`. Some services add a prefix, such as `/api/otlp/v1/logs`.                                                                                                                                                                   |
+| Client timeout             | `10`       | Seconds to wait for the collector, from 1 to 300.                                                                                                                                                                                                  |
+| Web query URL              | (none)     | Web address of the log store's own search page, such as OpenObserve's logs page. See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url).                                                           |
+
+If the collector answers HTTP 401 or 403, Home Assistant asks for a new token (re-authentication) and shows the entry as needing attention.
+
+## Syslog
+
+Remote Logger sends Home Assistant's own log records, and the events you choose, to a remote syslog server. Home Assistant's built-in [Syslog](https://www.home-assistant.io/integrations/syslog/) integration is something else: it sends notifications to the local syslog, not Home Assistant's logs.
+
+Messages are sent using the more recent [RFC5424](https://datatracker.ietf.org/doc/html/rfc5424) format, with additional structured data using OTEL taxonomy (see [Additional Attributes](https://remote-logger.rhizomatics.org.uk/usage/how_it_works/#additional-attributes)).
+
+Syslog can be sent as TCP or UDP, and over TCP with TLS. RFC 5424 is understood by rsyslog and syslog-ng, as well as by aggregators such as Vector and Grafana Alloy.
+
+**Strict RFC 5424 mode** is for receivers that check messages closely, such as Grafana Alloy. Turn it on in the Syslog setup form, or later with **Reconfigure**. Structured data then uses Home Assistant's own names, such as `name`, `source`, `exception` and `event_type`, and event data keys are shortened to fit the RFC's 32-character limit (for example `new_state.attributes.friendly_name` becomes `new.attr.friendly_name`). `MSGID` is cut to 32 characters, and the SD-ID is `homeassistant@<number>`, using the [IANA Private Enterprise Number](https://www.iana.org/assignments/enterprise-numbers/) you enter, or 67614, the Rhizomatics PEN, if you leave it empty. For testing, you can enter 32473, the RFC 5612 documentation number, instead. Without strict mode, the OTEL names below are used.
+
+## Syslog Connection
+
+Messages use [RFC 5424](https://datatracker.ietf.org/doc/html/rfc5424) format. Only one Syslog entry can be added.
+
+| Setting                 | Default         | Description                                                                                                                                                                |
+| ----------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Syslog server host      | (required)      | Hostname or IP address of the syslog server.                                                                                                                               |
+| Syslog server port      | `514`           | Port of the syslog server.                                                                                                                                                 |
+| Transport protocol      | `udp`           | `udp` sends and forgets; `tcp` keeps a connection and uses octet-counted framing (RFC 6587).                                                                               |
+| Use TLS (TCP only)      | off             | Encrypt the TCP connection. Not available with UDP.                                                                                                                        |
+| CA certificate file     | (none)          | Path to a PEM file with the certificate authority for a private CA. Leave empty to use the system certificate store.                                                       |
+| Client certificate file | (none)          | Path to a PEM client certificate, for servers that require mutual TLS.                                                                                                     |
+| Client key file         | (none)          | Path to the PEM private key for the client certificate, if it isn't in the same file.                                                                                      |
+| Application name        | `homeassistant` | The `APP-NAME` field of each message.                                                                                                                                      |
+| Syslog facility         | `local0`        | Facility used to work out the `PRI` value.                                                                                                                                 |
+| Batch max size          | `20`            | Messages held before an early send, from 1 to 10000. See [Sending Logs](https://remote-logger.rhizomatics.org.uk/usage/how_it_works/#sending-logs).                        |
+| Client timeout          | `10`            | Seconds to wait when connecting over TCP, from 1 to 300.                                                                                                                   |
+| Strict RFC 5424 mode    | off             | Syslog-native output for receivers that check messages closely, such as Grafana Alloy. See [Syslog](#syslog).                                                              |
+| Enterprise number       | `67614`         | IANA Private Enterprise Number for the strict mode SD-ID `homeassistant@<number>`. 32473 (RFC 5612) can be used for testing.                                               |
+| Web query URL           | (none)          | Web address of the syslog server's own search page, if it has one. See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url). |
+
+# Event Logging
+
+Home Assistant has a [system_log_event](https://www.home-assistant.io/integrations/system_log/#events), which Remote Logger can capture. However, it can also capture all sorts of other events on your system.
+
+Tip
+
+There's no internal registry of Home Assistant events, each integration dreams up its own. There is an [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) maintained weekly as part of the [Home Assistant REPL](https://homeassistant-repl.rhizomatics.org.uk) developer tool. It also offers an RSS feed, and a view of upcoming new events and ones being removed. It doesn't however cover the 1000s of Marketplace integrations.
+
+### System Log Event
+
+Note the requirement at [Installation](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#installation) to enable this event, which isn't fired by default, and is limited to *Warning* and *Error* events. Find out more at the [System Log](https://www.home-assistant.io/integrations/system_log/) integration documentation.
+
+*Remote Logger* will omit its own log events from the stream, to prevent the possibility of event loops. As an alternative, error stats and messages are available as [diagnostic entities and actions](https://remote-logger.rhizomatics.org.uk/help/diagnostics/index.md).
+
+## Event Settings
+
+These are the same for both backends, OTel or Syslog.
+
+| Setting                                              | Default | Description                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use System Log events in place of Python root logger | off     | Off: records are taken from Python's root logger, at or above the minimum log level. On: records come from the `system_log_event` event, which only carries warnings and errors, and needs `fire_event: true` under `system_log:` (see [Event Based Logging](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#event-based-logging)). |
+| Minimum log level                                    | `INFO`  | `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`. Only used with the root logger.                                                                                                                                                                                                                                                                      |
+| Home Assistant lifecycle events                      | off     | Start, started and stop events.                                                                                                                                                                                                                                                                                                                         |
+| Home Assistant core change events                    | off     | Components loaded, configuration and service changes, dashboards, themes and users.                                                                                                                                                                                                                                                                     |
+| Home Assistant core activity                         | off     | Service calls, automations triggered and scripts started.                                                                                                                                                                                                                                                                                               |
+| State changes, without attributes or context         | off     | Each state change with its old and new state only, and logbook entries.                                                                                                                                                                                                                                                                                 |
+| State changes                                        | off     | Each state change in full, and logbook entries. Choose only one of the two state change options.                                                                                                                                                                                                                                                        |
+| Serialize event data into log body                   | on      | Puts the event data in the log body as JSON, keeping only `entity_id`, `domain` and `service` as attributes. Off, each data field is its own attribute, so a log database may make a column for every field. Entries set up before this setting existed have it off until it's changed.                                                                 |
+| Custom events                                        | (none)  | Other Home Assistant event names to send, one per entry, for example `zha_event`.                                                                                                                                                                                                                                                                       |
+| Suppress system_log_event as event name              | on      | Records from the system log are sent without an event name. Turn off when using Remote Logger as a general event recorder, so all event types can be told apart.                                                                                                                                                                                        |
+
+See [Events](https://remote-logger.rhizomatics.org.uk/usage/events/index.md) for what each event group contains.
+# Guides
+
+# Event Logging
+
+The core job of Remote Logger is listening to either the root system logger (Python `logging`) or subscribe to the `system_log_events` raised by Home Assistant, and forwarding on as Syslog or OTLP messages. The resulting message is the same whatever mechanism is used, the main difference is the Root Logger approach allows `INFO` or `DEBUG` logs.
+
+However, it can also be useful to listen and log many of the other [events](https://www.home-assistant.io/docs/configuration/events/) that Home Assistant emits.
+
+## Home Assistant Events
+
+- [Platform Lifecycle Events](https://www.home-assistant.io/docs/configuration/events/#homeassistant_stop-homeassistant_final_write-homeassistant_close) such as `homeassistant_stop`
+- [Component Lifecycle Events](https://www.home-assistant.io/docs/configuration/events/#component_loaded)
+- Registry Events - for new and changed devices, services, entities, users, labels, floors, areas and categories
+- [Service Calls](https://www.home-assistant.io/docs/configuration/events/#call_service)
+- [State Changes](https://www.home-assistant.io/docs/configuration/events/#state_changed) - state value often with a slew of additional attributes
+- [Automation Executions](https://www.home-assistant.io/docs/configuration/events/#automation_triggered) - for automations, scripts and scenes
+- Custom Component events - like `autoarm_change`
+
+## Selecting Events in Remote Logger
+
+The screen below is shown as a second config page once you submit the main configure logging hub configuration.
+
+The free-form event box can be used as an alternative to pick specific Home Assistant events, or any other custom component events. Its easy to log whole categories of these from the Remote Logger configuration, or select individual ones you need. State changes can be huge in volume, and can also stress log aggregators by creating huge numbers of columns, so Remote Logger offers two versions of state logging - the bare state, or the full version with attributes ( and also a choice in how events are sent over JSON, as simplified messages, or full raw native ones with all the fields).
+
+| Bundle             | Description                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Lifecycle          | Home Assistant server start and stop events                                                                         |
+| Core Changes       | Components and services loading or unloading, config reapplied                                                      |
+| Core Activity      | Actions, mobile actions, scripts, automations executed                                                              |
+| State Changes      | Entity state changes and log book entries, with states stripped of attributes and context to avoid huge log entries |
+| Full State Changes | Entity state changes and log book entries, full and untrimmed                                                       |
+
+State Changes and Full State Changes are mutually exclusive - only one may be enabled at a time, since the full version is a superset of the bare one. Enabling both together is rejected with a validation error, and the form will show your other inputs unchanged so you can correct it.
+
+## Beyond Home Assistant
+
+Debugging issues is much easier with full context, not only from Home Assistant itself, also add-on Apps running in HAOS, and other services on the network. For example, include logging from Frigate via a Docker syslog or OTLP collector, or network issues from a Unifi or OPNSense installation.
+
+OpenObserve, GreptimeDB and similar tools (there's a [big list of OTEL vendors and projects](https://opentelemetry.io/ecosystem/vendors/)) can also pull in metrics and traces, for a fuller picture, though its also easy to get overwhelmed - CPU, storage, mentally - by the sheer scale of what could be aggregated, even in a home lab.
+
+See the [examples](https://remote-logger.rhizomatics.org.uk/usage/examples/index.md) for working configuration.
+
+# Logging Services
+
+There are a zillion possible solutions for capturing, analyzing, aggregating and storing logs. Generally a log setup requires:
+
+- **Collector** - The thing that sits on the monitored service and sends out the logs.
+- **Aggregator** - Receives logs from collectors, enriches, filters, converts formats and forwards on.
+- **Store** - Typically a database that holds the logs, and any column indexes or free text search indexes
+- **Analytics** - Query by SQL or similar, keyword search, graphing, counting etc
+
+Tip
+
+Lots of self-hostable logging services can be found at [selfh.st](https://selfh.st/apps/?tag=Logs).
+
+## Collectors
+
+This *Remote Logger* aims to be the best available collector for Home Assistant core.
+
+[LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout) is a recommended collector for HAOS, including core Home Assistant and all its Apps.
+
+## Aggregators
+
+There are many aggregators that will accept Syslog and OTLP (Otel Logging), some of which are open source, free for self-hosting and work well.
+
+Some aggregators can directly consume remote logs, while others need an ingestion/transformation engine like Datadog's [Vector](https://vector.dev), [FluentD](https://www.fluentd.org) etc. These also allow logs to be pulled in, so events in HomeAssistant can be seen in the context of what's happening in HAOS Apps, docker containers, network switches, firewalls etc.
+
+## Combinations
+
+These suggestions are for options that are open source and free, at least for home use, and will work in Docker.
+
+- [Vector](https://vector.dev) as the aggregator and [GreptimeDb](https://greptime.com) as the store and analytics - they are fast, lightweight, open source, customizable and run under Docker. Vector has support for OTEL logging, as well as Syslog, and has good remapping ability to fine tune each source. Its then easy to pull in logs from Docker servers, firewalls, Unifi switches or wherever else into one time-line, as well as server and network metrics. See the [examples](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/) for a sample configuration.
+- [OpenObserve](https://openobserve.ai) can do all three jobs ( aggregator, store, analytics ) for many sources, although it now recommends using Vector for Syslog. It also has a more functional log query interface, especially for people used to Splunk, and reuses the *VRL* (Vector Remap Language) for its own pipelines.
+
+## Stores and Analytics
+
+These two roles are often combined, and sometimes also aggegration.
+
+## OpenObserve
+
+Tip
+
+One quick way to get this is to use [OpenObserve app for Home Assistant](https://github.com/Sm0by/ha-addon-openobserve), installed as a custom repo through *Settings* | *Apps*, accessed and backed up via Home Assistant.
+
+This is one of the easiest to use, since it can accept OTel natively so doesn't need any other components, though it can work with Vector and others, and now needs Vector for Syslog. It also has a Splunk type UI to show the schema and automatically populate known values for each field to make quick filtering easier, and a dashboard feature (see [example Frigate dashboard](https://remote-logger.rhizomatics.org.uk/usage/dashboards/index.md)).
+
+To configure the preferred OTLP logging, a few overrides are needed.
+
+Use the built-in configuration generator in OpenObserve, as below:
+
+OpenObserve has a non-default port, a non-default API end-point and needs additional headers.
+
+*Remote Logger* has options to support all of these, as in this example:
+
+Note that *Raw Basic* has been selected rather than *Basic* since the token provided by OpenObserve has already been encoded.
+
+## GreptimeDB
+
+Uses Vector for ingestion, and no transforms are needed when using OTLP.
+
+```yaml
+sources:
+  otlp:
+    type: opentelemetry
+    http:
+      address: 0.0.0.0:4318
+    use_otlp_decoding: false
+sinks:
+  greptime:
+    inputs:
+      - "otlp.logs"
+    type: "greptimedb_logs"
+    endpoint: http://greptime:4000
+    dbname: public
+    compression: gzip
+    table: logs
+```
+
+# Debugging Frigate
+
+A Frigate problem usually shows in three places at once, and each tells part of the story:
+
+| Source                  | What it shows                                                                                                                         | How it gets to the log store     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Home Assistant          | The Frigate integration's warnings and errors, camera entities going `unavailable`, automations and notifications that ran            | Remote Logger, over OTLP         |
+| Frigate's MQTT messages | What Frigate detected and reviewed, and every minute or so its `frigate/stats`: frames per second for each camera, and detector speed | Vector, subscribed to the broker |
+| Frigate's own logs      | ffmpeg failing to read a stream, the watchdog restarting it, go2rtc refusing a connection, config errors at start-up                  | Vector, from the Docker logs     |
+
+With all three in one log store, a question such as *why was the back yard camera offline last night?* is a single search: the time the camera entity went `unavailable` in Home Assistant, the stats showing its frame rate drop to 0, and the ffmpeg error that started it. That's the kind of search an agent does well, given read access. See [Log Access for Agents](https://remote-logger.rhizomatics.org.uk/usage/agents/index.md).
+
+The setup here is a working one, running at home: OpenObserve stores the logs, and Vector does most of the work. It builds on the [OpenObserve with Vector example](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/index.md).
+
+Info
+
+There's also an [Example Frigate Dashboard](https://remote-logger.rhizomatics.org.uk/usage/dashboards/index.md) that uses this data.
+
+## Home Assistant
+
+Set up Remote Logger to send OTLP to OpenObserve, as in [Logging Services](https://remote-logger.rhizomatics.org.uk/usage/logging_services/#openobserve). For Frigate, these [event settings](https://remote-logger.rhizomatics.org.uk/configuration/events/#event-settings) help:
+
+- **Home Assistant lifecycle events**, so a restart isn't mistaken for a camera fault
+- **State changes, without attributes or context**, so camera, motion and object entities going `unavailable` or changing state are recorded, without a column for every attribute
+- **Home Assistant core activity**, to see the automations and notifications Frigate's events set off
+- **Custom events** for any integration working with Frigate, such as `camera_autonotify_vehicle` from [Camera AutoNotify](#camera-autonotify)
+
+## Frigate's MQTT Messages
+
+Vector subscribes to the MQTT broker Frigate publishes to, and turns each message into a log record with [an MQTT remap](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/mqtt_to_json/index.md). The remap gives each record a `log_type`, such as `frigate_event`, `frigate_review`, `frigate_stats` or `frigate_camera_stats`, a `service_name` of `frigate`, a readable `body`, the camera, and a timestamp from Frigate's own time.
+
+These are the parts of `vector.yaml` to add to the example's. Vector fills each `${...}` from its environment, so the passwords can stay out of the file:
+
+```yaml
+sources:
+  frigate_mqtt:
+    type: mqtt
+    host: ${MQTT_HOST}
+    port: 1883
+    user: ${MQTT_USER}
+    password: ${MQTT_PASSWORD}
+    client_id: vector
+    topic:
+      - frigate/reviews
+      - frigate/triggers
+      - frigate/tracked_object_update
+      - frigate/events
+      - frigate/stats
+
+transforms:
+  mqtt_to_json:
+    type: remap
+    inputs:
+      - frigate_mqtt
+    file: /etc/vector/mqtt_to_json.vrl
+    drop_on_error: true
+    reroute_dropped: true
+
+sinks:
+  # messages the remap couldn't handle, to see what to fix in it
+  mqtt_file_dropped:
+    type: "file"
+    inputs:
+      - "mqtt_to_json.dropped"
+    path: "/logs/mqtt_remap_drops.log"
+    compression: "none"
+    encoding:
+      codec: "json"
+  # plain JSON rather than OTLP, so each field the remap sets becomes a field in OpenObserve
+  openobserve_raw:
+    type: http
+    inputs:
+      - mqtt_to_json
+    uri: http://openobserve:5080/api/default/default/_json
+    method: post
+    auth:
+      strategy: basic
+      user: ${OPENOBSERVE_USER}
+      password: ${OPENOBSERVE_PASSWORD}
+    encoding:
+      codec: json
+      timestamp_format: "rfc3339"
+    framing:
+      method: character_delimited
+      character_delimited:
+        delimiter: ","
+    batch:
+      max_bytes: 1048576
+      timeout_secs: 5
+    compression: gzip
+    request:
+      headers:
+        Content-Type: application/json
+        stream-name: default
+```
+
+Give Vector its own MQTT user, allowed only to subscribe to `frigate/#`.
+
+Choose topics by what they explain:
+
+- `frigate/stats` matters most for faults. The remap makes a `frigate_camera_stats` record for each camera, with its `camera`, `camera_fps`, `process_fps`, `skipped_fps` and `detection_fps`, and a `frigate_stats` record with Frigate's version and uptime, and its `detectors`, each with its `inference_speed`, as JSON. A `camera_fps` of 0 means no video from the camera, a rising `skipped_fps` means detection can't keep up. The stats have no top-level timestamp, so the remap dates them from `service.last_updated`
+- `frigate/events` and `frigate/reviews` show detection working, or not, and are what notifications are built from.
+- `frigate/camera_activity` and the per-camera topics, such as `frigate/<camera>/person`, are frequent and add little that the others don't, so they're left out.
+
+### A Column per Field, Not per Camera
+
+OpenObserve makes a column of every field it's sent, and flattens a nested object into a column for each of its members. Merging a whole MQTT payload into the record makes a column for every camera in Frigate's stats, and one for every member of each event's `before` and `after`: hundreds in all, which slow searches and can reach OpenObserve's limits. The remap avoids that, in a way that suits any MQTT source:
+
+1. Parse the payload into a local variable, `msg, err = parse_json(.message)`, rather than merging it into the record, so nothing from it becomes a column unless the remap says so
+1. Copy across only the fields worth searching by, one at a time, such as `.camera = string!(msg.after.camera)`
+1. Keep any nested object still worth having as one JSON string, such as `.after = encode_json(msg.after)`
+1. Where an object is keyed by name, as Frigate's stats are by camera, make a record for each, all with the same fields: when a remap sets the record to a list, Vector sends each item as a record of its own
+
+## Frigate's Own Logs
+
+Vector's `docker_logs` source in the example collects the logs of every container on its host, Frigate's included, as long as Frigate runs on the same host as Vector. Each record's `service_name` is the container's name, so with a container called `frigate`, the logs and the MQTT messages share one `service_name`, and `source_type` tells them apart: `docker_logs` for the logs, `mqtt` for the messages.
+
+Frigate's own log lines name where they came from, then the level, such as `ffmpeg.<camera>.detect ERROR` or `watchdog.<camera> ERROR`. go2rtc runs in the same container, and its lines use short levels, `WRN` and `ERR`, and name its source file under `github.com/AlexxIT/go2rtc`. They're all plain text rather than JSON, so the Docker remap leaves their severity unset: search the body for the level rather than filtering on severity.
+
+go2rtc's lines can include a camera's RTSP address, with its password, so keep the log store as private as the cameras themselves.
+
+If Frigate runs as a Home Assistant app instead, its logs reach Vector by syslog through the HAOS Logspout app, as the example's syslog remap expects.
+
+## Finding a Fault
+
+In OpenObserve, with the `default` stream:
+
+```sql
+-- what Frigate logged about one camera, newest first
+SELECT _timestamp, body FROM "default"
+WHERE service_name = 'frigate' AND source_type = 'docker_logs' AND str_match(body, 'back_yard')
+ORDER BY _timestamp DESC
+
+-- the camera's frame rate over the same time
+SELECT _timestamp, camera_fps, skipped_fps FROM "default"
+WHERE log_type = 'frigate_camera_stats' AND camera = 'back_yard'
+ORDER BY _timestamp DESC
+```
+
+Then look at Home Assistant's records from the same minutes. The order things happened in usually points to the cause:
+
+| What's seen                                                                      | Likely cause                                                                                       | Where to look in Frigate's config                                                                                     |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| ffmpeg errors for one camera, `camera_fps` 0, the watchdog restarting it         | The camera dropped its stream, or ffmpeg can't read it                                             | The camera's `ffmpeg.inputs`, and its `input_args` preset, such as `preset-rtsp-restream` when reading through go2rtc |
+| go2rtc errors for a stream, then ffmpeg errors for its camera                    | go2rtc can't reach the camera: wrong address or password, or the camera allows too few connections | `go2rtc.streams`, and the camera's input reading that stream by the same name                                         |
+| ffmpeg errors for every camera at once                                           | A hardware acceleration preset that doesn't match the host                                         | `ffmpeg.hwaccel_args`                                                                                                 |
+| `skipped_fps` climbing, the detector's `inference_speed` high                    | The detector can't keep up                                                                         | The detector, or each camera's `detect.fps` and resolution                                                            |
+| Config errors right after a start                                                | A setting Frigate no longer accepts after an upgrade                                               | The setting named in the error                                                                                        |
+| Home Assistant's Frigate entities `unavailable`, nothing wrong in Frigate's logs | Home Assistant can't reach Frigate, or MQTT is down                                                | The Frigate integration, and the broker                                                                               |
+
+Frigate's [troubleshooting guides](https://docs.frigate.video/troubleshooting/faqs) cover each of these in detail.
+
+## Camera AutoNotify
+
+[Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) sends Frigate's alerts as notifications, with no automations to write, and its [health checks](https://camera-autonotify.rhizomatics.org.uk/health/) notify when a Frigate server stops responding, or a camera stops sending video, retrying first so a restart passes quietly. Those notifications are often the first sign of a fault, and give its start time for the searches above. Cameras switched off on purpose, by a PoE port or a schedule, are kept quiet.
+
+A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/developer/rfcs/rfc0006_config_health_report/) is planned for Camera AutoNotify: a periodic check, written up by a Home Assistant AI Task, of Frigate's config, its Frigate and go2rtc logs, and Home Assistant's own warnings, for the config problems that otherwise go unnoticed for days.
+
+## Supernotify's Notification Archive
+
+Camera AutoNotify sends its notifications through [Supernotify](https://supernotify.rhizomatics.org.uk), which can [archive](https://supernotify.rhizomatics.org.uk/configuration/archiving/) a record of each one: what it said, who it went to, which deliveries were chosen and why, who was home, and what happened to each delivery, errors included. That answers what the other sources can't, such as *why didn't my phone get the alert for that car?*
+
+The archive can go to the log store two ways:
+
+- **As Home Assistant events**: turn on archiving in Supernotify's options, choose which outcomes fire an event with *Event selection*, such as `ALL`, or just `ERROR` and `NO_DELIVERY`, and add the event, `supernotification` unless renamed, to Remote Logger's **Custom events**. Keep **Serialize event data into log body** on, so each record is one JSON body rather than a column per field, and exclude the event from Home Assistant's recorder if it's only wanted in the log store
+- **As MQTT messages**: set the archive's MQTT topic, and add it to Vector's MQTT source, with a remap that keeps the notification as one JSON field, as the Frigate remap does with `after`
+
+For the full story of a notification, including its `debug_trace` of every scenario and delivery decision, set the archive's *Diagnostics* to the outcomes being looked into, or switch on debug mode with `debug: true`, either in a notification's `data` or on one of Supernotify's deliveries. Debug records are much larger, so switch it off again once the fault is found.
+
+# Log Access for Agents
+
+An AI agent, such as Claude Code, can find a problem across Home Assistant, MQTT and the logs of everything around them much faster than by hand, if it can search them itself. Give it a search over everything Remote Logger and Vector collect, and it can match a Home Assistant error to the device message and the container log line from the same second, then suggest the fix.
+
+Those logs are also a record of your home: who was in, when doors opened, what the cameras saw. They can hold secrets too, such as a camera's RTSP address with its password in go2rtc's log lines. This page is one way to give an agent access while you stay in control of it:
+
+- **Its own accounts**: each service has an account made for agents, read-only where the service allows it. An OpenObserve user of its own, a non-admin Home Assistant user, an MQTT user that can only subscribe
+- **No secrets in its environment**: the accounts' passwords and tokens are kept encrypted, and nothing can read them until you open a lease, in your own terminal, with a passphrase. The lease ends by itself after an hour, or sooner when it's not used
+- **Redacted output**: the agent runs commands with a service's secrets, and their values are removed from what it sees
+- **Changes only when asked**: the agent reads, and suggests changes to config, rather than making them on your live install
+
+If a test or development instance will do for the task, give the agent that instead.
+
+## Setting Up a Lease
+
+This uses [fnox](https://github.com/jdx/fnox) to keep the secrets, encrypted with [age](https://age-encryption.org), and [mise](https://mise.jdx.dev) tasks to open and use a lease. Both are in your home directory, outside every git repository, so no project carries a secret.
+
+1. Make a passphrase-protected age key for production, `~/.config/fnox/prod-key.age`
+1. Add a profile to fnox's config for each service, with the agent account's details
+1. Add the lease tasks to your global mise config
+
+fnox config
+
+```toml
+# ~/.config/fnox/config.toml: outside every git repo, values encrypted with age
+[audit]
+enabled = true
+
+# Production: the key file is passphrase protected, so nothing can be read until you open a lease.
+# A value read through the lease expires 30 minutes after its last read, and 1 hour after the
+# passphrase was entered, whichever is first.
+[providers.prod]
+type = "age"
+key_file = "~/.config/fnox/prod-key.age"
+cache_ttl = "30m"
+max_cache_ttl = "1h"
+
+[daemon]
+enabled = true
+idle_timeout = "30m"
+
+# One profile per service, each an account made for agents, read-only where the service allows it.
+# Add values with `fnox -c ~/.config/fnox/config.toml -P prod-openobserve set ...`, which encrypts them.
+[profiles.prod-openobserve.secrets]
+OPENOBSERVE_URL = { provider = "prod", value = "age-encrypted...", sensitive = false }
+OPENOBSERVE_ORG_ID = { provider = "prod", value = "age-encrypted...", sensitive = false }
+OPENOBSERVE_USER = { provider = "prod", value = "age-encrypted..." }
+OPENOBSERVE_PASSWORD = { provider = "prod", value = "age-encrypted..." }
+
+[profiles.prod-hass.secrets]
+HASS_URL = { provider = "prod", value = "age-encrypted...", sensitive = false }
+HASS_LONG_LIVED_TOKEN = { provider = "prod", value = "age-encrypted..." }
+
+[profiles.prod-mqtt.secrets]
+MQTT_HOST = { provider = "prod", value = "age-encrypted..." }
+MQTT_PORT = { provider = "prod", value = "age-encrypted...", sensitive = false }
+MQTT_USER = { provider = "prod", value = "age-encrypted..." }
+MQTT_PASSWORD = { provider = "prod", value = "age-encrypted..." }
+
+[profiles.prod-frigate.secrets]
+FRIGATE_URL = { provider = "prod", value = "age-encrypted...", sensitive = false }
+```
+
+mise lease tasks
+
+```toml
+# mise tasks for a lease on production secrets, in the global mise config (~/.config/mise/config.toml)
+#
+# You open a lease in your own terminal with the passphrase; an agent can't, since lease-start needs a
+# terminal. While it's open, the agent runs commands with one service's secrets through prod-run, which
+# redacts their values from the output. lease-status shows what's open and which secrets were read.
+#
+# fnox (as of 1.50.0) runs one daemon per profile set and global flags, so a read reaches the lease only
+# with exactly the set and flags that opened it: lease-start records the set in FNOX_LEASE_FILE, and
+# prod-run reuses it, narrowed to one service with `exec --only`.
+[env]
+FNOX_SECRETS = "{{ get_env(name='FNOX_SECRETS', default=env.HOME ~ '/.config/fnox/config.toml') }}"
+FNOX_LEASE_FILE = "{{ get_env(name='FNOX_LEASE_FILE', default=env.HOME ~ '/.local/state/fnox/lease-profiles') }}"
+
+[tasks.lease-start]
+description = "Break-glass: open a lease on production secrets (asks for the prod passphrase; run it yourself, not an agent)"
+usage = 'arg "<service>" var=#true help="one or more prod services, e.g. hass openobserve"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ ! -t 0 ]; then echo "lease-start needs a terminal: the maintainer runs it and types the passphrase" >&2; exit 1; fi
+eval "set -- $usage_service"
+profiles=$(for s in "$@"; do printf 'prod-%s,' "$s"; done); profiles=${profiles%,}
+mise run -q lease-end >/dev/null 2>&1 || true
+keys=$(for s in "$@"; do fnox -c "$FNOX_SECRETS" -P "prod-$s" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}'; done)
+[ -n "$keys" ] || { echo "No secrets defined for $profiles" >&2; exit 1; }
+# fnox exits 0 even when the identity fails to decrypt (secrets just come back empty), so its
+# exit code proves nothing: check every secret actually arrived (names only, values never printed).
+# shellcheck disable=SC2086  # one word per key
+if ! fnox -c "$FNOX_SECRETS" -P "$profiles" exec -- \
+    bash -c 'for k; do [ -n "${!k:-}" ] || { echo "not decrypted: $k" >&2; exit 97; }; done' bash $keys; then
+  mise run -q lease-end >/dev/null 2>&1 || true
+  echo "Lease NOT opened for $profiles: secrets did not decrypt (wrong or no passphrase?)" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$FNOX_LEASE_FILE")"; ( umask 077; echo "$profiles" > "$FNOX_LEASE_FILE" )
+echo "Lease open for: $profiles. Ends after the idle timeout, or with: mise run lease-end"
+'''
+
+[tasks.lease-end]
+description = "End every open lease: stop all fnox daemons and drop their cached secrets"
+run = '''
+#!/usr/bin/env bash
+set -uo pipefail
+# Each daemon is stopped by the binary that started it, with its own flags: after an upgrade that
+# changes fnox's daemon protocol (1.50.0 did), the new client can't reach an older daemon.
+n=0
+while read -r pid cmd; do
+  bin=${cmd%% *}; args=${cmd#* }; args=${args% daemon serve}
+  # shellcheck disable=SC2086  # the daemon's own flags, as it was started
+  # `daemon stop` exits 0 even when it reached no daemon, so check the process, and kill it if it's still there.
+  "$bin" -c "$FNOX_SECRETS" $args daemon stop >/dev/null 2>&1
+  for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null && sleep 0.5
+  kill -0 "$pid" 2>/dev/null || n=$((n+1))
+done < <(ps -U "$(id -u)" -o pid=,command= | grep -E '^ *[0-9]+ [^ ]*fnox .*daemon serve$')
+rm -f "$FNOX_LEASE_FILE"
+left=$(ps -U "$(id -u)" -o command= | grep -cE '^[^ ]*fnox .*daemon serve$')
+echo "Stopped $n fnox daemon(s); $left left running"
+[ "$left" -eq 0 ]
+'''
+
+[tasks.lease-status]
+description = "Is a lease open, which fnox daemons are running, and recent secret reads (names only)"
+run = '''
+#!/usr/bin/env bash
+if [ -f "$FNOX_LEASE_FILE" ]; then echo "Lease profiles: $(cat "$FNOX_LEASE_FILE")"; else echo "No lease recorded"; fi
+echo "fnox daemons:"; ps -U "$(id -u)" -o pid=,command= | grep -E 'fnox .*daemon serve$' | sed -E 's#[^ ]*/fnox ##; s# daemon serve$##; s#^#  #' || echo "  none"
+echo "Recent reads:"; fnox -c "$FNOX_SECRETS" audit 2>/dev/null | tail -8
+'''
+
+[tasks.prod-run]
+description = "Run a command with one prod service's secrets, from an open lease; output redacted"
+usage = '''
+arg "<service>" help="prod service, e.g. openobserve"
+arg "<command>" var=#true help="command and arguments, after --"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+svc=$usage_service; eval "set -- $usage_command"
+ask="the maintainer runs: mise run lease-start $svc"
+[ -f "$FNOX_LEASE_FILE" ] || { echo "No lease open for $svc ($ask)" >&2; exit 1; }
+profiles=$(cat "$FNOX_LEASE_FILE")
+case ",$profiles," in *",prod-$svc,"*) ;; *) echo "The open lease ($profiles) doesn't cover prod-$svc ($ask)" >&2; exit 1 ;; esac
+keys=$(fnox -c "$FNOX_SECRETS" -P "prod-$svc" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}')
+[ -n "$keys" ] || { echo "prod-$svc has no secrets" >&2; exit 1; }
+only=(); for k in $keys; do only+=(--only "$k"); done
+first=${keys%%$'\n'*}
+fnox -c "$FNOX_SECRETS" -P "$profiles" --non-interactive exec --redact "${only[@]}" -- \
+  bash -c '[ -n "${!1:-}" ] || { echo "Lease for $2 has ended or is not serving: $3" >&2; exit 97; }; shift 3; exec "$@"' \
+  bash "$first" "prod-$svc" "$ask" "$@"
+'''
+```
+
+Then, for a task:
+
+```bash
+mise run lease-start openobserve hass     # you, in your own terminal: asks for the passphrase
+mise run -q lease-status                  # what's open, and which secrets were read, by name only
+mise run -q prod-run openobserve -- <command>    # the agent, while the lease is open
+mise run lease-end                        # you, or the agent once the task is done
+```
+
+`prod-run` gives the command that one service's secrets as environment variables. A search of OpenObserve, for example, with the query in a file:
+
+```bash
+mise run -q prod-run openobserve -- bash -c 'curl -s -u "$OPENOBSERVE_USER:$OPENOBSERVE_PASSWORD" \
+  -H "Content-Type: application/json" -d @query.json "$OPENOBSERVE_URL/api/$OPENOBSERVE_ORG_ID/_search"'
+```
+
+```json
+{"query": {"sql": "SELECT _timestamp, body FROM \"default\" WHERE service_name = 'frigate' ORDER BY _timestamp DESC",
+           "start_time": 1765000000000000, "end_time": 1765003600000000, "size": 100}}
+```
+
+The single quotes around `bash -c` matter: the variables are filled in by `prod-run`, not by the agent's shell. For Home Assistant itself, [Home Assistant REPL](https://homeassistant-repl.rhizomatics.org.uk) gives the agent entity states, the recorder database and the live API, and can take its token from the lease in the same way.
+
+### Telling the Agent
+
+Put the rules where the agent reads them every session, such as `~/.claude/CLAUDE.md` for Claude Code, or a project's `AGENTS.md`:
+
+```markdown
+## Production: Home Assistant, OpenObserve, MQTT
+
+Reached only when I ask in this session, through a lease I open.
+
+- `mise run -q lease-status` shows what lease is open
+- `mise run -q prod-run <service> -- <command>` runs a command with that service's secrets, output redacted
+- With no lease, ask me to run `mise run lease-start <service>`. Never open one, or read secrets with fnox
+- Addresses are only in fnox: name the key, such as `HASS_URL`, never the address, in anything you write
+
+OpenObserve's `default` stream has Home Assistant's logs and events (`service_name` `homeassistant.core`), Frigate's
+logs and MQTT messages (`service_name` `frigate`, `log_type` for each kind of message), and Docker and syslog from
+the rest of the network.
+```
+
+The last part saves the agent working out where things are each time. Say what's in your own log store.
+
+If the agent runs in a sandbox that limits the network, allow the hosts it needs for the task only, and take them away after.
+
+## What to Send
+
+An agent can only find what was recorded, and searches faster when each record says what it's about.
+
+Tip
+
+OpenTelemetry doesn't stop at logs - it can handle metrics and traces, and compatible logging stores / analytics like OpenObserve will accept these. One example in Home Assistant is using the EMQX OTel metrics support to get messaging statistics, or it could be CPU, network traffic etc (though this may take a lot more space and compute power to store usably).
+
+### Home Assistant
+
+In Remote Logger's [event settings](https://remote-logger.rhizomatics.org.uk/configuration/events/#event-settings):
+
+- **Minimum log level** of `INFO` puts start-up, reconnect and retry messages around each error, which often explain it. Use `WARNING` if the volume is too much for your log store
+- **Home Assistant lifecycle events**, so a restart is seen as one, not as everything going wrong at once
+- **Home Assistant core activity**: which automations ran and which actions they called, the answer to *why did that happen?*
+- **State changes, without attributes or context**: a timeline of every entity, small enough to keep. Turn on the full state changes only while looking into something that needs the attributes, since they make a field for each
+- **Serialize event data into log body**: each event's data as JSON in its body, which an agent reads as easily as separate fields, without a field in the log store for every attribute name
+- **Custom events** for integrations that fire their own, such as `zha_event`
+
+See [Event Logging](https://remote-logger.rhizomatics.org.uk/usage/events/index.md) for what each setting sends.
+
+### MQTT
+
+Devices and services that talk over MQTT, such as Frigate or Zigbee2MQTT, say more there than in their own logs. With Vector subscribed to the broker:
+
+- Subscribe to topics that explain behaviour, such as events, availability and state changes, and leave out frequent telemetry that adds little
+- Copy across only the fields worth searching by, rather than merging the whole payload into the record, and keep any nested object as one JSON field, so the log store doesn't gain a column for every member. See [A Column per Field, Not per Camera](https://remote-logger.rhizomatics.org.uk/usage/frigate/#a-column-per-field-not-per-camera)
+- Give each record a `service_name`, a `log_type` for the kind of message, a short readable `body`, and the message's own time, as the [MQTT remap](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/mqtt_to_json/index.md) does for Frigate
+- Keep messages the remap couldn't handle in a file, to see what it's missing
+
+An MQTT account for the agent, allowed only to subscribe, lets it read what's live too, such as the retained messages saying what's online:
+
+```bash
+mise run -q prod-run mqtt -- bash -c \
+  'mosquitto_sub -h "$MQTT_HOST" -p "$MQTT_PORT" -u "$MQTT_USER" -P "$MQTT_PASSWORD" -t "frigate/#" -v -W 10'
+```
+
+## Fixing Frigate
+
+[Debugging Frigate](https://remote-logger.rhizomatics.org.uk/usage/frigate/index.md) sets up the three sources a Frigate problem shows in: Home Assistant, Frigate's MQTT messages and Frigate's own logs. With those, and a lease on OpenObserve and Frigate, an agent can work through a fault much as you would, only faster:
+
+1. **When**: you describe the symptom, such as *the back yard camera keeps going offline*. The agent finds when, from the camera entity going `unavailable` in Home Assistant, or the camera's `camera_fps` dropping to 0 in `frigate/stats`
+1. **Why**: it reads Frigate's log lines from those minutes: ffmpeg failing to read the stream, the watchdog restarting it, go2rtc unable to reach the camera, a hardware acceleration error on every camera at once, or the detector falling behind as `skipped_fps` climbs
+1. **The config**: it reads Frigate's config from Frigate's API, `/api/config`, in which Frigate leaves out the MQTT, ONVIF and go2rtc passwords, and finds the setting behind the fault
+1. **The fix**: it suggests the change, such as a different `input_args` preset, reading the camera through a go2rtc restream so it isn't asked for too many connections, a `hwaccel_args` preset that matches the host, or a lower `detect.fps`, and you apply it
+1. **Checked**: after Frigate restarts, the agent looks again: the errors stopped, and the camera's frame rate steady
+
+The same works for other Frigate config: labels reported as the wrong object, zones that never match, or notifications that should have been sent, by comparing Frigate's events and reviews with its config.
+
+[Camera AutoNotify](https://camera-autonotify.rhizomatics.org.uk) helps at both ends: its [health checks](https://camera-autonotify.rhizomatics.org.uk/health/) notify when Frigate stops responding or a camera stops sending video, which is often how you find out there's something to fix, and they tell you when it's back. A [Frigate config health report](https://camera-autonotify.rhizomatics.org.uk/developer/rfcs/rfc0006_config_health_report/) is planned for it, bringing this kind of check into Home Assistant: an AI Task reviewing Frigate's config and logs on a schedule, and sending what it finds, with no agent access to set up.
+
+# Cyber Security
+
+Remote Logger copies logs and events out of Home Assistant to another system. That system, and the network in between, then hold whatever was in them, so it is worth choosing what is sent and how.
+
+To report a vulnerability, see the [security policy](https://github.com/rhizomatics/remote_logger/blob/main/SECURITY.md).
+
+## What is exported
+
+| Setting                                      | What leaves Home Assistant                                                                            |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Always                                       | Log records at the chosen level and above: logger name, source file and line, message and stack trace |
+| Lifecycle events                             | Start and stop events, with no personal data                                                          |
+| Core change events                           | Registry changes, including user ids for added, changed and removed users                             |
+| Core activity                                | Every action call with its data, automation and script runs, notification actions from the mobile app |
+| State changes, without attributes or context | Entity id, old and new state for every state change                                                   |
+| State changes                                | The same, plus every attribute and the context, including the id of the user who caused it            |
+| Custom events                                | All the data of each event named                                                                      |
+
+Action calls and state attributes can hold things you would not want in a log database: location and presence, who is at home, the text of notifications, and what is playing or being watched. Switch on only what you will use.
+
+### Redaction
+
+The values of event data and state attributes with these names are replaced with `**REDACTED**` before export, at any depth:
+
+`access_token`, `api_key`, `client_secret`, `code`, `entity_picture`, `password`, `pin`, `refresh_token`, `secret`, `token`
+
+This keeps alarm and lock codes, and the access tokens of cameras and media players, in Home Assistant. It goes by the name only, so a secret under a different name, or written into a log message or a state, is still exported.
+
+## Protecting logs in transit
+
+| Protocol                 | Encryption | Notes                                                                                          |
+| ------------------------ | ---------- | ---------------------------------------------------------------------------------------------- |
+| OTLP with TLS (HTTPS)    | Yes        | The collector's certificate is verified                                                        |
+| OTLP without TLS         | No         | The token and all logs are readable on the network. A repair issue is raised if a token is set |
+| Syslog over TCP with TLS | Yes        | The server's certificate is verified                                                           |
+| Syslog over TCP          | No         |                                                                                                |
+| Syslog over UDP          | No         | Can't be encrypted, and messages can be lost or forged by others on the network                |
+
+Plain HTTP or Syslog is reasonable when the collector is on the same host as Home Assistant, or on a network you trust. Otherwise use TLS.
+
+### Private certificates and mutual TLS for Syslog
+
+For a Syslog server with a certificate from your own certificate authority, give the path to the CA certificate, as a PEM file Home Assistant can read, for example `/ssl/syslog-ca.pem`. If the server requires client certificates (mutual TLS), also give the client certificate and, if it is in a separate file, its key. Requiring client certificates is the one way a Syslog server can be sure a record came from Home Assistant.
+
+## Actions
+
+| Action                   | Who can call it                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `remote_logger.send_log` | Any user, automation or script. A record sent by a user has that user's id added as `user.id` |
+| `remote_logger.flush`    | Administrators, automations and scripts                                                       |
+| `remote_logger.last_log` | Administrators, automations and scripts. Header values are masked in the result               |
+
+An automation, or a script it starts, runs without a user and so is always allowed. A script started from a dashboard by a user who is not an administrator runs as that user, and can't call `flush` or `last_log`.
+
+## The collector
+
+Whatever receives the logs should itself need a login, and should not be reachable from the internet. The [examples](https://remote-logger.rhizomatics.org.uk/usage/examples/index.md) are starting points for a home network, not hardened deployments: set your own passwords, pin image versions, and publish only the ports you use.
+
+# Troubleshooting
+
+## Known Limitations
+
+- **Home Assistant core only.** Logs from apps (add-ons), the Supervisor and the operating system aren't sent. Use something like the [LogSpout Home Assistant App](https://github.com/bertbaron/hassio-addons/tree/main/logspout) alongside Remote Logger for those.
+- **Records from before setup are missed.** Remote Logger starts listening when its entry is set up, so anything logged earlier in Home Assistant's startup isn't sent.
+- **Remote Logger's own log records aren't sent**, to avoid loops. Its activity is shown by the diagnostic sensors.
+- **System log events carry only warnings and errors.** With *Use System Log events in place of Python root logger* on, info and debug records aren't available.
+- **OTLP over HTTP only.** gRPC isn't supported.
+- **One Syslog entry.** Several OTLP entries can be added, one per collector host and port.
+- **TLS for Syslog needs TCP.** Syslog over UDP is always unencrypted.
+- **Delivery is best effort.** An OTLP batch that fails to send is dropped, Syslog over UDP has no acknowledgement, and at most 10000 records are held while the endpoint is unavailable. See [Sending Logs](https://remote-logger.rhizomatics.org.uk/usage/how_it_works/#sending-logs).
+
+## Setup Says It Can't Connect
+
+When the connection settings are saved, a test log record is sent with the message *Home Assistant remote_logger configuration validation, safe to ignore*.
+
+- Check the host and port, and that nothing between Home Assistant and the collector blocks the port.
+- For OTLP, check **Use TLS** matches the collector (`http` or `https`), and the **Logs endpoint path**; many services want a prefix before `/v1/logs`.
+- For Syslog with TLS, check the certificate file paths can be read by Home Assistant and are PEM files.
+
+If the collector is down when Home Assistant starts, the entry shows as *retrying setup* and connects when the collector is back.
+
+## No Logs Arrive
+
+1. Wait up to two minutes: records are sent in batches. Calling the **Flush** action (`remote_logger.flush`) sends them straight away.
+1. Look at the **Posting Errors** sensor on the Remote Logger device. Its `last_error_message` attribute has the collector's reply or the connection error.
+1. Enable the **Postings** sensor (it's disabled by default) to see whether batches are being sent at all.
+1. Call the **Last Log** action (`remote_logger.last_log`) to see the last payload that was sent.
+1. With *Use System Log events in place of Python root logger* on, check `fire_event: true` is set under `system_log:` (see [Event Based Logging](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#event-based-logging)).
+
+The Home Assistant log shows one warning when the endpoint becomes unavailable, and one info message when it can be reached again.
+
+## The Collector Rejects Records
+
+- An OTLP collector that answers HTTP 4xx may not accept the **Payload encoding**; try `json` instead of `protobuf`, or the other way round.
+- A Syslog receiver that drops or rejects messages, such as Grafana Alloy, may need **Strict RFC 5424 mode**.
+
+## Repairs and Re-authentication
+
+- **Access token sent without encryption**: an OTLP token is set but TLS is off. Reconfigure the entry to use TLS, or ignore the repair if the collector is on the same host or a trusted network.
+- **Re-authentication**: the collector answered HTTP 401 or 403. Enter a new token in the prompt shown on the integration's page.
+
+## Reporting a Problem
+
+Download the diagnostics from the entry's menu (⋮ > **Download diagnostics**) and attach them to an [issue](https://github.com/rhizomatics/remote_logger/issues). Tokens, headers and the client key path are redacted, but the last payload sent is included, so check it for anything you don't want to share.
+
+# Frequently Asked Questions
+
+## Why can't I see logs from Remote Logger itself?
+
+Remote Logger leaves out its own log records from processing to prevent loops (a log line triggers an issue in remote logger which triggers a log line and so on down the well). Instead there are [diagnostic entities and actions](https://remote-logger.rhizomatics.org.uk/help/diagnostics/index.md) to indicate health.
+
+# Google and AI Assisted Help
+
+AI agents, like Claude or ChatGPT, are becoming increasingly better at giving good advice on Remote Logger, helped by the documentation being setup to be accessible to them. This also includes the built-in AI agent in Google Search.
+
+They can diagnose issues end to end, help choose a log aggregation setup, write and debug Vector transforms and more.
+
+## Home Asssistant REPL
+
+[Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/) in Home Assistant REPL is designed to support agents, giving them powerful access to SQL, entities and the live API.
+
+## Using Remote Logger to Help Debug
+
+The [Log Access for Agents](https://remote-logger.rhizomatics.org.uk/usage/agents/index.md) guide shows how to use Remote Logger to help debug issues with any Home Assistant integration.
+
+There's also a specific example for [Frigate](https://remote-logger.rhizomatics.org.uk/usage/frigate/index.md) that demonstrates the wider power of log aggregation - Home Assistant logs, Home Assistant Events, MQTT messages, HAOS App logs and the logs from Frigate's docker container.
+# Examples
+
+# Example Configuration - OpenObserve with Vector
+
+These are working examples, not ideal recommendations.
+
+They are meant for a home network you trust: the syslog and OTLP listeners accept logs from anything that can reach them, without a login or encryption. Before using them, set your own passwords, pin the image versions rather than `latest`, and don't publish the ports beyond your own network. Vector is given the Docker socket, read-only, to collect container logs: that still lets it see everything about every container on the host.
+
+The Vector config will also pull in Docker logs and systemd journal from the box on which it runs ( excluding Vector and OpenObserve from the Docker logging to prevent cycles).
+
+OpenObserve handles OTLP directly, so Vector can be skipped if there's no syslog to capture, and no Docker ( or a native OTLP collector installed for Docker)
+
+```yaml
+ services:
+
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve-enterprise:latest
+    container_name: openobserve
+    restart: always
+    user: "994:994"
+    environment:
+      ZO_ROOT_USER_EMAIL: "REDACTED_OO_USER"
+      ZO_ROOT_USER_PASSWORD: "REDACTED_OO_PASSWORD"
+      ZO_DATA_DIR: "/data"
+      ZO_ALLOW_USER_DEFINED_SCHEMAS: true
+      ZO_SMTP_ENABLED: true
+      ZO_SMTP_HOST: localhost
+      RUST_LOG: warn
+      O2_AI_ENABLED: true
+      O2_TOOL_API_URL: http://localhost:5080
+      O2_MCP_VALIDATION_ENABLED: false
+      O2_INCIDENTS_ENABLED: "true"
+      O2_INCIDENTS_RCA_ENABLED: "true"
+      O2_INCIDENTS_ALERT_GRAPH_ENABLED: "true"
+    ports:
+    - protocol: tcp
+      published: 5080
+      target: 5080
+    volumes:
+      - ./oo_data:/data
+  vector:
+    image: timberio/vector:latest-debian
+    container_name: vector
+    user: "994:994"
+    group_add:
+      - "119"
+      - "101"
+    command: --config /etc/vector/vector.yaml
+    volumes:
+      - ./conf:/etc/vector
+      - ./logs:/logs
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./vector_data:/var/vector
+    environment:
+      VECTOR_LOG: warn
+    ports:
+      - 127.0.0.1:8686:8686 # Vector API, from this host only
+      - 514:514/udp
+      - 5514:5514/tcp
+    cap_add:
+      - CAP_NET_BIND_SERVICE
+    restart: always
+
+  o2-sre-agent:
+    # The AI add-on, completely usable without this
+    image: public.ecr.aws/zinclabs/o2-sre-agent:latest
+    container_name: o2-sre-agent
+    restart: always
+    environment:
+      O2_SRE_HOST: 0.0.0.0
+      O2_SRE_PORT: 5088
+      O2_SRE_LOG_LEVEL: INFO
+      O2_OTEL_ENABLED: true
+      O2_AI_PROVIDER: anthropic
+      O2_AI_API_KEY: REDACTED_CLAUDE_API_KEY
+      O2_TOOL_API_URL: http://openobserve:5080/api/default/mcp
+      O2_MCP_VALIDATION_ENABLED: "true"
+      O2_MCP_VALIDATION_RETRY: "true"
+      O2_MCP_CONTENT_VALIDATION_ENABLED: "true"
+      O2_MCP_CONTENT_VALIDATION_MODE: "hybrid"
+      O2_MCP_RESPONSE_VALIDATION_ENABLED: "true"
+      O2_MCP_USERNAME: "REDACTED_MCP_USER"
+      O2_MCP_PASSWORD: "REDACTED_MCP_PASSWORD"
+
+    ports:
+      - protocol: tcp
+        published: 5088
+        target: 5088
+```
+
+```text
+parsed, err = parse_json(.message)
+if err == null {
+  .severity_text = "UNSPECIFIED"
+  .severity_number = 0
+
+  level = downcase(string(parsed.level) ?? "")
+  if level == "trace" {
+    .severity_text = "TRACE"
+    .severity_number = 1
+  } else if level == "debug" {
+    .severity_text = "DEBUG"
+    .severity_number = 5
+  } else if level == "info" {
+    .severity_text = "INFO"
+    .severity_number = 9
+  } else if level == "warn" || level == "warning" {
+    .severity_text = "WARN"
+    .severity_number = 13
+  } else if level == "error" {
+    .severity_text = "ERROR"
+    .severity_number = 17
+  } else if level == "fatal" || level == "panic" {
+    .severity_text = "FATAL"
+    .severity_number = 21
+  }
+}
+
+resourceLogs,err = [{
+        "resource": {
+        "attributes": [
+                  { "key": "source_type", "value": { "stringValue": .source_type  } },
+                  { "key": "service.name", "value": { "stringValue": .container_name} },
+                  { "key": "net.host.ip", "value": { "stringValue": .source_ip } },
+                  { "key": "host.hostname", "value": { "stringValue": .host } }
+        ]
+       },
+       "scopeLogs": [{
+                     "scope": {
+                     "name": .msgid
+                    },
+                     "logRecords": [{
+                       "timeUnixNano": to_unix_timestamp!(.timestamp, unit: "nanoseconds"),
+                       "body": { "stringValue": .message },
+                       "severityText": .severity_text,
+                       "severityNumber": .severity_number,
+                       "attributes": [
+                              { "key": "syslog.procid", "value": { "stringValue": to_string(.procid) } },
+                              { "key": "syslog.facility", "value": { "stringValue": .facility } },
+                              { "key": "syslog.version", "value": { "stringValue": to_string(.version) } },
+                              { "key": "docker.container.id", "value": { "stringValue": to_string(.container_id) } },
+                              { "key": "docker.image", "value": { "stringValue": .image } },
+                              { "key": "docker.stream", "value": { "stringValue": to_string(.stream) } },
+                              { "key": "docker.container.created", "value": { "stringValue": to_string(.container_created_at) } }
+                             ]
+                       }]
+                   }]
+      }]
+      del(.message)
+      del(.timestamp)
+      del(.service)
+      del(.source_type)
+      del(.appname)
+      del(.facility)
+      del(.host)
+      del(.hostname)
+      del(.severity)
+      del(.source_ip)
+      del(.severity_number)
+      del(.severity_text)
+      assert!(err == null,message:err)
+      .resourceLogs = resourceLogs
+```
+
+```text
+# MQTT messages from Frigate and anpr2mqtt, as log records for OpenObserve
+#
+# The payload is parsed into a local variable, msg, rather than merged onto the record. OpenObserve makes a column
+# of every field it's sent, flattening nested objects into a column per member, so merging the payload made a column
+# per camera from Frigate's stats, and one per member of each event's before and after. Only the fields named below
+# become columns; a nested object worth keeping is stored whole, as one JSON string, with encode_json.
+topic = string!(.topic)
+msg, err = parse_json(.message)
+if err != null {
+  msg = null
+}
+.topic = topic
+
+if starts_with(topic, "anpr2mqtt/anpr/cameras") || starts_with(topic, "anpr2mqtt/face/cameras") {
+  .log_type     = "anpr"
+  no_plate      = "No Plate"
+  if starts_with(topic, "anpr2mqtt/face/cameras") {
+    .log_type = "face"
+    no_plate  = "No Face"
+  }
+  .service_name = "anpr2mqtt"
+  .plate        = string(msg.plate) ?? no_plate
+  .target       = string(msg.target) ?? "Unknown Target"
+  .target_type  = string(msg.target_type) ?? ""
+  .camera       = string(msg.camera) ?? "No Camera"
+  .description  = string(msg.description) ?? ""
+  .body         = upcase(.log_type) + " " + .camera + " " + .target_type + " " + .target + " " + .description
+  .timestamp    = from_unix_timestamp(to_int(msg.timestamp) ?? 0, "seconds") ?? now()
+  # the rest, such as vehicle registration details, kept as one field
+  .payload      = encode_json(msg)
+
+} else if topic == "frigate/events" {
+  .log_type       = "frigate_event"
+  .service_name   = "frigate"
+  .event_id       = string!(msg.after.id)
+  .event_type     = string!(msg.type)
+  .camera         = string!(msg.after.camera)
+  .label          = string!(msg.after.label)
+  .sub_label      = msg.after.sub_label
+  .top_score      = float!(msg.after.top_score)
+  .score          = float!(msg.after.score)
+  .false_positive = bool!(msg.after.false_positive)
+  .start_time     = float!(msg.after.start_time)
+  .end_time       = msg.after.end_time
+  .current_zones  = msg.after.current_zones
+  .entered_zones  = msg.after.entered_zones
+  .has_snapshot   = bool!(msg.after.has_snapshot)
+  .has_clip       = bool!(msg.after.has_clip)
+  .body           = "frigate_event: " + .camera + " " + .label + " " + .event_type
+  .timestamp      = from_unix_timestamp(to_int!(msg.after.frame_time), "seconds") ?? now()
+  if is_array(msg.after.recognized_license_plate) {
+    .plate            = string(msg.after.recognized_license_plate[0]) ?? null
+    .plate_confidence = float(msg.after.recognized_license_plate[1]) ?? null
+  }
+  .after          = encode_json(msg.after)
+
+} else if topic == "frigate/reviews" {
+  .log_type     = "frigate_review"
+  .service_name = "frigate"
+  .review_id    = string!(msg.after.id)
+  .review_type  = string!(msg.type)
+  .camera       = string!(msg.after.camera)
+  .severity     = string!(msg.after.severity)
+  .objects      = msg.after.data.objects
+  .detections   = msg.after.data.detections
+  .start_time   = float!(msg.after.start_time)
+  .end_time     = msg.after.end_time
+  .body         = "frigate_review: " + .camera + " " + (join(array(msg.after.data.objects) ?? [], ", ") ?? "")
+  .timestamp    = from_unix_timestamp(to_int!(msg.after.start_time), "seconds") ?? now()
+  .after        = encode_json(msg.after)
+
+  # Reviews carry the severity, and GenAI's threat level in their metadata
+  threat_level = to_int(msg.after.data.metadata.potential_threat_level) ?? 0
+  if .severity == "detection" {
+    .severity_number = 5   # DEBUG
+    .severity_text   = "DEBUG"
+  } else if .severity == "alert" {
+    if threat_level == 0 {
+      .severity_number = 13  # WARN
+      .severity_text   = "WARN"
+    } else if threat_level == 1 {
+      .severity_number = 17  # ERROR
+      .severity_text   = "ERROR"
+    } else {
+      .severity_number = 21  # FATAL
+      .severity_text   = "FATAL"
+    }
+  } else {
+    .severity_number = 1   # TRACE fallback
+    .severity_text   = "TRACE"
+  }
+
+} else if topic == "frigate/tracked_object_update" {
+  .log_type     = "frigate_tracked_object"
+  .service_name = "frigate"
+  .event_type   = string!(msg.type)
+  .event_id     = string(msg.id) ?? null
+  .camera       = string(msg.camera) ?? null
+  if .event_type == "description" {
+    .body      = "frigate_tracked_object: " + (string(msg.description) ?? "")
+    .timestamp = now()
+  } else {
+    .label     = string(msg.label) ?? null
+    .score     = float(msg.score) ?? null
+    .timestamp = from_unix_timestamp(to_int(msg.frame_time) ?? 0, "seconds") ?? now()
+    if .event_type == "lpr" {
+      .body = "frigate_tracked_object: " + (string(msg.plate) ?? "") + " " + (string(msg.name) ?? "")
+    } else if .event_type == "face" || .event_type == "classification" {
+      detail = string(msg.model) ?? ""
+      if .event_type == "face" {
+        detail = string(msg.name) ?? ""
+      }
+      .body = "frigate_tracked_object: " + (string(.camera) ?? "") + " " + detail
+    } else {
+      .body = "frigate_tracked_object: " + .event_type
+    }
+  }
+
+} else if topic == "frigate/stats" {
+  # Stats have no top-level timestamp: to_int(null) is 0, which dated them 1970, and OpenObserve refused them
+  stats_time = now()
+  if msg.service.last_updated != null {
+    stats_time = from_unix_timestamp(to_int(msg.service.last_updated) ?? 0, "seconds") ?? now()
+  }
+  stats_ms = to_unix_timestamp(stats_time, unit: "milliseconds")
+
+  # Stats are keyed by camera name, so each camera gets a record of its own, with the same columns as the others,
+  # rather than a column per camera. One more record has Frigate's own figures, with the detectors as JSON.
+  records = [{
+    "log_type": "frigate_stats",
+    "service_name": "frigate",
+    "source_type": "mqtt",
+    "topic": topic,
+    "body": "frigate_stats: version " + (string(msg.service.version) ?? "unknown"),
+    "version": msg.service.version,
+    "uptime": msg.service.uptime,
+    "detection_fps": msg.detection_fps,
+    "detectors": encode_json(msg.detectors),
+    "timestamp": stats_time,
+    "_timestamp": stats_ms
+  }]
+  for_each(object(msg.cameras) ?? {}) -> |name, camera| {
+    records = push(records, {
+      "log_type": "frigate_camera_stats",
+      "service_name": "frigate",
+      "source_type": "mqtt",
+      "topic": topic,
+      "camera": name,
+      "body": "frigate_camera_stats: " + name + " " + to_string(float(camera.camera_fps) ?? 0.0) + " fps",
+      "camera_fps": camera.camera_fps,
+      "process_fps": camera.process_fps,
+      "skipped_fps": camera.skipped_fps,
+      "detection_fps": camera.detection_fps,
+      "timestamp": stats_time,
+      "_timestamp": stats_ms
+    })
+  }
+  # an array makes Vector send each record as an event of its own
+  . = records
+
+} else if topic == "frigate/camera_activity" {
+  .log_type     = "frigate_camera_activity"
+  .service_name = "frigate"
+  camera_data = filter(object(msg) ?? {}) -> |_key, value| { is_object(value) && is_object(value.config) }
+  enabled  = length(filter(camera_data) -> |_key, value| { value.config.enabled == true })
+  disabled = length(filter(camera_data) -> |_key, value| { value.config.enabled == false })
+  .body      = "frigate_camera_activity: " + to_string(enabled) + " enabled, " + to_string(disabled) + " disabled"
+  .timestamp = now()
+
+} else {
+  .log_type     = "frigate_other"
+  .service_name = "frigate"
+  .timestamp    = now()
+  .body         = topic + ": " + (to_string(.message) ?? "")
+}
+
+if is_object(.) {
+  ._timestamp = to_unix_timestamp(timestamp!(.timestamp), unit: "milliseconds")
+  .source_type = "mqtt"
+  del(.message)
+}
+```
+
+```text
+# remove Home Assistant from HAOS LogSpout since richer events received from Remote Logger
+
+if .appname == "homeassistant" {
+abort
+}
+
+severity_number = if .severity == "emergency" {
+22
+} else if .severity == "alert" {
+18
+} else if .severity == "critical" {
+21
+} else if .severity == "error" {
+17
+} else if .severity == "warning" {
+13
+} else if .severity == "notice" {
+10
+} else if .severity == "info" {
+9
+} else if .severity == "debug" {
+5
+} else if .severity == "trace" {
+1
+} else {
+0
+}
+
+severity_text = upcase(string(.severity) ?? "UNSPECIFIED")
+
+resourceLogs,err = [{
+                "resource": {
+                        "attributes": [
+                                { "key": "source_type", "value": { "stringValue": .source_type  } },
+                                { "key": "service.name", "value": { "stringValue": .appname  } },
+                                { "key": "net.host.ip", "value": { "stringValue": .source_ip } },
+                                { "key": "host.hostname", "value": { "stringValue": .hostname } }
+                        ]
+                },
+                "scopeLogs": [{
+                        "scope": {
+                                "name": .msgid
+                        },
+                        "logRecords": [{
+                                "timeUnixNano": to_unix_timestamp!(.timestamp, unit: "nanoseconds"),
+                                "body": { "stringValue": .message },
+                                "severityText": severity_text,
+                                "severityNumber": severity_number,
+                                "attributes": [
+                                        { "key": "syslog.procid", "value": { "stringValue": to_string(.procid) } },
+                                        { "key": "syslog.facility", "value": { "stringValue": .facility } },
+                                        { "key": "syslog.version", "value": { "stringValue": to_string(.version) } }
+                                ]
+                        }]
+                }]
+        }]
+
+del(.message)
+del(.timestamp)
+del(.service)
+del(.source_type)
+del(.appname)
+del(.facility)
+del(.host)
+del(.hostname)
+del(.severity)
+del(.source_ip)
+assert!(err == null,message:err)
+.resourceLogs = resourceLogs
+```
+
+```yaml
+data_dir: /var/vector
+schema:
+  log_namespace: false
+
+api:
+    enabled: true
+    address: 0.0.0.0:8686
+
+sources:
+  vector_logs:
+   type: "internal_logs"
+
+  dockernuc_docker:
+    type: docker_logs
+    exclude_containers:
+      - vector
+      - greptime
+      - openobserve
+
+  syslog_daemon:
+    type: syslog
+    address: 0.0.0.0:514
+    mode: udp
+
+  syslog_daemon_tcp:
+     type: syslog
+     address: 0.0.0.0:5514
+     mode: tcp
+
+transforms:
+  vector_errors:
+    type: "filter"
+    inputs:
+      - "vector_logs"
+    condition: '.metadata.level != "INFO"'
+
+  docker_to_otlp:
+    type: remap
+    inputs:
+      - dockernuc_docker
+    file: /etc/vector/docker_to_otlp.vrl
+
+  syslog_to_otlp:
+    type: remap
+    inputs:
+       - syslog_daemon
+       - syslog_daemon_tcp
+    drop_on_abort: true
+    drop_on_error: true
+    reroute_dropped: true
+    file: /etc/vector/syslog_to_otlp.vrl
+
+
+sinks:
+  file_vector:
+    type: "file"
+    inputs:
+      - "vector_errors"
+    compression: "none"
+    path: "/logs/internal_vector_errors.log"
+    encoding:
+      codec: "json"
+  file_dropped:
+    type: "file"
+    inputs:
+      - "syslog_to_otlp.dropped"
+    path: "/logs/syslog_remap_drops.log"
+    compression: "none"
+    encoding:
+      codec: "json"
+  openobserve:
+    inputs:
+      - syslog_to_otlp
+      - docker_to_otlp
+    type: opentelemetry
+    protocol:
+      type: http
+      uri: "http://openobserve:5080/api/default/v1/logs"
+      encoding:
+        codec: otlp
+      method: post
+      request:
+        headers:
+          stream-name: default
+      auth:
+        strategy: basic
+        user: "REDACTED_OO_USER"
+        password: "REDACTED_OO_PASSWORD"
+    healthcheck:
+      enabled: true
+      uri: http://openobserve:5080/healthz
+```
+
+# Example Configuration - GreptimeDb with Vector
+
+These are working examples, not ideal recommendations.
+
+They are meant for a home network you trust: the syslog and OTLP listeners accept logs from anything that can reach them, without a login or encryption. Before using them, set your own passwords, pin the image versions rather than `latest`, and don't publish the ports beyond your own network. Vector is given the Docker socket, read-only, to collect container logs: that still lets it see everything about every container on the host.
+
+The Vector config will also pull in Docker logs and systemd journal from the box on which it runs ( excluding Vector and Greptime from the Docker logging to prevent cycles).
+
+```yaml
+services:
+  vector:
+    image: timberio/vector:latest-debian
+    container_name: vector
+    user: "994:994"
+    group_add:
+      - "119" # docker group, for access to daemon socket
+      - "101" # systemd-journal group
+    command: --config /etc/vector/vector.yaml
+    volumes:
+      - ./conf:/etc/vector
+      - ./logs:/logs
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./vector_data:/var/vector
+    ports:
+      - 127.0.0.1:8686:8686 # Vector API, from this host only
+      - 514:514/udp
+      - 5514:5514/tcp
+      - 4317:4317/tcp # otel gRPC
+      - 4318:4318/tcp # otel http
+    #environment:
+        #- VECTOR_LOG=debug,hyper=debug,h2=debug
+    cap_add:
+      - CAP_NET_BIND_SERVICE
+    restart: always
+  greptime:
+    image: greptime/greptimedb:latest
+    container_name: greptime
+    restart: always
+    volumes:
+      - ./greptimedb_data:/greptimedb_data
+      - ./conf/greptime.toml:/etc/greptime/config.toml
+    ports:
+      - 4000:4000
+      - 4001:4001
+      - 4002:4002
+      - 4003:4003
+    command:
+      - standalone
+      - start
+      - --http-addr=0.0.0.0:4000
+      - --rpc-bind-addr=0.0.0.0:4001
+      - --mysql-addr=127.0.0.1:4002
+      - --postgres-addr=127.0.0.1:4003
+      - --config-file=/etc/greptime/config.toml
+```
+
+```toml
+## The default timezone of the server.
+default_timezone = "Europe/London"
+
+## The default column prefix for auto-created time index and value columns.
+default_column_prefix = "greptime"
+
+## Initialize all regions in the background during the startup.
+## By default, it provides services after all regions have been initialized.
+init_regions_in_background = false
+
+## Parallelism of initializing regions.
+init_regions_parallelism = 16
+
+## The maximum current queries allowed to be executed. Zero means unlimited.
+## NOTE: This setting affects scan_memory_limit's privileged tier allocation.
+## When set, 70% of queries get privileged memory access (full scan_memory_limit).
+## The remaining 30% get standard tier access (70% of scan_memory_limit).
+max_concurrent_queries = 3
+
+## Enable telemetry to collect anonymous usage data. Enabled by default.
+enable_telemetry = false
+
+[http]
+addr = "0.0.0.0:4000"
+## HTTP request timeout. Set to 0 to disable timeout.
+timeout = "0s"
+## HTTP request body limit.
+## The following units are supported: `B`, `KB`, `KiB`, `MB`, `MiB`, `GB`, `GiB`, `TB`, `TiB`, `PB`, `PiB`.
+## Set to 0 to disable limit.
+body_limit = "64MB"
+enable_cors = true
+prom_validation_mode = "lossy"
+
+[mysql]
+enable = true
+addr = "127.0.0.1:4002"
+## The number of server worker threads.
+runtime_size = 2
+## Server-side keep-alive time.
+## Set to 0 (default) to disable.
+keep_alive = "0s"
+## Maximum entries in the MySQL prepared statement cache; default is 10,000.
+prepared_stmt_cache_size= 10000
+# MySQL server TLS options.
+
+[postgres]
+enable = true
+addr = "127.0.0.1:4003"
+## The number of server worker threads.
+runtime_size = 2
+## Server-side keep-alive time.
+## Set to 0 (default) to disable.
+keep_alive = "0s"
+
+[opentsdb]
+enable = true
+
+[influxdb]
+enable = true
+
+[jaeger]
+enable = false
+
+[prom_store]
+enable = true
+## Whether to store the data from Prometheus remote write in metric engine.
+with_metric_engine = true
+
+[wal]
+provider = "raft_engine"
+dir = "./greptimedb_data/wal"
+file_size = "128MB"
+purge_threshold = "1GB"
+purge_interval = "1m"
+read_batch_size = 128
+sync_write = false
+enable_log_recycle = true
+prefill_log_files = false
+sync_period = "10s"
+recovery_parallelism = 2
+overwrite_entry_start_id = false
+
+[metadata_store]
+file_size = "64MB"
+purge_threshold = "256MB"
+purge_interval = "1m"
+
+[procedure]
+max_retry_times = 3
+retry_delay = "500ms"
+max_running_procedures = 128
+
+[flow]
+[query]
+parallelism = 0
+
+## Memory pool size for query execution operators (aggregation, sorting, join).
+## Supports absolute size (e.g., "2GB", "4GB") or percentage of system memory (e.g., "20%").
+## Setting it to 0 disables the limit (unbounded, default behavior).
+## When this limit is reached, queries will fail with ResourceExhausted error.
+## NOTE: This does NOT limit memory used by table scans.
+memory_pool_size = "25%"
+
+[storage]
+data_home = "./greptimedb_data"
+type = "File"
+cache_capacity = "5GiB"
+
+[logging]
+dir = "/logs"
+level = "info"
+enable_otlp_tracing = false
+append_stdout = true
+log_format = "json"
+max_log_files = 720
+
+[slow_query]
+enable = true
+```
+
+```yaml
+data_dir: /var/vector
+schema:
+  log_namespace: false
+
+api:
+    enabled: true
+    address: 0.0.0.0:8686
+
+sources:
+
+  vector_logs:
+    type: "internal_logs"
+
+  otlp:
+    type: opentelemetry
+    grpc:
+      address: 0.0.0.0:4317
+    http:
+      address: 0.0.0.0:4318
+      headers: []
+      keepalive:
+        max_connection_age_jitter_factor: 0.1
+        max_connection_age_secs: 300
+    use_otlp_decoding: false
+
+  dockernuc_journald:
+    type: journald
+
+  dockernuc_docker:
+    type: docker_logs
+    exclude_containers:
+      - vector
+      - greptime
+
+  syslog_daemon:
+    type: syslog
+    address: 0.0.0.0:514
+    mode: udp
+
+  syslog_daemon_tcp:
+     type: syslog
+     address: 0.0.0.0:5514
+     mode: tcp
+
+transforms:
+  vector_errors:
+    type: "filter"
+    inputs:
+      - "vector_logs"
+    condition: '.metadata.level != "INFO"'
+
+  remap_docker:
+    inputs:
+      - "dockernuc_docker"
+    type: "remap"
+    source: |
+      # Map container_name to appname
+      if exists(.container_name) {
+        .appname = .container_name
+        del(.container_name)
+      }
+      . = filter(object(.)) -> |key, _value| {
+        !starts_with(key, "label")
+      }
+
+  remap_syslog:
+    inputs:
+       - "syslog_daemon"
+       - "syslog_daemon_tcp"
+    type:   "remap"
+    drop_on_error: false
+    drop_on_abort: true
+    source: |
+      # Ensure message is a string and strip ANSI color codes
+      .message = strip_ansi_escape_codes(string!(.message))
+
+      # Try to parse syslog format
+      parsed, err = parse_syslog(.message)
+
+      # remove Home Assistant from HAOS LogSpout since richer events received from Remote Logger
+      if .appname == "homeassistant" {
+        abort
+      }
+
+      if err == null {
+        . = merge(., parsed)
+        # Normalize msg -> message
+        if exists(.msg) {
+          .message = .msg
+          del(.msg)
+        }
+      }
+
+      # Ensure consistent types matching schema
+      .procid = if exists(.procid) {
+        if is_string(.procid) {
+          to_int(.procid) ?? 0
+        } else if is_integer(.procid) {
+        .procid
+        } else {
+        0
+      }
+      } else {
+        0
+      }
+      # remove redundant timestamp in message
+      ts_match = parse_regex(.message, r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+Z?\s*(?P<msg>.*)') ?? {}
+      if exists(ts_match.msg) {
+        .message = string!(ts_match.msg)
+      }
+      .severity = if exists(.severity) { string!(.severity) } else { "info" }
+
+      # CRITICAL: Remove timestamp string - conflicts with greptime_timestamp
+      del(.timestamp)
+      del(.version)  # Also remove version if not needed
+
+sinks:
+  file_vector:
+    type: "file"
+    inputs:
+      - "vector_errors"
+    compression: "none"
+    path: "/logs/internal_vector.log"
+    encoding:
+      codec: "json"
+  greptime:
+    inputs:
+      - "remap_syslog"
+      - "remap_docker"
+      - "otlp.logs"
+      - "dockernuc_journald"
+    type: "greptimedb_logs"
+    endpoint: http://greptime:4000
+    dbname: public
+    compression: gzip
+    table: logs
+```
+
+```json
+{
+  "version": 8,
+  "dashboardId": "7535323818336714752",
+  "title": "Frigate",
+  "description": "Frigate NVR / MQTT pipeline health: message-type traffic, frigate container error/warning log rates, and recent review & event activity.",
+  "role": "",
+  "owner": "me",
+  "created": "2026-12-06T12:46:37.819Z",
+  "tabs": [
+    {
+      "tabId": "default",
+      "name": "Default",
+      "panels": [
+        {
+          "id": "frigate_logs_1h",
+          "type": "line",
+          "title": "Frigate Log Errors/Warnings — Last Hour",
+          "description": "ERROR and WARNING lines from the frigate container's own log output (docker_logs source), not the MQTT event stream.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "1h"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 minute') AS x_axis_1, CASE WHEN body LIKE '%ERROR%' THEN 'ERROR' WHEN body LIKE '%WARNING%' THEN 'WARNING' END AS breakdown_1, count(*) AS y_axis_1 FROM \"default\" WHERE service_name = 'frigate' AND source_type = 'docker_logs' AND (body LIKE '%ERROR%' OR body LIKE '%WARNING%') GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "Level",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 16,
+            "i": 4
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "frigate_logs_24h",
+          "type": "line",
+          "title": "Frigate Log Errors/Warnings — Last 24 Hours",
+          "description": "ERROR and WARNING lines from the frigate container's own log output (docker_logs source), not the MQTT event stream.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "24h"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 hour') AS x_axis_1, CASE WHEN body LIKE '%ERROR%' THEN 'ERROR' WHEN body LIKE '%WARNING%' THEN 'WARNING' END AS breakdown_1, count(*) AS y_axis_1 FROM \"default\" WHERE service_name = 'frigate' AND source_type = 'docker_logs' AND (body LIKE '%ERROR%' OR body LIKE '%WARNING%') GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "Level",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 64,
+            "y": 0,
+            "w": 64,
+            "h": 16,
+            "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "frigate_logs_7d",
+          "type": "line",
+          "title": "Frigate Log Errors/Warnings — Last 7 Days",
+          "description": "ERROR and WARNING lines from the frigate container's own log output (docker_logs source), not the MQTT event stream.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "7d"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '6 hour') AS x_axis_1, CASE WHEN body LIKE '%ERROR%' THEN 'ERROR' WHEN body LIKE '%WARNING%' THEN 'WARNING' END AS breakdown_1, count(*) AS y_axis_1 FROM \"default\" WHERE service_name = 'frigate' AND source_type = 'docker_logs' AND (body LIKE '%ERROR%' OR body LIKE '%WARNING%') GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "Level",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 128,
+            "y": 0,
+            "w": 64,
+            "h": 16,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "recent_activity",
+          "type": "table",
+          "title": "Recent Reviews & Events",
+          "description": "Most recent frigate_event and frigate_review MQTT messages.",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "table_dynamic_columns": true,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "7d"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT to_timestamp_micros(_timestamp) AS time, log_type, camera, body, score, severity FROM \"default\" WHERE source_type = 'mqtt' AND log_type IN ('frigate_event', 'frigate_review') ORDER BY _timestamp DESC LIMIT 50",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [],
+                "y": [],
+                "z": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 16,
+            "w": 192,
+            "h": 18,
+            "i": 10
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        }
+      ]
+    },
+    {
+      "tabId": "60497",
+      "name": "MQTT",
+      "panels": [
+        {
+          "id": "mqtt_type_1h",
+          "type": "line",
+          "title": "MQTT Messages by Type — Last Hour",
+          "description": "Count of MQTT messages ingested via mqtt_to_json, one line per log_type (e.g. frigate_event, frigate_review, frigate_stats).",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "1h"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 minute') AS x_axis_1, log_type AS breakdown_1, count(*) AS y_axis_1 FROM \"default\" WHERE source_type = 'mqtt' GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "Message type",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 0,
+            "w": 63,
+            "h": 16,
+            "i": 1
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "mqtt_type_24h",
+          "type": "line",
+          "title": "MQTT Messages by Type — Last 24 Hours",
+          "description": "Count of MQTT messages ingested via mqtt_to_json, one line per log_type (e.g. frigate_event, frigate_review, frigate_stats).",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "24h"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 hour') AS x_axis_1, log_type AS breakdown_1, count(*) AS y_axis_1 FROM \"default\" WHERE source_type = 'mqtt' GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "Message type",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 64,
+            "y": 0,
+            "w": 63,
+            "h": 16,
+            "i": 2
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "mqtt_type_7d",
+          "type": "line",
+          "title": "MQTT Messages by Type — Last 7 Days",
+          "description": "Count of MQTT messages ingested via mqtt_to_json, one line per log_type (e.g. frigate_event, frigate_review, frigate_stats).",
+          "config": {
+            "show_legends": true,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "7d"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '6 hour') AS x_axis_1, log_type AS breakdown_1, count(*) AS y_axis_1 FROM \"default\" WHERE source_type = 'mqtt' GROUP BY x_axis_1, breakdown_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "breakdown": [
+                  {
+                    "label": "Message type",
+                    "alias": "breakdown_1",
+                    "column": "breakdown_1",
+                    "color": null
+                  }
+                ],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 128,
+            "y": 0,
+            "w": 64,
+            "h": 16,
+            "i": 3
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "mqtt_volume_1h",
+          "type": "line",
+          "title": "MQTT Message Volume — Last Hour",
+          "description": "Total MQTT message count across all topics, regardless of type.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "1h"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 minute') AS x_axis_1, count(*) AS y_axis_1 FROM \"default\" WHERE source_type = 'mqtt' GROUP BY x_axis_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 0,
+            "y": 16,
+            "w": 64,
+            "h": 15,
+            "i": 4
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "mqtt_volume_24h",
+          "type": "line",
+          "title": "MQTT Message Volume — Last 24 Hours",
+          "description": "Total MQTT message count across all topics, regardless of type.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "24h"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '1 hour') AS x_axis_1, count(*) AS y_axis_1 FROM \"default\" WHERE source_type = 'mqtt' GROUP BY x_axis_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 64,
+            "y": 16,
+            "w": 63,
+            "h": 15,
+            "i": 5
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        },
+        {
+          "id": "mqtt_volume_7d",
+          "type": "line",
+          "title": "MQTT Message Volume — Last 7 Days",
+          "description": "Total MQTT message count across all topics, regardless of type.",
+          "config": {
+            "show_legends": false,
+            "legends_position": "bottom",
+            "base_map": null,
+            "map_view": null,
+            "connect_nulls": false,
+            "show_gridlines": true,
+            "panel_time_enabled": true,
+            "panel_time_range": {
+              "type": "relative",
+              "relativeTimePeriod": "7d"
+            }
+          },
+          "queryType": "sql",
+          "queries": [
+            {
+              "query": "SELECT histogram(_timestamp, '6 hour') AS x_axis_1, count(*) AS y_axis_1 FROM \"default\" WHERE source_type = 'mqtt' GROUP BY x_axis_1 ORDER BY x_axis_1 ASC",
+              "vrlFunctionQuery": "",
+              "customQuery": true,
+              "fields": {
+                "stream": "default",
+                "stream_type": "logs",
+                "x": [
+                  {
+                    "label": "Time",
+                    "alias": "x_axis_1",
+                    "column": "x_axis_1",
+                    "color": null
+                  }
+                ],
+                "y": [
+                  {
+                    "label": "Count",
+                    "alias": "y_axis_1",
+                    "column": "y_axis_1",
+                    "color": null
+                  }
+                ],
+                "z": [],
+                "filter": {
+                  "filterType": "group",
+                  "logicalOperator": "AND",
+                  "conditions": []
+                }
+              },
+              "config": {
+                "promql_legend": ""
+              }
+            }
+          ],
+          "layout": {
+            "x": 128,
+            "y": 16,
+            "w": 64,
+            "h": 15,
+            "i": 6
+          },
+          "htmlContent": "",
+          "markdownContent": "",
+          "customChartContent": ""
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "list": [],
+    "showDynamicFilters": false
+  },
+  "defaultDatetimeDuration": {
+    "type": "relative",
+    "relativeTimePeriod": "15m"
+  }
+}
+```
+# Optional
+
+# 2.14.1
+
+## 🐞 Bug Fixes
+
+- Timestamp fixes
+- Fixed a problem when UTC used outside of usual Home Assistant context and whole number seconds were incorrectly translated
+  - Resolves Issue #170
+- Timestamps now always have six fractional digits, including whole seconds in non-UTC zones (for example 13:56:40.000000-08:00).
+- UTC instances now send Z rather than +00:00.
+- Integer first_occurred values are now formatted. Before, they were dropped.
+
+# 2.14.0
+
+## 🚨 Breaking changes
+
+Home Assistant **2026.5** no longer automatically tested for compatibility as part of build and release, in line with the 6-month support window policy. **2026.12** is now automatically tested, along with 2026.6. No changes were needed for 2026.12 compatibility.
+
+## ✨ Enhancements
+
+- Optional **Web query URL** for each log destination, the address of its own search page, such as OpenObserve's. It's shown as a link on the destination's device page, and as the `query_url` attribute of its sensors, for dashboards.
+- See [Web Query URL](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/#web-query-url)
+- Remote Logger has a section in Home Assistant's **System information**, showing whether every log destination can be reached, and whether any failed to send in the last hour
+- See [System Information](https://remote-logger.rhizomatics.org.uk/help/diagnostics/#system-information)
+
+## 📚 Documentation
+
+- Documentation reorganized with new 'help', 'configuration' and 'usage' sections
+- The **?** on the setup and settings dialogs now opens the [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/) pages, rather than the home page
+- Pages that moved, such as Troubleshooting and Security, redirect from their old addresses, so links from earlier releases keep working
+- The OTLP, Syslog and events forms each link to the page describing their settings. The events forms' link to Home Assistant's events documentation, lost in 2.10, is replaced by this
+- Example Frigate dashboard added for OpenObserve, with JSON source
+- New clear icon for app
+- Added new articles on debugging frigate, and using remote logger to help agents debug issues
+- The Configuration page gave **Serialize event data into log body** a default of off, when new entries have it on
+
+# 2.13.0
+
+Remote Logger now meets Platinum, the highest level of the Home Assistant [Integration Quality Scale](https://www.home-assistant.io/docs/quality_scale/) (self-assessed). See [quality_scale.yaml](https://github.com/rhizomatics/remote_logger/blob/main/custom_components/remote_logger/quality_scale.yaml) for how each rule is met.
+
+## ✨ Enhancements
+
+- Diagnostics can be downloaded from the entry's menu, with the token, headers and client key path redacted
+- When the collector can't be reached, one warning is logged, and one info message when it is back, instead of a warning on every send
+- The **Log Events** and **Postings** sensors are disabled by default for new entries, since they change on most updates. Existing entries keep their sensors as they are
+- Icons for the diagnostic sensors and the actions
+- New [Configuration](https://remote-logger.rhizomatics.org.uk/configuration/) page describing every setting with its default, and how logs are batched and sent
+- New [Troubleshooting](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/) page, including the known limitations
+- The translated READMEs have the same additions as the English one
+
+## 🐛 Bug fixes
+
+- Syslog messages that failed to send were counted as successful postings, so the **Posting Errors** sensor never showed Syslog failures
+- The setup and reconfigure forms gave the default batch size as 100 (it is 20) and the default Syslog facility as `user` (it is `local0`)
+- The client timeout field had no label or description on any connection form, nor the batch size field on the Syslog forms
+
+## 📝 Other changes
+
+### Internal
+
+- Minimum test coverage raised from 90% to 95%
+- The sensor platform declares `PARALLEL_UPDATES = 0`, since its updates only read counters in memory
+
+# 2.12.0
+
+A security review of the integration and of how it is built and released. See the new [Security](https://remote-logger.rhizomatics.org.uk/help/security/) page for what is exported and how to protect it.
+
+## 🚨 Breaking changes
+
+- The `last_log` and `flush` actions are now for administrators only. Automations, and scripts they start, are not affected
+- `last_log` gives back log content, which Home Assistant otherwise shows only to administrators
+- Values of event data and state attributes named `code`, `pin`, `password`, `secret`, `token`, `access_token`, `refresh_token`, `api_key`, `client_secret` or `entity_picture` are now exported as `**REDACTED**`
+- Alarm and lock codes in action calls, and camera access tokens in state changes, were previously sent to the collector
+- Syslog with TLS selected and UDP as the protocol is now refused in the configuration, since UDP was sent unencrypted regardless
+- Existing entries set up this way carry on as before, with a warning in the log
+- Syslog `APP-NAME`, `MSGID` and structured data names now have spaces, and other characters RFC 5424 doesn't allow, replaced with `_`
+- Event names, event data keys and `send_log` could previously add or alter fields, such as a second structured data element
+- An HTTP redirect from an OTLP collector is now an error instead of being followed, since the token and headers would be sent on to the new address. Configure the final address directly
+
+## ✨ Enhancements
+
+- Syslog over TLS can use a private certificate authority, and a client certificate for mutual TLS
+- A Home Assistant repair issue is raised when an OTLP token is sent over plain HTTP
+- Records added with `send_log` by a user carry that user's id as `user.id`
+- `last_log` masks the value of every configured header, not only `Authorization`
+
+## 🐛 Bug fixes
+
+- Syslog over TCP kept every record in memory, without limit, while the server couldn't be reached. Waiting records are now capped at 10,000 for both Syslog and OTLP, dropping the oldest
+- A line within a Syslog message or stack trace that started with `<` could be read as a new record by receivers that split on newlines. Such lines are now indented by a space
+- The whole error response of an OTLP collector was kept as a sensor attribute, and so recorded. It is now cut to 200 characters, as it already was in the log
+- A failure to format an event wrote all of the event's data to the Home Assistant log, now only the event type
+
+## 📝 Other changes
+
+### Internal
+
+- `SECURITY.md` added, with how to report a vulnerability, what the integration trusts, and known limitations
+- Releases are published by a new *Publish Release* workflow, run on a draft release, which attaches the zip with a SHA-256 checksum and a build provenance attestation before publishing
+- The tests of a pull request run with a read-only token, and pull requests no longer deploy the documentation or badges
+- All GitHub Actions are pinned to a commit, and Bandit and zizmor run in CI
+- The page view script on the documentation site is pinned to a version, with a subresource integrity hash
+- The example Docker Compose files mount the Docker socket read-only and keep the Vector API to the local host
+
+# 2.11.1
+
+## ✨ Enhancements
+
+- Strict RFC 5424 Syslog mode now defaults to SD-ID `homeassistant@67614`, using the IANA Private Enterprise Number assigned to Rhizomatics, instead of the RFC 5612 documentation number 32473
+- Enter 32473 as the enterprise number to keep the previous SD-ID, e.g. for testing
+
+# 2.11.0
+
+## ✨ Enhancements
+
+- Optional strict RFC 5424 mode for Syslog, for receivers such as Grafana Alloy that check messages closely
+- Structured data uses Home Assistant names (`name`, `source`, `exception`, `event_type` and so on) and event data keys are shortened to fit the 32-character limit, e.g. `new.attr.friendly_name`
+- `MSGID` is cut to 32 characters
+- The SD-ID is `homeassistant@<number>`, using an IANA Private Enterprise Number if one is entered, otherwise the RFC 5612 documentation number 32473
+- Off by default, so existing Syslog output, with its OTEL names, is unchanged
+
+## 🐛 Bug fixes
+
+- Syslog messages for Home Assistant events other than `system_log_event` had an unquoted `eventName`, which strict RFC 5424 receivers rejected ([#113](https://github.com/rhizomatics/remote_logger/issues/113))
+- Syslog `exception.stacktrace` values weren't escaped, so a stacktrace containing `"`, `\` or `]` broke the structured data ([#113](https://github.com/rhizomatics/remote_logger/issues/113))
+- Log records from worker threads at the very end of Home Assistant shutdown no longer try to schedule a flush on the stopped event loop, which left a "coroutine was never awaited" warning and counted as a format error
+
+## 📝 Other changes
+
+### Internal
+
+- mypy now runs in strict mode, meeting the Home Assistant Integration Quality Scale `strict-typing` rule
+
+# 2.10.0
+
+## 🚨 Breaking changes
+
+- Support for Python 3.13, and versions of Home Assistant from 2026.4 and earlier no longer supported. They may continue to work, however there's no automated test assurance any longer, and newer features will start to be introduced
+- Tested range is Home Assistant 2026.5.0 to 2026.10.x
+
+## ✨ Enhancements
+
+### Home Assistant Alignment
+
+- Now declared as Bronze on the Home Assistant Integration Quality Scale, with a `quality_scale.yaml` tracking all the rules
+- The `send_log`, `flush` and `last_log` actions are available before any entry has loaded, and give a clear error when no suitable entry is loaded
+- Previously `send_log` and `flush` silently did nothing, and `last_log` returned an empty result
+- Sensor unique IDs are now based on the config entry ID, so renaming an entry doesn't orphan its sensors
+- Existing sensors are migrated automatically, keeping their entity IDs, history and customizations
+- Integration category declared in the manifest, as `computers_network.monitoring`
+
+## 🐛 Bug fixes
+
+- Re-authentication would have failed from Home Assistant 2026.12, leaving no way to replace an expired token
+- Re-authentication could report success while the old token stayed in use
+- Syslog over TLS and the configuration check no longer load the CA store in the event loop, which Home Assistant reported as a blocking call
+- Authentication failures (401 or 403) now show "Authentication failed" on the configuration and re-authentication forms, rather than a connection failure
+- Added the missing message for the mutually-exclusive state changes error in the options form
+
+## 📚 Documentation
+
+- Added removal instructions and an explanation of **Reconfigure** and **Configure** to the README and all its translations
+- `quality_scale.yaml` added to document how this meets the Home Assistant standards
+
+## 📝 Other changes
+
+### Configuration UI
+
+- Connection settings, such as host and token, have moved from **Configure** to **Reconfigure** in the integration entry's ⋮ menu. **Configure** now only covers the log level and event settings
+- Existing settings are migrated automatically on upgrade
+- Setup now checks the connection, so if the remote service is down when Home Assistant starts, the entry goes to "retrying setup" rather than loading and buffering. Logs from that period are not captured
+- An OTLP 401 or 403 response starts re-authentication
+- Each start or reload of an OTLP entry posts one validation log record to the remote service
+
+### Internal
+
+- CI tests against both the oldest and newest supported Home Assistant versions
+- `ty` configuration aligned with other projects and skipped on pre-commit.ci, though it still runs in the local hook### Internalz
+
+### Build Process Security
+
+- Shared admin workflows pinned to a commit SHA
+- `certifi` and `uv` updated in the development and CI environment, to pick up fixes for the eMudhra CA compromise
+
+# 2.0.7
+
+## 🐛 Bug fixes
+
+- When you flip "Home Assistant state changes" on while the other, mutually-exclusive "state changes (without attributes)" toggle is already on, the flow correctly rejects it (state_changes_exclusive error) — but then re-renders the form using the old stored config values instead of what you just submitted. Now fixed, to use the newly supplied values.
+
+## 📚 Documentation
+
+- Additional Home Assistant events doc now gets a screenshot of what the full dialog looks like, and text improved.
+
+# 2.0.6
+
+## ✨ Enhancements
+
+- OTLP validation now sends a single real log record, clearly marked as a configuration validation message, instead of an empty payload
+- Some backends reject empty payloads (Loki with 422, Snowflake Observe with 400), and treating those codes as success also hid genuine problems such as a wrong encoding
+- 400 and 422 responses are now reported as connection failures
+- The message text is shown in the OTLP setup, options and reauth forms
+
+# 2.0.5
+
+## ✨ Enhancements
+
+### Home Assistant Alignment
+
+- Counters now persist properly as stats
+- Diagnostic counter sensors (format errors, posting errors, events, postings) use the `total_increasing` state class instead of `measurement`
+- **Warning**: existing long-term statistics for these sensors were recorded as measurements (mean/min/max). After upgrading, Home Assistant may report a state class change under *Developer Tools → Statistics*; use *Fix issue* there to delete or keep the old statistics
+
+## 📝 Other changes
+
+### Internal
+
+- Added `ty` as additional type checker and tightened up some types
+- Migrated `hass.data` calls to use `entry.runtime_data`
+
+# 2.0.4
+
+## 🐛 Bug fixes
+
+- Ruff checks extended, tightened, and fixes applied
+- OTel formatting handles infinity correctly
+- Dependencies updated
+
+# 2.0.3
+
+## 🐛 Bug fixes
+
+- Prevent `state_changed` event handling mutating event data and interfering with subsequent handlers
+
+# 2.0.2
+
+## 🐛 Bug fixes
+
+- Fixed test issues on CI, and improve HA async compatibility for log event handler
+
+# 2.0.1
+
+## 🐛 Bug fixes
+
+- Validation could fail with a 422 because of the empty payload when used with Loki, this status code is now taken to reflect remote service is available and authenticated
+
+# 2.0.0
+
+## ✨ Enhancements
+
+### Root Log Handler
+
+- New way to capture logs at any level
+- `system_log_event` based logging is clean but limited to WARN and ERROR levels
+  - System Log Event usage requires a YAML change to fire event
+- Config now has a choice of using Python root logger
+  - Configurable to a minimum log level (default `INFO` can be `DEBUG` if needed) which captures all logging
+  - Reuses same logic as System Log to tie back exceptions to source code
+
+# 1.6.0
+
+## ✨ Enhancements
+
+### py3.13 and py3.14
+
+- Automated testing and linting is done for both Python 3.13 ( with the corresponding 2026.2 max Home Assistant version) and Python 3.14 with the latest Home Assistant public release
+
+### Home Assistant Event improvements
+
+- Corrected name of `repairs_issue_registry_updated`
+- Improved description of core changes and serializing JSON
+- Automation and script events generate title now only with entity_id for clarity and consistency with other events
+- Tidied up ConfigFlow UI for Home Assistant standard events
+- Defined message titles for all the device/entity/label/floor etc registries
+- `system_log_event` is usually suppressed as an event name, since its noisy in a purely logging context. It can now optionally be emitted like any other event name, helpful if remote_logger being used more as a HA event store
+
+# 1.5.5
+
+## ✨ Enhancements
+
+- Logging improvements - log each custom event subscribed, and more consistency for log prefix
+
+# 1.5.4
+
+## ✨ Enhancements
+
+- Switch event names to multi value rather than multi-line and remove comma separation
+- Use multi-value also for custom header configuration
+
+# 1.5.3
+
+## ✨ Enhancements
+
+- Accept comma separated custom event names
+
+# 1.5.2
+
+## ✨ Enhancements
+
+- Remote Logger devices can be renamed in the UI without being replaced by a new device with default identifier
+- Suppress error message when aiohttp session is force closed by HA at shutdown
+- Switch off buffer at shutdown so all logs captured
+
+# 1.5.1
+
+## ✨ Enhancements
+
+- For JSON, send integers as strings if they're not representable as signed 32 bit values, to meet limitations of JSON, and align with OTLP spec
+- For JSON, suppress empty attributes and NaaN float values
+
+# 1.5.0
+
+## ✨ Enhancements
+
+- Timeout for remote posting now configurable, defaults to old hard-coded value 10
+- OLTP JSON now in camel case, to suit strict interpretation by some log aggregators, and corrected handling of float/null values
+- Added action to manually trigger log flush
+- Added action to return the last posted submission to remote log service
+- Fix switch from protobuf to JSON for an existing logger
+
+# 1.4.9
+
+- Flush logs to remote back end on all 3 of the Home Assistant closing events
+
+# 1.4.8
+
+- Translations for Dutch, French, German, Hindi, Italian, Japanese, Polish, Portuguese, Simplified Chinese and Spanish
+- Vertalingen voor Nederlands, Traductions en français, Übersetzungen auf Deutsch, हिंदी में अनुवाद, Traduzioni in italiano, 日本語の翻訳, Tłumaczenia po polsku, Traduções em português, 简体中文翻译 en traducciones al español
+
+# 1.4.7
+
+- Prettify flattened HA event json
+- Rename component in manifest to match public naming
+
+# 1.4.6
+
+- HA event serialization tuning
+
+# 1.4.5
+
+- Retain `message` and `event` for simplified HA events
+
+# 1.4.4
+
+- Update to translation strings for new event serialization
+- French and Italian translations added
+- Don't double log events generated via system_log.event
+
+# 1.4.3
+
+- Option to serialize Home Assistant events into a single string, other than entity_id, component, domain to avoid schema pollution on log aggregators
+
+# 1.4.2
+
+- Event generation fixes and more tests
+
+# 1.4.1
+
+- HA event generation more flexible in generating human sensible messages
+
+# 1.4.0
+
+- New action (aka service) to generate events directly
+- Logs flushed on Home Assistant shutdown
+
+# 1.3.1
+
+- Improve eventName handling
+- Allow state changes to be sent without their attributes
+
+# 1.3.0
+
+- Add any HA event to logging, and use the OTEL `event_name` field for them
+  - Pre-bundled events for HA lifecycle and core changes
+  - Added float handling to protobuf for event attributes
+- Defaults now to expect Python 3.14, in line with Home Assistant from 2026.3 onwards
+
+# 1.2.0
+
+- Choice of Authorization headers for Basic, Basic already encoded and ApiKey
+
+# 1.1.0
+
+- More customization for OTLP, now able to use more platforms, including OpenObserve
+  - Custom HTTP headers
+  - Bearer token
+  - Alternative API endpoint or custom path prefix
+
+# 1.0.0
+
+- Dependencies and docs update for public release
+
+# 0.4.0
+
+- Add Device to bundle entities
+
+# 0.3.0
+
+- Unique names for exporters
+
+# 0.2.0
+
+- Add entities to track incoming events, outgoing postings, errors
+- Refactor to common exporter class
+
+# 0.0.5
+
+- Use the OpenTelemetry convention of prefixing Syslog structured data parameters with the non-IANA standard `opentelemetry`
+- Messages retried if connection down
+
+# Roadmap
+
+## Otel
+
+May add metrics and traces
+
+## Home Assistant
+
+[Recent architecture discussion](https://github.com/home-assistant/architecture/discussions/1438) about bringing in OTel to HASS core
+
+## Documentation
+
+Blog post on home log aggregation, published on Home Tech Projects substack
+
+# Design Principles
+
+The principles remote_logger is designed by. They start from the [Rhizomatics HQ policies](https://hq.rhizomatics.org.uk/policies/) that every product follows. Sections specific to remote_logger are added here as its design settles, usually through an RFC.
+
+## Scope
+
+remote_logger: Home Assistant remote logging with Syslog or OpenTelemetry (OTel).
+
+It does one job and leaves the rest to Home Assistant and other integrations. Where a feature could live in Home Assistant core, another integration or here, the RFC for it says why it belongs here.
+
+## Home Assistant alignment
+
+remote_logger aims to be an exemplary Home Assistant citizen ([Home Assistant alignment](https://hq.rhizomatics.org.uk/policies/hass-alignment/)):
+
+- Configured through the UI (config flow), with YAML kept only for power-user content that is naturally text and round-trips with the UI.
+- Assessed against the [Integration Quality Scale](https://www.home-assistant.io/docs/quality_scale/), aiming for the highest level and keeping the way open to move from Marketplace to core.
+- Supports a rolling 6 months of Home Assistant releases ([project standards](https://hq.rhizomatics.org.uk/policies/project_standards/)), and the Python versions they need ([Python versions](https://hq.rhizomatics.org.uk/policies/python_versions/)).
+- Takes up new Home Assistant features within the month they're released, without dropping older supported versions.
+
+## How the design changes
+
+- Major changes are planned as RFCs in `docs/developer/rfcs/` ([design policy](https://hq.rhizomatics.org.uk/policies/design/)). They're listed with every other Rhizomatics product's on the [HQ RFCs page](https://hq.rhizomatics.org.uk/rfcs/).
+- Expected work, large and small, is summarised in the [roadmap](https://remote-logger.rhizomatics.org.uk/help/roadmap/index.md).
+- Releases follow the [release policy](https://hq.rhizomatics.org.uk/policies/release/): semantic versions, immutable, built and published by GitHub Actions.
+- Everything else follows the [project standards](https://hq.rhizomatics.org.uk/policies/project_standards/) shared by all Rhizomatics repos.

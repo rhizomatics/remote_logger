@@ -1,0 +1,59 @@
+# Remote Logger for Home Assistant
+
+> Remote Logging for Home Assistant using Syslog or OTEL
+
+Remote Logger is a Home Assistant custom integration (installed via the Home Assistant Marketplace) that forwards Home Assistant log records and selected events to a remote Syslog server or an OpenTelemetry (OTLP) collector, with structured multi-line entries and stack traces.
+
+
+## Getting started
+
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/index.md): Overview, installation, configuration and supported protocols
+- [Quick Start](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/index.md): Installing, adding an entry, and changing its settings later
+- [OpenTelemetry (OTLP)](https://remote-logger.rhizomatics.org.uk/configuration/otel/index.md): Every OTLP connection setting, with defaults
+- [Syslog](https://remote-logger.rhizomatics.org.uk/configuration/syslog/index.md): Every Syslog connection setting, with defaults
+- [Event Logging](https://remote-logger.rhizomatics.org.uk/configuration/events/index.md): Which log records and Home Assistant events are sent
+
+## Guides
+
+- [Event Logging](https://remote-logger.rhizomatics.org.uk/usage/events/index.md): Logging Home Assistant events as well as log records
+- [Logging Services](https://remote-logger.rhizomatics.org.uk/usage/logging_services/index.md): Log collectors, aggregators and stores known to work with Syslog and OTLP
+- [Debugging Frigate](https://remote-logger.rhizomatics.org.uk/usage/frigate/index.md): Debugging Frigate from Home Assistant logs, Frigate's MQTT messages and Frigate's own logs
+- [Log Access for Agents](https://remote-logger.rhizomatics.org.uk/usage/agents/index.md): Giving AI agents read access to logs, Home Assistant and MQTT through a lease, and what to send
+- [Cyber Security](https://remote-logger.rhizomatics.org.uk/help/security/index.md): What is exported, protecting it in transit, and who can use the actions
+- [Troubleshooting](https://remote-logger.rhizomatics.org.uk/help/troubleshooting/index.md): Known limitations, and what to check when logs don't arrive
+- [Frequently Asked Questions](https://remote-logger.rhizomatics.org.uk/help/faq/index.md): Frequently asked questions
+- [Google and AI Assisted Help](https://remote-logger.rhizomatics.org.uk/help/ai_help/index.md): How to use AI to help with Home Assistant logs and events
+
+## Examples
+
+- [Example Configuration - OpenObserve with Vector](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/index.md)
+- [Example Docker Compose](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/docker-compose/index.md)
+- [Example Vector remap for Docker to OTLP](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/docker_to_otlp/index.md)
+- [Example Vector remap for Frigate MQTT](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/mqtt_to_json/index.md)
+- [Example Vector remap for Syslog to OTLP](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/syslog_to_otlp/index.md)
+- [Example Vector config](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_openobserve/vector.yaml/index.md)
+- [Example Configuration - GreptimeDb with Vector](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/index.md)
+- [Example Docker Compose](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/docker-compose/index.md)
+- [Example GreptimeDB config](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/greptime.toml/index.md)
+- [Example Vector config](https://remote-logger.rhizomatics.org.uk/usage/examples/vector_greptimedb/vector.yaml/index.md)
+- [Example OpenObserve Dashboard Source](https://remote-logger.rhizomatics.org.uk/usage/examples/dashboards/openobserve_frigate/index.md)
+
+## Optional
+
+- [What's New](https://remote-logger.rhizomatics.org.uk/changelog/index.md): Release history
+- [Roadmap](https://remote-logger.rhizomatics.org.uk/help/roadmap/index.md): Roadmap for future development
+- [Design Principles](https://remote-logger.rhizomatics.org.uk/developer/design_principles/index.md): Design principles and architecture
+
+## Translations
+
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/de/index.md): Overview in German
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/es/index.md): Overview in Spanish
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/fr/index.md): Overview in French
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/hi/index.md): Overview in Hindi
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/it/index.md): Overview in Italian
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/ja/index.md): Overview in Japanese
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/nl/index.md): Overview in Dutch
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/pl/index.md): Overview in Polish
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/pt/index.md): Overview in Portuguese
+- [HomeAssistant Remote Logger](https://remote-logger.rhizomatics.org.uk/zh/index.md): Overview in Simplified Chinese
+
