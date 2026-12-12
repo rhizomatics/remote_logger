@@ -28,9 +28,9 @@ def flatten_event_data(prefix: str, value: Any, state_only: bool) -> list[tuple[
 
 
 def isotimestamp(time_value: float) -> str | None:
-    if time_value and isinstance(time_value, float):
+    if isinstance(time_value, (float, int)) and time_value > 0:
         ts = dt.datetime.fromtimestamp(time_value, tz=dt_util.get_default_time_zone())
-        if dt_util.get_default_time_zone() == dt.UTC:
-            return f"{ts.isoformat()[:26]}Z"
-        return f"{ts.isoformat()}"
+        if ts.utcoffset() == dt.timedelta(0):
+            return f"{ts.replace(tzinfo=None).isoformat(timespec='microseconds')}Z"
+        return ts.isoformat(timespec="microseconds")
     return None

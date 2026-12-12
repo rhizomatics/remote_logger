@@ -10,7 +10,6 @@ from urllib.parse import urlparse
 import pytest
 from homeassistant.util import dt as dt_util
 
-from custom_components.remote_logger.helpers import isotimestamp
 from custom_components.remote_logger.syslog.exporter import (
     SyslogExporter,
     SyslogMessage,
@@ -185,7 +184,7 @@ class TestSyslogExporter:
         msg = exporter.create_log_record(data, "system_log_event", None).payload.decode("utf-8")
         assert '[opentelemetry code.function.name="my.logger"' in msg
         assert 'exception.count="5"' in msg
-        assert 'exception.first_occurred="2023-11-14T13:56:40-08:00"' in msg
+        assert 'exception.first_occurred="2023-11-14T13:56:40.000000-08:00"' in msg
 
     def test_to_syslog_message_no_message(self, exporter: SyslogExporter) -> None:
         data = {"level": "INFO", "timestamp": 1700000000.0}
@@ -775,7 +774,7 @@ class TestSyslogStrictMode:
         assert sd is not None
         assert sd.group(0) == (
             '[homeassistant@67614 source="homeassistant/core.py:50" name="homeassistant.components.sensor"'
-            f' count="3" first_occurred="{isotimestamp(1699999000.0)}"'
+            ' count="3" first_occurred="2023-11-14T13:56:40.000000-08:00"'
             ' exception="ValueError: \\"bad\\]\\"" event_type="system_log_event"]'
         )
 
