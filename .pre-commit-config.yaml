@@ -57,6 +57,10 @@ repos:
     hooks:
       - id: ty
         args: [--isolated, --no-python-downloads]
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
   - repo: https://github.com/sirosen/texthooks
     rev: 1.0.0
     hooks:
