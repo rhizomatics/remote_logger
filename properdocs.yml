@@ -45,6 +45,7 @@ hooks:
   - docs_hooks/llmstxt_hooks.py
   - docs_hooks/child_pills.py
   - docs_hooks/external_links.py
+  - docs_hooks/serve_link_check.py
 
 plugins:
   - search
