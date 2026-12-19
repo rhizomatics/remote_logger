@@ -100,14 +100,14 @@ jobs:
         # oldest supported (hacs.json), the last before pytest-homeassistant, and the locked newest.
         # ha-test-package defaults to pytest-homeassistant; set it only for releases before 2026.11
         include:
-          - ha-version: "2026.6"
+          - ha-version: "2026.7"
             python-version: "3.14"
-            ha-override: "2026.6.*"
+            ha-override: "2026.7.*"
             ha-test-package: pytest-homeassistant-custom-component
           # the last release pytest-homeassistant-custom-component serves
-          - ha-version: "2026.10"
+          - ha-version: "2026.11"
             python-version: "3.14"
-            ha-override: "2026.10.*"
+            ha-override: "2026.11.*"
             ha-test-package: pytest-homeassistant-custom-component
           # locked, with Home Assistant's own pytest-homeassistant
           - ha-version: "2026.12"
