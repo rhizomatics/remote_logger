@@ -105,9 +105,9 @@ jobs:
             ha-override: "2026.7.*"
             ha-test-package: pytest-homeassistant-custom-component
           # the last release pytest-homeassistant-custom-component serves
-          - ha-version: "2026.11"
+          - ha-version: "2026.10"
             python-version: "3.14"
-            ha-override: "2026.11.*"
+            ha-override: "2026.10.*"
             ha-test-package: pytest-homeassistant-custom-component
           # locked, with Home Assistant's own pytest-homeassistant
           - ha-version: "2026.12"
