@@ -3,9 +3,11 @@
 minimum_release_age = "7d"
 
 [tools]
+"github:jdx/arbitre" = "latest"
 "pypi:homeassistant-repl" = "latest"
 
 prek = "latest"
+shellcheck = "latest"
 ruff = { version = "latest", minimum_release_age = "2d" }
 ty = { version = "latest", minimum_release_age = "2d" }
 uv = { version = "latest", minimum_release_age = "2d" }

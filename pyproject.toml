@@ -148,7 +148,7 @@ missing-attribute = "ignore"
 unsupported-operator = "ignore"
 
 [tool.codespell]
-ignore-words-list = "hass,alot,astroid,NotIn,datas,dof,dur,farenheit,hist,iff,ines,ist,lightsensor,mut,nd,pres,referer,ser,serie,te,technik,ue,uint,visability,wan,wanna,withing"
+ignore-words-list = "hass,alot,astroid,NotIn,datas,dof,dur,farenheit,hist,iff,ines,ist,lightsensor,mut,nd,pres,referer,ser,serie,te,technik,ue,uint,visability,wan,wanna,withing,arbitre"
 skip = "./.*,*.csv,*.json,uv.lock,./htmlcov,./junit,./site,cov.xml,./README.??.md,./README.??-*.md,./docs/??/index.md,./docs/??-*/index.md"
 quiet-level = 2
 
