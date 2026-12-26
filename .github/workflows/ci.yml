@@ -145,6 +145,12 @@ jobs:
       - name: Test with pytest
         run: uv run --no-sync pytest
 
+      # The Quality Scale's test-coverage rule is per module; --cov-fail-under checks only the total. Once, on the
+      # locked Home Assistant, which is what the scale assesses
+      - name: Coverage of each module
+        if: ${{ !matrix.ha-override }}
+        run: .mise/tasks/coverage-modules
+
   # The one check branch protection requires, so the lint/test matrix can change without
   # editing the required status checks.
   ci-ok:
