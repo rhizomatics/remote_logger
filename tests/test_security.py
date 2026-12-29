@@ -260,7 +260,7 @@ class _Unmultipliable(str):
     __slots__ = ()
 
     def __mul__(self, _count: Any) -> str:
-        raise AssertionError("text timestamp was multiplied")
+        raise ArithmeticError("text timestamp was multiplied")
 
 
 class TestEventTimestamp:
