@@ -1,10 +1,10 @@
 # 2.14.2
 
 ## 🐞 Bug Fixes
-- Redaction now covers sensitive values inside lists, as documented
-  - With *Serialize event data into log body* off, values such as an `access_token` inside a list, in a state attribute, were exported unredacted. With it on, the same was true of tuples, which some integrations use in place of lists.
+- Redaction now covers sensitive values inside lists, rather than relying on limited HA redaction
+  - With *Serialize event data into log body* off, values such as an `access_token` inside a list within a state attribute are redacted. With it on, the same is true of tuples, which some integrations use in place of lists.
   - Applies to both OTLP and Syslog
-- Events with a `timestamp` field of their own that isn't a time in seconds, such as text, no longer use excessive memory, or lose the log record. The time the event was fired is used instead, and the field is still exported with the rest of the event data.
+- Events with a `timestamp` field of their own that isn't a time in seconds, such as text, have reduced memory usage and or lose the log record. The time the event was fired is used instead, and the field is still exported with the rest of the event data.
   - Log records for OTLP events without a `timestamp` now have the time the event was fired, rather than the time it was processed
 - OTLP with protobuf encoding, the default:
   - Negative whole numbers in event data are sent correctly, where `-5` was sent as `123`
