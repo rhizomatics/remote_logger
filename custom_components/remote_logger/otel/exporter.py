@@ -29,7 +29,7 @@ from custom_components.remote_logger.const import (
     DEFAULT_CLIENT_TIMEOUT,
 )
 from custom_components.remote_logger.exporter import LogExporter, LogMessage, LogSubmission
-from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp
+from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp, record_timestamp
 
 from .const import (
     CONF_TOKEN_TYPE,
@@ -391,9 +391,9 @@ class OtlpLogExporter(LogExporter):
         """
         data: Mapping[str, typing.Any] | dict[str, typing.Any] = event_data or {}
         time_fired = time_fired or dt.datetime.now(tz=self.tz)
-        timestamp_s: float = data.get("timestamp", time.time())
-        time_unix_nano = str(int(timestamp_s * 1_000_000_000))
         observed_timestamp: float = time_fired.timestamp()
+        timestamp_s: float = record_timestamp(data, observed_timestamp)
+        time_unix_nano = str(int(timestamp_s * 1_000_000_000))
         observed_time_unix_nano = str(int(observed_timestamp * 1_000_000_000))
 
         level: str = level_override or data.get("level", "INFO").upper()

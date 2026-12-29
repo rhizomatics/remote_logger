@@ -31,7 +31,7 @@ from custom_components.remote_logger.const import (
     DEFAULT_CLIENT_TIMEOUT,
 )
 from custom_components.remote_logger.exporter import LogExporter, LogMessage, LogSubmission
-from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp
+from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp, record_timestamp
 
 from .const import (
     DEFAULT_APP_NAME,
@@ -161,7 +161,7 @@ class SyslogExporter(LogExporter):
         pri = self._facility * 8 + severity
 
         # RFC 3339 timestamp
-        timestamp_s: float = data.get("timestamp", time_fired.timestamp() if time_fired else time.time())
+        timestamp_s: float = record_timestamp(data, time_fired.timestamp() if time_fired else time.time())
         timestamp = isotimestamp(timestamp_s)
 
         # Message body

@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp
+from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp, record_timestamp
 
 
 def test_bad_time() -> None:
@@ -86,3 +86,24 @@ class TestFlattenEventData:
         data = {"new": {"state": "on", "attributes": {"foo": 1, "bar": False}}}
         result = flatten_event_data("ev", data, True)
         assert result == [("ev.new.state", "on")]
+
+    def test_list_kept_as_one_value(self) -> None:
+        assert flatten_event_data("ev", {"x": [1, "two"], "y": (3, 4)}, False) == [
+            ("ev.x", [1, "two"]),
+            ("ev.y", (3, 4)),
+        ]
+
+    def test_original_list_not_changed(self) -> None:
+        data = {"x": [{"token": "abc"}]}
+        assert flatten_event_data("ev", data, False) == [("ev.x", [{"token": "**REDACTED**"}])]
+        assert data == {"x": [{"token": "abc"}]}
+
+
+class TestRecordTimestamp:
+    @pytest.mark.parametrize("value", [1797062400, 1797062400.5])
+    def test_number_used(self, value: float) -> None:
+        assert record_timestamp({"timestamp": value}, 1.0) == value
+
+    @pytest.mark.parametrize("data", [{}, {"timestamp": "1797062400"}, {"timestamp": 0}])
+    def test_fallback(self, data: dict[str, object]) -> None:
+        assert record_timestamp(data, 1.0) == 1.0

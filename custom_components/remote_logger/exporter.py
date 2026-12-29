@@ -25,10 +25,10 @@ from homeassistant.helpers.device_registry import EVENT_DEVICE_REGISTRY_UPDATED
 from homeassistant.helpers.entity_registry import EVENT_ENTITY_REGISTRY_UPDATED
 from homeassistant.helpers.floor_registry import EVENT_FLOOR_REGISTRY_UPDATED
 from homeassistant.helpers.label_registry import EVENT_LABEL_REGISTRY_UPDATED
-from homeassistant.helpers.redact import async_redact_data
 from homeassistant.util import dt as dt_util
 
-from custom_components.remote_logger.const import BATCH_FLUSH_INTERVAL_SECONDS, MAX_BUFFERED_RECORDS, REDACT_KEYS
+from custom_components.remote_logger.const import BATCH_FLUSH_INTERVAL_SECONDS, MAX_BUFFERED_RECORDS
+from custom_components.remote_logger.helpers import redact
 
 if TYPE_CHECKING:
     import datetime as dt
@@ -42,7 +42,7 @@ _HA_EVENT_BODY_ATTRIBUTE_KEYS: frozenset[str] = frozenset({"entity_id", "domain"
 def _event_data_serializer(obj: Any) -> Any:
     """JSON serializer for HA event data objects."""
     if hasattr(obj, "as_dict"):
-        return async_redact_data(obj.as_dict(), REDACT_KEYS)
+        return redact(obj)
     if hasattr(obj, "value"):
         return obj.value
     return str(obj)
@@ -206,7 +206,7 @@ class LogExporter:
                 message = [event_type]
 
             # codes, passwords, tokens and the like are never exported
-            data: dict[str, Any] = async_redact_data(event.data, REDACT_KEYS)
+            data: dict[str, Any] = redact(event.data)
             if event_body:
                 flat_event: dict[str, Any] = {k: v for k, v in data.items() if k not in _HA_EVENT_BODY_ATTRIBUTE_KEYS}
                 event_data: dict[str, Any] = {k: v for k, v in data.items() if k in _HA_EVENT_BODY_ATTRIBUTE_KEYS}
