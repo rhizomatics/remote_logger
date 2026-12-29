@@ -28,9 +28,10 @@ from custom_components.remote_logger.const import (
     DOMAIN,
     MAX_BUFFERED_RECORDS,
 )
-from custom_components.remote_logger.helpers import flatten_event_data
+from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp
 from custom_components.remote_logger.otel.exporter import OtlpJsonSubmission, OtlpLogExporter, OtlpMessage
 from custom_components.remote_logger.otel.exporter import validate as otel_validate
+from custom_components.remote_logger.otel.protobuf_encoder import encode_export_logs_request
 from custom_components.remote_logger.syslog.exporter import SyslogExporter
 from custom_components.remote_logger.syslog.exporter import validate as syslog_validate
 from tests.ha_testing import MockConfigEntry
@@ -204,6 +205,40 @@ class TestRedaction:
         assert SECRET not in str(exporter._buffer[0].payload)
         assert "Acme" in str(exporter._buffer[0].payload)
 
+    @pytest.mark.parametrize("event_body", [True, False])
+    @pytest.mark.parametrize("backend", ["otel", "syslog"])
+    @pytest.mark.parametrize("event_type", ["state_changed", "custom_event"])
+    @pytest.mark.parametrize(
+        "value",
+        [
+            [{"access_token": SECRET, "brand": "Acme"}],
+            ({"access_token": SECRET, "brand": "Acme"},),
+            [[{"deeper": [{"access_token": SECRET, "brand": "Acme"}]}]],
+            {"deeper": ({"access_token": SECRET, "brand": "Acme"},)},
+            [State("camera.other", "idle", {"access_token": SECRET, "brand": "Acme"})],
+        ],
+        ids=["list", "tuple", "nested_lists", "tuple_in_dict", "state_in_list"],
+    )
+    def test_secret_inside_list_not_exported(
+        self,
+        hass: HomeAssistant,
+        mock_entry_otel: MagicMock,
+        mock_entry_syslog: MagicMock,
+        value: Any,
+        event_type: str,
+        backend: str,
+        event_body: bool,
+    ) -> None:
+        exporter: LogExporter = (
+            OtlpLogExporter(hass, mock_entry_otel) if backend == "otel" else SyslogExporter(hass, mock_entry_syslog)
+        )
+        state = State("camera.drive", "idle", {"streams": value})
+        event = Event(event_type, {"entity_id": "camera.drive", "old_state": None, "new_state": state, "extra": value})
+        exporter.handle_ha_event(event_type, event, event_body=event_body)
+        assert len(exporter._buffer) == 1
+        assert SECRET not in str(exporter._buffer[0].payload)
+        assert "Acme" in str(exporter._buffer[0].payload)
+
     def test_handler_failure_does_not_log_event_data(
         self, hass: HomeAssistant, mock_entry_otel: MagicMock, caplog: pytest.LogCaptureFixture
     ) -> None:
@@ -217,6 +252,48 @@ class TestRedaction:
             exporter.handle_entry({"name": "some.logger", "password": SECRET}, event.time_fired)
         assert exporter.format_error_count == 2
         assert SECRET not in caplog.text
+
+
+class _Unmultipliable(str):
+    """Text that fails if repeated, as a real timestamp repeated a billion times would take some 20 GB."""
+
+    __slots__ = ()
+
+    def __mul__(self, _count: Any) -> str:
+        raise ArithmeticError("text timestamp was multiplied")
+
+
+class TestEventTimestamp:
+    """An event can have a `timestamp` field of its own, holding anything."""
+
+    @pytest.mark.parametrize(
+        "timestamp",
+        [_Unmultipliable("2026-12-29T12:00:00Z"), None, [1], True, -1, float("nan"), float("inf"), 1.8e12, 10**400],
+        ids=["text", "none", "list", "bool", "negative", "nan", "inf", "milliseconds", "huge"],
+    )
+    @pytest.mark.parametrize("backend", ["otel", "syslog"])
+    def test_unusable_timestamp_replaced(
+        self,
+        hass: HomeAssistant,
+        mock_entry_otel: MagicMock,
+        mock_entry_syslog: MagicMock,
+        backend: str,
+        timestamp: Any,
+    ) -> None:
+        exporter: LogExporter = (
+            OtlpLogExporter(hass, mock_entry_otel) if backend == "otel" else SyslogExporter(hass, mock_entry_syslog)
+        )
+        event = Event("custom_event", {"timestamp": timestamp}, time_fired_timestamp=1797062400.0)
+        exporter.handle_ha_event("custom_event", event)
+        assert exporter.format_error_count == 0
+        payload = exporter._buffer[0].payload
+        if backend == "otel":
+            assert payload["timeUnixNano"] == "1797062400000000000"
+            # without the attributes, as this is about the record's own time
+            record = {**payload, "attributes": []}
+            assert encode_export_logs_request({"resourceLogs": [{"scopeLogs": [{"logRecords": [record]}]}]})
+        else:
+            assert payload.decode().split(" ")[1] == isotimestamp(1797062400.0)
 
 
 class TestSyslogTlsNeedsTcp:

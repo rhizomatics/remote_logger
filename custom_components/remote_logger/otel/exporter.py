@@ -29,7 +29,7 @@ from custom_components.remote_logger.const import (
     DEFAULT_CLIENT_TIMEOUT,
 )
 from custom_components.remote_logger.exporter import LogExporter, LogMessage, LogSubmission
-from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp
+from custom_components.remote_logger.helpers import flatten_event_data, isotimestamp, record_timestamp
 
 from .const import (
     CONF_TOKEN_TYPE,
@@ -143,13 +143,14 @@ def _kv(key: str, value: typing.Any, force_null: bool = False) -> dict[str, typi
         return {"key": key, "value": {"stringValue": value}}
     if isinstance(value, bool):
         return {"key": key, "value": {"boolValue": value}}
-    if isinstance(value, int):
+    if isinstance(value, int) and -(2**63) <= value < 2**63:
         int_val: int | str = value if -(2**31) <= value <= 2**31 - 1 else str(value)
         return {"key": key, "value": {"intValue": int_val}}
     if isinstance(value, float):
         return {"key": key, "value": {"doubleValue": None if math.isnan(value) or math.isinf(value) else value}}
     if isinstance(value, bytes):
         return {"key": key, "value": {"bytesValue": value}}
+    # integers too large for OTLP's 64 bits included
     return {"key": key, "value": {"stringValue": str(value)}}
 
 
@@ -391,9 +392,9 @@ class OtlpLogExporter(LogExporter):
         """
         data: Mapping[str, typing.Any] | dict[str, typing.Any] = event_data or {}
         time_fired = time_fired or dt.datetime.now(tz=self.tz)
-        timestamp_s: float = data.get("timestamp", time.time())
-        time_unix_nano = str(int(timestamp_s * 1_000_000_000))
         observed_timestamp: float = time_fired.timestamp()
+        timestamp_s: float = record_timestamp(data, observed_timestamp)
+        time_unix_nano = str(int(timestamp_s * 1_000_000_000))
         observed_time_unix_nano = str(int(observed_timestamp * 1_000_000_000))
 
         level: str = level_override or data.get("level", "INFO").upper()
