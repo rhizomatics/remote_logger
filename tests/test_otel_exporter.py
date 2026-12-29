@@ -111,6 +111,11 @@ class TestKv:
         assert _kv("key", 2**31 - 1) == {"key": "key", "value": {"intValue": 2**31 - 1}}
         assert _kv("key", -(2**31)) == {"key": "key", "value": {"intValue": -(2**31)}}
 
+    def test_int_beyond_64_bits_is_text(self) -> None:
+        assert _kv("key", 2**63 - 1) == {"key": "key", "value": {"intValue": str(2**63 - 1)}}
+        assert _kv("key", 2**63) == {"key": "key", "value": {"stringValue": str(2**63)}}
+        assert _kv("key", -(2**63) - 1) == {"key": "key", "value": {"stringValue": str(-(2**63) - 1)}}
+
     def test_bool_value(self) -> None:
         assert _kv("key", True) == {"key": "key", "value": {"boolValue": True}}
 

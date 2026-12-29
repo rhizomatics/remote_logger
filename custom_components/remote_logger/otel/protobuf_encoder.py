@@ -87,12 +87,14 @@ def _encode_any_value(av: dict[str, Any]) -> bytes:
     if "stringValue" in av:
         return _encode_string_field(1, av["stringValue"])
     if "intValue" in av:
-        return _encode_uint32_field(3, int(av["intValue"]))
+        # int64: a negative number is sent as its 64-bit two's complement
+        return _encode_uint32_field(3, int(av["intValue"]) & 0xFFFFFFFFFFFFFFFF)
     if "bytesValue" in av:
         return _encode_bytes_field(7, av["bytesValue"])
     if "boolValue" in av:
         return _encode_uint32_field(2, 1 if av["boolValue"] else 0)
-    if "doubleValue" in av:
+    # None stands for NaN or infinity, which JSON can't hold: an AnyValue without a value, as null is in JSON
+    if av.get("doubleValue") is not None:
         return _encode_float64(4, av["doubleValue"])
     return b""
 

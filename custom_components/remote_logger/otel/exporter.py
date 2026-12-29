@@ -143,13 +143,14 @@ def _kv(key: str, value: typing.Any, force_null: bool = False) -> dict[str, typi
         return {"key": key, "value": {"stringValue": value}}
     if isinstance(value, bool):
         return {"key": key, "value": {"boolValue": value}}
-    if isinstance(value, int):
+    if isinstance(value, int) and -(2**63) <= value < 2**63:
         int_val: int | str = value if -(2**31) <= value <= 2**31 - 1 else str(value)
         return {"key": key, "value": {"intValue": int_val}}
     if isinstance(value, float):
         return {"key": key, "value": {"doubleValue": None if math.isnan(value) or math.isinf(value) else value}}
     if isinstance(value, bytes):
         return {"key": key, "value": {"bytesValue": value}}
+    # integers too large for OTLP's 64 bits included
     return {"key": key, "value": {"stringValue": str(value)}}
 
 

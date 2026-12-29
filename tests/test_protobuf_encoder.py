@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from custom_components.remote_logger.otel.exporter import _kv
 from custom_components.remote_logger.otel.protobuf_encoder import (
     _encode_any_value,
     _encode_key_value,
@@ -84,6 +87,18 @@ class TestEncodeAnyValue:
     def test_int_value(self) -> None:
         result = _encode_any_value({"intValue": 42})
         assert len(result) > 0
+
+    @pytest.mark.parametrize("value", [-1, -5, -(2**31), "-9223372036854775808"])
+    def test_negative_int_value(self, value: int | str) -> None:
+        result = _encode_any_value({"intValue": value})
+        assert result[:1] == b"\x18"
+        assert len(result) == 11  # a negative int64 is always 10 bytes
+        decoded = sum((b & 0x7F) << (7 * i) for i, b in enumerate(result[1:]))
+        assert decoded - 2**64 == int(value)
+
+    def test_double_without_value(self) -> None:
+        assert _encode_any_value({"doubleValue": None}) == b""
+        assert _encode_any_value({"doubleValue": 0.0}) == b"\x21" + bytes(8)
 
     def test_bool_true(self) -> None:
         result = _encode_any_value({"boolValue": True})
@@ -206,6 +221,15 @@ class TestEncodeExportLogsRequest:
     def test_request_with_no_resource_logs_key(self) -> None:
         result = encode_export_logs_request({})
         assert result == b""
+
+    def test_nan_attribute_does_not_lose_batch(self) -> None:
+        records = [
+            {"body": {"stringValue": "first"}},
+            {"body": {"stringValue": "second"}, "attributes": [_kv("level", float("nan")), _kv("name", "kept")]},
+        ]
+        result = encode_export_logs_request({"resourceLogs": [{"scopeLogs": [{"logRecords": records}]}]})
+        for text in (b"first", b"second", b"level", b"kept"):
+            assert text in result
 
     def test_multiple_log_records(self) -> None:
         request = {
