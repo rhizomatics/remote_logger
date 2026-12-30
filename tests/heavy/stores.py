@@ -57,7 +57,8 @@ class LogStore(ABC):
         """Start the store, returning once it's ready for logs."""
 
     @abstractmethod
-    def stop(self) -> None: ...
+    def stop(self) -> None:
+        """Stop the store, if it was started."""
 
     @abstractmethod
     def entry_data(self, transport: str) -> dict[str, Any]:
@@ -116,13 +117,10 @@ class VictoriaLogs(LogStore):
             async with asyncio.timeout(STARTUP_SECONDS):
                 while not await self._healthy():
                     if self._process.poll() is not None:
-                        break
+                        pytest.fail(f"VictoriaLogs exited with {self._process.returncode}:\n{log.read_text()}")
                     await asyncio.sleep(0.1)
-                else:
-                    return
         except TimeoutError:
-            pass
-        pytest.fail(f"VictoriaLogs didn't start:\n{log.read_text()}")
+            pytest.fail(f"VictoriaLogs wasn't ready after {STARTUP_SECONDS} seconds:\n{log.read_text()}")
 
     async def _healthy(self) -> bool:
         try:
