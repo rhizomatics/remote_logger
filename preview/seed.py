@@ -1,6 +1,6 @@
 """Set up a freshly started preview Home Assistant, sending its logs to the preview's OpenObserve.
 
-compose.yaml's seed service runs this on every start, and it does nothing once seeded.
+`mise run preview-start` runs this every time, and it does nothing once seeded.
 
 This finishes onboarding with `alice` as owner, adds `bob` as a user, both with the password
 `preview`, then adds Remote Logger with an OTLP destination: the preview's OpenObserve, with its
@@ -24,10 +24,10 @@ CONFIG_DIR = Path(__file__).parent / "homeassistant"
 TOKEN_FILE = CONFIG_DIR / ".preview_token"
 PASSWORD = "preview"
 USERS = {"alice": "Alice", "bob": "Bob"}
-# compose.yaml's openobserve service
+# installed beside Home Assistant by openobserve.sh
 OPENOBSERVE = {
-    "host": "openobserve",
-    "port": 5080,
+    "host": "localhost",
+    "port": 8080,
     "path": "/api/default/v1/logs",
     "token_type": "basic",
     "token": "preview@example.com:Preview-logs-1",
@@ -45,13 +45,18 @@ class Preview:
         self._ws_id = 0
 
     async def wait_until_up(self) -> None:
+        gone = 0
         for _ in range(150):
             try:
                 async with self.session.get(f"{self.url}/api/onboarding") as response:
                     if response.status == 200:
                         return
+                    # not there early in a start, nor ever again once an onboarded Home Assistant restarts
+                    gone = gone + 1 if response.status == 404 else 0
+                    if gone == 5:
+                        return
             except aiohttp.ClientError:
-                pass
+                gone = 0
             await asyncio.sleep(2)
         raise SystemExit(f"Home Assistant not answering at {self.url}")
 
@@ -78,7 +83,7 @@ class Preview:
 
     async def onboarded(self) -> bool:
         async with self.session.get(f"{self.url}/api/onboarding") as response:
-            return any(step["done"] for step in await response.json())
+            return response.status == 404 or any(step["done"] for step in await response.json())
 
     async def onboard(self, account: str, person: str) -> None:
         result = await self.post(
@@ -136,7 +141,7 @@ async def seed(url: str, query_url: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--url", default="http://localhost:9124")
-    parser.add_argument("--query-url", default=os.environ.get("QUERY_URL", "http://localhost:5080/web/logs"))
+    parser.add_argument("--query-url", default=os.environ.get("QUERY_URL", "http://localhost:8080/web/logs"))
     args = parser.parse_args()
     asyncio.run(seed(args.url, args.query_url))
 
