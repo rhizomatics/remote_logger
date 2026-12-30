@@ -19,20 +19,28 @@ repos:
         args: [--unsafe]
     -   id: end-of-file-fixer
     -   id: trailing-whitespace
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.8
-
+  # ruff, ty and codespell from mise.toml, and mypy from uv.lock, rather than versions of their own,
+  # so they follow the same release cooldowns, and run as in CI (hq policies/project_standards.md)
+  - repo: local
     hooks:
-     # Run the linter.
       - id: ruff-check
-        args: [ --fix ]
-      # Run the formatter.
+        name: ruff check
+        entry: ruff check --force-exclude --fix
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
       - id: ruff-format
-  - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.3
-    hooks:
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
       - id: codespell
-        # Settings are in [tool.codespell] in pyproject.toml
+        name: codespell
+        # settings in [tool.codespell] in pyproject.toml, as for CI
+        entry: codespell
+        language: system
+        types: [text]
         exclude: ^(README\.[a-z]{2}(-[A-Za-z]+)?\.md|docs/[a-z]{2}(-[A-Za-z]+)?/index\.md)$
         exclude_types: [csv, json]
   - repo: https://github.com/PyCQA/bandit
@@ -52,11 +60,13 @@ repos:
         types_or: [python, pyi]
         require_serial: true
         exclude: docgen/.*\.py
-  - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.5.0
-    hooks:
       - id: ty
-        args: [--isolated, --no-python-downloads]
+        name: ty check
+        # the whole project, with its pyproject.toml settings, as in CI
+        entry: ty check
+        language: system
+        types_or: [python, pyi]
+        pass_filenames: false
   # Lints the workflows as CI's admin-actionlint.yml does, with the tools in mise.toml (hq policies/project_standards.md)
   - repo: local
     hooks:

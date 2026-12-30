@@ -57,16 +57,24 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          python-version: ${{ matrix.python-version }}
+      # mise.toml and mise.lock are the one source of the tools - ruff, ty, codespell, prek, uv and Python
+      - name: Install tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        # the versions in mise.lock, as used locally, rather than whatever is latest today
+        env:
+          MISE_LOCKED: 1
 
       - name: Install dependencies
         run: uv sync --python ${{ matrix.python-version }}
 
-      - name: Ruff
-        run: uv run ruff check
+      - name: Ruff lint
+        run: ruff check --output-format=github
+
+      - name: Ruff format
+        run: ruff format --check --diff
+
+      - name: Codespell
+        run: codespell
 
   typecheck:
     runs-on: ubuntu-latest
@@ -80,16 +88,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          python-version: ${{ matrix.python-version }}
+      # mise.toml and mise.lock are the one source of the tools - ruff, ty, codespell, prek, uv and Python
+      - name: Install tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        # the versions in mise.lock, as used locally, rather than whatever is latest today
+        env:
+          MISE_LOCKED: 1
 
       - name: Install dependencies
         run: uv sync --python ${{ matrix.python-version }}
 
       - name: mypy
         run: uv run mypy custom_components/remote_logger
+
+      - name: ty
+        run: ty check
 
   security:
     runs-on: ubuntu-latest

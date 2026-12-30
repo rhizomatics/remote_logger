@@ -19,10 +19,9 @@ dev=[
     "pytest-mock",
     "pytest-xdist",
     "pytest-icdiff",
-    "ruff",
+    # ruff, ty, codespell and prek come from mise.toml, not here
     "mypy",
     "genbadge[all]",
-    "codespell>=2.4.3",
     "bandit",
     "zizmor",
 ]
