@@ -1,7 +1,6 @@
 #!/bin/bash
-# runs a command, such as git pull, in the preview's checkout inside remote-logger-preview
-# ($PREVIEW_INSTANCE, default remote-logger-preview), on the incus client's default remote - see
-# docs/developer/preview.md
+# runs a command, such as git pull, in the preview's checkout inside its instance, on whichever
+# server it's on - see docs/developer/preview.md
 set -euo pipefail
-exec incus exec "${PREVIEW_INSTANCE:-remote-logger-preview}" -- \
-    bash -c 'cd /opt/remote_logger && "$@"' bash "$@" </dev/null
+where="$("$(dirname "$0")/where.sh")"
+exec incus exec "$where" -- bash -c 'cd /opt/remote_logger && "$@"' bash "$@" </dev/null
