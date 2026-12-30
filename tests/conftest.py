@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
 def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "real_connection_check: don't stub the exporters' setup connection check")
+    config.addinivalue_line("markers", "heavy: needs a real log store, so only run by `mise run test-heavy`")
 
 
 @pytest.fixture(autouse=True)

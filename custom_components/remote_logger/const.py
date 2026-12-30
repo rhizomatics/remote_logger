@@ -33,6 +33,7 @@ CONF_BATCH_MAX_SIZE = "batch_max_size"
 # Syslog-specific config keys
 CONF_APP_NAME = "app_name"
 CONF_FACILITY = "facility"
+CONF_HOSTNAME = "hostname"
 CONF_STRICT_MODE = "strict_mode"
 CONF_ENTERPRISE_NUMBER = "enterprise_number"
 CONF_TLS_CA_FILE = "tls_ca_file"

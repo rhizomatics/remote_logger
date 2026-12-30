@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import json
 import re
+import socket
 from typing import TYPE_CHECKING, Any
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 from urllib.parse import urlparse
 
 import pytest
+from homeassistant.core import Event
 from homeassistant.util import dt as dt_util
 
 from custom_components.remote_logger.syslog.exporter import (
@@ -20,7 +23,7 @@ from custom_components.remote_logger.syslog.exporter import (
 if TYPE_CHECKING:
     from collections.abc import Coroutine
 
-    from homeassistant.core import Event, HomeAssistant
+    from homeassistant.core import HomeAssistant
 
 # RFC 5424 SD-ELEMENT grammar: SD-NAME is 1-32 PRINTUSASCII excluding '=', SP, ']', '"';
 # PARAM-VALUE may only contain '"', '\' and ']' when backslash-escaped.
@@ -97,7 +100,7 @@ class TestSyslogExporter:
         assert exporter._protocol == "udp"
         assert exporter._app_name == "homeassistant"
         assert exporter._facility == 16  # local0
-        assert exporter._hostname == "-"
+        assert exporter._hostname == socket.gethostname()
 
     def test_name_from_entry_title(self, exporter: SyslogExporter) -> None:
         assert exporter.name == "Syslog Remote Logger"
@@ -708,6 +711,124 @@ class TestSyslogCheckConnection:
         ) as mock_validate:
             assert await exporter.async_check_connection() == "cannot_connect"
         mock_validate.assert_awaited_once_with(hass, "syslog.example.com", 514, "udp", False, None, None, None)
+
+
+# ---------------------------------------------------------------------------
+# Hostname, newlines and Python log records (issue #187)
+# ---------------------------------------------------------------------------
+
+
+class TestSyslogHostname:
+    @pytest.mark.parametrize(
+        ("setting", "expected"),
+        [
+            ("ha-upstairs", "ha-upstairs"),
+            (" ha.example.com ", "ha.example.com"),
+            ("my house", "my_house"),
+            ("h" * 300, "h" * 255),
+            ("", "machine"),
+            ("  ", "machine"),
+            (None, "machine"),
+        ],
+    )
+    def test_hostname_sent(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock, setting: str | None, expected: str
+    ) -> None:
+        mock_entry_syslog.data = {**mock_entry_syslog.data, "hostname": setting}
+        with patch("socket.gethostname", return_value="machine"):
+            exporter = SyslogExporter(hass, mock_entry_syslog)
+        exporter.log_direct("e", "m", "INFO")
+        records = [exporter._buffer[0], exporter.create_log_record({"message": ["m"]}, "system_log_event")]
+        assert [r.payload.decode().split(" ")[2] for r in records] == [expected, expected]
+
+    def test_unnamed_machine(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+        with patch("socket.gethostname", return_value=""):
+            assert SyslogExporter(hass, mock_entry_syslog)._hostname == "-"
+
+
+class TestSyslogNewlines:
+    def _exporter(self, hass: HomeAssistant, entry: MagicMock, **settings: object) -> SyslogExporter:
+        entry.data = {**entry.data, **settings}
+        return SyslogExporter(hass, entry)
+
+    @pytest.mark.parametrize("strict_mode", [False, True])
+    @pytest.mark.parametrize("event_body", [False, True])
+    def test_udp_message_is_one_line(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock, strict_mode: bool, event_body: bool
+    ) -> None:
+        exporter = self._exporter(hass, mock_entry_syslog, strict_mode=strict_mode)
+        text = "a\nb\r\nc\rd"
+        event = Event("call_service", {"domain": "x", "service": "y", "service_data": {"list": [1, 2], "text": text}})
+        exporter.handle_ha_event("call_service", event, event_body=event_body)
+        exporter.handle_entry({"name": text, "message": [text], "exception": text}, dt_util.utcnow())
+        exporter.handle_event(Event("system_log_event", {"message": [text], "exception": text}))
+        exporter.log_direct("e", text, "INFO", {"k": text})
+        assert len(exporter._buffer) == 4
+        for record in exporter._buffer:
+            assert b"\n" not in record.payload
+            assert b"\r" not in record.payload
+
+    @pytest.mark.parametrize(
+        ("settings", "value", "message"),
+        [
+            ({"protocol": "udp"}, r"a\nb \\n", r"a\nb \n"),
+            # RFC 5424 only has escapes for quotes, backslashes and brackets, which some receivers insist on
+            ({"protocol": "udp", "strict_mode": True}, r"a\\nb \\n", r"a\nb \n"),
+            ({"protocol": "tcp"}, "a\nb \\\\n", "a\nb \\n"),
+            ({"protocol": "tcp", "strict_mode": True}, "a\nb \\\\n", "a\nb \\n"),
+        ],
+    )
+    def test_newline_as_sent(
+        self,
+        hass: HomeAssistant,
+        mock_entry_syslog: MagicMock,
+        settings: dict[str, object],
+        value: str,
+        message: str,
+    ) -> None:
+        exporter = self._exporter(hass, mock_entry_syslog, **settings)
+        text = "a\nb \\n"  # a newline, then a backslash and an n
+        exporter.log_direct("e", text, "INFO", {"k": text})
+        line = exporter._buffer[0].payload.decode()
+        assert line.endswith(f'k="{value}"] {message}')
+        if settings.get("strict_mode"):
+            assert _sd_block(line) is not None
+
+    @pytest.mark.parametrize("protocol", ["udp", "tcp"])
+    def test_event_body_is_compact_json(self, hass: HomeAssistant, mock_entry_syslog: MagicMock, protocol: str) -> None:
+        exporter = self._exporter(hass, mock_entry_syslog, protocol=protocol)
+        exporter.handle_ha_event("my_event", Event("my_event", {"a": {"b": 1}}), event_body=True)
+        body = json.dumps({"a": {"b": 1}}).replace('"', '\\"')
+        assert f'event.data="{body}"' in exporter._buffer[0].payload.decode()
+
+
+class TestSyslogPythonLogRecords:
+    """Records from the Python root logger have no event type, and the same fields as system log events."""
+
+    @pytest.mark.parametrize("strict_mode", [False, True])
+    def test_same_as_system_log_event(
+        self,
+        hass: HomeAssistant,
+        mock_entry_syslog: MagicMock,
+        sample_event_data: dict[str, Any],
+        strict_mode: bool,
+    ) -> None:
+        mock_entry_syslog.options = {"strict_mode": strict_mode}
+        exporter = SyslogExporter(hass, mock_entry_syslog)
+        exporter.handle_entry(sample_event_data, dt_util.utcnow())
+        exporter.handle_event(Event("system_log_event", sample_event_data))
+        entry, event = (r.payload.decode() for r in exporter._buffer)
+        assert entry == event
+        assert ('name="' if strict_mode else 'code.function.name="') in entry
+        assert "event.data" not in entry
+
+    def test_not_named_as_an_event(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock, sample_event_data: dict[str, Any]
+    ) -> None:
+        mock_entry_syslog.options = {"suppress_system_log_event_name": False}
+        exporter = SyslogExporter(hass, mock_entry_syslog)
+        exporter.handle_entry(sample_event_data, dt_util.utcnow())
+        assert "system_log_event" not in exporter._buffer[0].payload.decode()
 
 
 # ---------------------------------------------------------------------------

@@ -22,6 +22,7 @@ from custom_components.remote_logger.const import (
     CONF_CLIENT_TIMEOUT,
     CONF_ENTERPRISE_NUMBER,
     CONF_FACILITY,
+    CONF_HOSTNAME,
     CONF_STRICT_MODE,
     CONF_SUPPRESS_SYSTEM_LOG_EVENT_NAME,
     CONF_TLS_CA_FILE,
@@ -38,6 +39,7 @@ from .const import (
     DEFAULT_ENTERPRISE_NUMBER,
     DEFAULT_FACILITY,
     DEFAULT_SYSLOG_SEVERITY,
+    HOSTNAME_MAX_LENGTH,
     MSGID_MAX_LENGTH,
     OTEL_SD_NAMES,
     PROTOCOL_UDP,
@@ -81,6 +83,7 @@ class SyslogExporter(LogExporter):
     """Buffers system_log_event records and flushes them as RFC 5424 syslog messages."""
 
     logger_type = "syslog"
+    event_body_indent = None  # on one line, as many receivers split messages on newlines
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         super().__init__(hass)
@@ -113,7 +116,8 @@ class SyslogExporter(LogExporter):
         else:
             self._sd_id = SD_ID
             self._sd_names = OTEL_SD_NAMES
-        self._hostname = "-"
+        hostname: str = (opts.get(CONF_HOSTNAME) or "").strip() or socket.gethostname()
+        self._hostname = _header_field(hostname)[:HOSTNAME_MAX_LENGTH]
 
         # TCP connection state (lazily created)
         self._tcp_reader: asyncio.StreamReader | None = None
@@ -172,22 +176,23 @@ class SyslogExporter(LogExporter):
         sd = "-"
         sd_params: list[str] = []
         names = self._sd_names
-        if event_type == EVENT_SYSTEM_LOG:
+        if event_type == EVENT_SYSTEM_LOG or event_type is None:
+            # without an event type, it's a record from the Python root logger, with the same fields
             source = data.get("source")
             if source and isinstance(source, tuple):
                 source_path, source_linenum = source
                 if self._strict_mode:
-                    sd_params.append(f'source="{_sd_escape(f"{source_path}:{source_linenum}")}"')
+                    sd_params.append(f'source="{self._sd_value(f"{source_path}:{source_linenum}")}"')
                 else:
                     sd_params.extend(
                         [
-                            f'code.file.path="{_sd_escape(source_path)}"',
+                            f'code.file.path="{self._sd_value(source_path)}"',
                             f'code.line.number="{source_linenum}"',
                         ]
                     )
             logger_name = data.get("name")
             if logger_name:
-                sd_params.append(f'{names["logger"]}="{_sd_escape(logger_name)}"')
+                sd_params.append(f'{names["logger"]}="{self._sd_value(logger_name)}"')
             if data.get("count"):
                 sd_params.append(f'{names["count"]}="{data["count"]}"')
             if data.get("first_occurred"):
@@ -195,26 +200,25 @@ class SyslogExporter(LogExporter):
 
             exception = data.get("exception")
             if exception:
-                sd_params.append(f'{names["exception"]}="{_sd_escape(exception)}"')
-            if not self._suppress_system_log_event_name:
+                sd_params.append(f'{names["exception"]}="{self._sd_value(exception)}"')
+            if event_type is not None and not self._suppress_system_log_event_name:
                 sd_params.append(f'{names["event_type"]}="{EVENT_SYSTEM_LOG}"')
                 msgid: str = EVENT_SYSTEM_LOG
             else:
                 msgid = "-"
         else:
-            if event_type is not None:
-                sd_params.append(f'{names["event_type"]}="{_sd_escape(event_type)}"')
+            sd_params.append(f'{names["event_type"]}="{self._sd_value(event_type)}"')
             # Use HA event type as MSGID for non-system-log events; "-" otherwise
-            msgid = event_type or "-"
+            msgid = event_type
             for k, v in data.items():
                 if self._strict_mode:
                     for flat_key, flat_val in flatten_event_data(k, v, state_only):
-                        sd_params.append(f'{_strict_param_name(flat_key)}="{_sd_escape(str(flat_val))}"')
+                        sd_params.append(f'{_strict_param_name(flat_key)}="{self._sd_value(str(flat_val))}"')
                 else:
                     for flat_key, flat_val in flatten_event_data(
                         f"event.data.{k}" if k != "event.data" else k, v, state_only
                     ):
-                        sd_params.append(f'{_sd_name(flat_key)}="{_sd_escape(str(flat_val))}"')
+                        sd_params.append(f'{_sd_name(flat_key)}="{self._sd_value(str(flat_val))}"')
 
         if sd_params:
             sd = f"[{self._sd_id} {' '.join(sd_params)}]"
@@ -222,7 +226,9 @@ class SyslogExporter(LogExporter):
 
         # RFC 5424: <PRI>VERSION SP TIMESTAMP SP HOSTNAME SP APP-NAME SP PROCID SP MSGID SP SD [SP MSG]
         # VERSION = 1, PROCID = -
-        syslog_line = _no_forged_records(f"<{pri}>1 {timestamp} {self._hostname} {self._app_name} - {msgid} {sd} {msg}")
+        syslog_line = _no_forged_records(
+            f"<{pri}>1 {timestamp} {self._hostname} {self._app_name} - {msgid} {sd} {self._msg(msg)}"
+        )
 
         return SyslogMessage(payload=syslog_line.encode("utf-8", errors="replace"))
 
@@ -230,6 +236,23 @@ class SyslogExporter(LogExporter):
         """Make a valid MSGID, truncated to the RFC 5424 limit in strict mode."""
         msgid = _header_field(msgid)
         return msgid[:MSGID_MAX_LENGTH] if self._strict_mode else msgid
+
+    def _sd_value(self, value: str) -> str:
+        """Escape a structured data value, keeping a UDP message on one line.
+
+        Newlines are sent as ``\\n``, which receivers such as VictoriaLogs turn back into newlines. RFC 5424 has
+        no such escape, and has receivers take it as plain text. Some reject it, so in strict mode the backslash
+        is itself escaped.
+        """
+        if self._protocol != PROTOCOL_UDP:
+            return _sd_escape(value)
+        if self._strict_mode:
+            return _sd_escape(_one_line(value))
+        return _one_line(_sd_escape(value))
+
+    def _msg(self, message: str) -> str:
+        """The MSG text, on one line for UDP. Over TCP each message is sent with its length, so newlines are safe."""
+        return _one_line(message) if self._protocol == PROTOCOL_UDP else message
 
     def log_direct(self, event_name: str, message: str, level: str, attributes: dict[str, Any] | None = None) -> None:
         """Buffer a custom syslog record without requiring a HA Event."""
@@ -239,10 +262,10 @@ class SyslogExporter(LogExporter):
         sd = "-"
         if attributes:
             param_name = _strict_param_name if self._strict_mode else _sd_name
-            sd_params = [f'{param_name(k)}="{_sd_escape(str(v))}"' for k, v in attributes.items()]
+            sd_params = [f'{param_name(k)}="{self._sd_value(str(v))}"' for k, v in attributes.items()]
             sd = f"[{self._sd_id} {' '.join(sd_params)}]"
         syslog_line = _no_forged_records(
-            f"<{pri}>1 {timestamp} {self._hostname} {self._app_name} - {self._msgid(event_name)} {sd} {message}"
+            f"<{pri}>1 {timestamp} {self._hostname} {self._app_name} - {self._msgid(event_name)} {sd} {self._msg(message)}"
         )
         record = SyslogMessage(payload=syslog_line.encode("utf-8", errors="replace"))
         self._buffer.append(record)
@@ -367,8 +390,13 @@ def _strict_param_name(key: str) -> str:
 
 
 def _header_field(value: str) -> str:
-    """Make a valid RFC 5424 APP-NAME or MSGID: printable US-ASCII with no spaces, so it stays one field."""
+    """Make a valid RFC 5424 HOSTNAME, APP-NAME or MSGID: printable US-ASCII with no spaces, so it stays one field."""
     return "".join(c if 33 <= ord(c) <= 126 else "_" for c in value) or "-"
+
+
+def _one_line(text: str) -> str:
+    """Write newlines as ``\\n``. Some receivers split even a UDP datagram, a single message by RFC 5426, on newlines."""
+    return text.replace("\r\n", "\n").replace("\n", "\\n").replace("\r", "\\r")
 
 
 def _no_forged_records(line: str) -> str:

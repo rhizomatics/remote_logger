@@ -8,6 +8,7 @@ from custom_components.remote_logger.const import (
     CONF_CLIENT_TIMEOUT,
     CONF_ENTERPRISE_NUMBER,
     CONF_FACILITY,
+    CONF_HOSTNAME,
     CONF_QUERY_URL,
     CONF_STRICT_MODE,
     CONF_TLS_CA_FILE,
@@ -58,6 +59,7 @@ DEFAULT_PROTOCOL = PROTOCOL_UDP
 DEFAULT_APP_NAME = "homeassistant"
 DEFAULT_FACILITY = "local0"
 SD_ID = "opentelemetry"
+HOSTNAME_MAX_LENGTH = 255  # RFC 5424 section 6
 MSGID_MAX_LENGTH = 32  # RFC 5424 section 6
 SD_NAME_MAX_LENGTH = 32  # RFC 5424 section 6
 
@@ -108,6 +110,8 @@ SYSLOG_DATA_SCHEMA = vol.Schema(
         vol.Optional(CONF_TLS_CLIENT_CERT): str,
         vol.Optional(CONF_TLS_CLIENT_KEY): str,
         vol.Optional(CONF_APP_NAME, default=DEFAULT_APP_NAME): str,
+        # HOSTNAME of each message; the machine's own hostname if left empty
+        vol.Optional(CONF_HOSTNAME): str,
         vol.Optional(CONF_FACILITY, default=DEFAULT_FACILITY): selector.SelectSelector(
             selector.SelectSelectorConfig(options=list(SYSLOG_FACILITY_MAP.keys())),
         ),

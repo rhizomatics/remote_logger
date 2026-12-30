@@ -1,3 +1,24 @@
+# 2.15.0
+
+## 🚨 Breaking changes
+- Syslog messages have different values in some fields, so saved searches, dashboards and alerts that use them may need changing:
+  - The hostname is now sent, where it was always `-`. Log stores that group records by hostname, such as VictoriaLogs, start a new group.
+  - Python log records, sent when *Use System Log events in place of Python root logger* is off, now have the documented attributes, such as `code.function.name` and `exception.stacktrace`, or `name` and `exception` in strict mode. They were sent as `event.data.name`, `event.data.exception` and so on, with a second copy of the message.
+  - Over UDP, newlines are sent as `\n`
+
+## ✨ Enhancements
+- Optional **Hostname** setting for Syslog, to tell this Home Assistant from other log sources. It defaults to the hostname of the machine Home Assistant runs on.
+
+## 🐞 Bug Fixes
+- Syslog over UDP: an event or stack trace with several lines is no longer split into a record for each line by receivers such as VictoriaLogs
+  - Event data serialized into the log body is now JSON on a single line, over TCP as well
+  - See [Multi-line Messages](https://remote-logger.rhizomatics.org.uk/configuration/syslog/#multi-line-messages)
+  - Resolves Issue #187
+
+## 📝 Other changes
+- Every release is now tested by sending to a real log store, VictoriaLogs, by Syslog and OTLP
+  - See [Heavy Tests](https://remote-logger.rhizomatics.org.uk/developer/heavy_tests/)
+
 # 2.14.2
 
 ## 🐞 Bug Fixes

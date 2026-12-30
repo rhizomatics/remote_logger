@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+#MISE description="Run the heavy tests: Remote Logger sending to real log stores (docs/developer/heavy_tests.md)"
+# Runs on demand, and before every release (.github/workflows/heavy-tests.yml). Needs only uv, curl and tar.
+# Arguments are passed on to pytest, such as `-k otlp`.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+# Bump by hand, with both checksums, under the usual 7-day cooldown (policies/project_standards.md in rhizomatics/hq)
+version=v1.56.0
+case "$(uname -s)-$(uname -m)" in
+    Linux-x86_64) arch=amd64 sha256=6b6dd5d6a19ea0402d1919a5326061b17203612b6d393574c4458920d179a69f ;;
+    Linux-aarch64 | Linux-arm64) arch=arm64 sha256=1d710c5b883408179bc849cfa9e34438de7655ed5e9760b1171aa050f7c8eb3e ;;
+    *) arch='' sha256='' ;;
+esac
+
+if [[ -z ${VICTORIA_LOGS_BIN:-} ]]; then
+    if [[ -z $arch ]]; then
+        echo "test-heavy: no pinned VictoriaLogs for this machine: set VICTORIA_LOGS_BIN to its binary" >&2
+        exit 1
+    fi
+    cache="${XDG_CACHE_HOME:-$HOME/.cache}/remote_logger/victoria-logs-$version-$arch"
+    VICTORIA_LOGS_BIN="$cache/victoria-logs-prod"
+    if [[ ! -x $VICTORIA_LOGS_BIN ]]; then
+        download=$(mktemp -d)
+        trap 'rm -rf "$download"' EXIT
+        curl -fsSL --retry 3 -o "$download/victoria-logs.tar.gz" \
+            "https://github.com/VictoriaMetrics/VictoriaLogs/releases/download/$version/victoria-logs-linux-$arch-$version.tar.gz"
+        echo "$sha256  $download/victoria-logs.tar.gz" | sha256sum --check --quiet
+        mkdir -p "$cache"
+        tar -xzf "$download/victoria-logs.tar.gz" -C "$cache" victoria-logs-prod
+    fi
+fi
+export VICTORIA_LOGS_BIN
+
+uv run --frozen pytest tests/heavy -m heavy --no-cov "$@"

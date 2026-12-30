@@ -570,6 +570,25 @@ class TestReconfigureFlow:
         await self._submit(hass, entry, {**connection, "strict_mode": True})
         assert "enterprise_number" not in entry.data
 
+    async def test_syslog_hostname(self, hass: HomeAssistant) -> None:
+        from tests.ha_testing import MockConfigEntry
+
+        connection = {CONF_HOST: "old", CONF_PORT: 514, CONF_PROTOCOL: "udp", CONF_USE_TLS: False}
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            version=2,
+            minor_version=3,
+            unique_id=f"{DOMAIN}_syslog",
+            data={"backend": "syslog", **connection},
+        )
+        entry.add_to_hass(hass)
+        await self._submit(hass, entry, {**connection, "hostname": "ha-upstairs"})
+        assert entry.data["hostname"] == "ha-upstairs"
+
+        # Clearing it in the form goes back to the machine's own hostname
+        await self._submit(hass, entry, connection)
+        assert "hostname" not in entry.data
+
     async def test_syslog_enterprise_number_must_be_positive(self, hass: HomeAssistant) -> None:
         from homeassistant.data_entry_flow import InvalidData
 

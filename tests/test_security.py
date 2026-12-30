@@ -338,7 +338,12 @@ class TestBufferCap:
 
 
 class TestSyslogInjection:
-    def test_send_log_cannot_forge_fields(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    @pytest.mark.parametrize("protocol", ["udp", "tcp"])
+    @pytest.mark.parametrize("strict_mode", [False, True])
+    def test_send_log_cannot_forge_fields(
+        self, hass: HomeAssistant, mock_entry_syslog: MagicMock, protocol: str, strict_mode: bool
+    ) -> None:
+        mock_entry_syslog.data = {**mock_entry_syslog.data, "protocol": protocol, "strict_mode": strict_mode}
         exporter = SyslogExporter(hass, mock_entry_syslog)
         exporter.log_direct(
             'evt [forged@1 user="admin"]',
@@ -349,8 +354,12 @@ class TestSyslogInjection:
         line = exporter._buffer[0].payload.decode()
         fields = line.split(" ", 6)
         assert fields[5] == 'evt_[forged@1_user="admin"]'  # MSGID stays one field
-        assert _sd_block(line) is not None  # structured data still follows the RFC 5424 grammar
-        assert "[opentelemetry a__1__injected=" in line
+        if protocol == "tcp" or strict_mode:
+            assert _sd_block(line) is not None  # structured data still follows the RFC 5424 grammar
+        else:
+            # but for newlines, sent as an escape of their own
+            assert _sd_block(line.replace("\\n", " ")) is not None
+        assert f"[{exporter._sd_id} a__1__injected=" in line
         # a continuation line can't start with a PRI, so a line-splitting receiver sees no second record
         assert "\n<" not in line
 
@@ -369,7 +378,8 @@ class TestSyslogInjection:
         exporter.log_direct("e", "m", "INFO")
         assert exporter._buffer[0].payload.decode().split(" ")[3] == "home_assistant"
 
-    def test_multi_line_messages_kept(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+    def test_multi_line_messages_kept_over_tcp(self, hass: HomeAssistant, mock_entry_syslog: MagicMock) -> None:
+        mock_entry_syslog.data = {**mock_entry_syslog.data, "protocol": "tcp"}
         exporter = SyslogExporter(hass, mock_entry_syslog)
         exporter.log_direct("e", "line1\nline2", "INFO")
         assert exporter._buffer[0].payload.decode().endswith("line1\nline2")

@@ -55,6 +55,12 @@ reached again.
   `protobuf`, or the other way round.
 * A Syslog receiver that drops or rejects messages, such as Grafana Alloy, may need **Strict RFC 5424 mode**.
 
+## Syslog Records Are Split or Have No Hostname
+
+Before 2.15.0, Syslog messages were sent without a hostname, and over UDP with newlines that receivers such as
+VictoriaLogs take as the start of another message. Update Remote Logger. For VictoriaLogs over TCP, see
+[Multi-line Messages](../configuration/syslog.md#multi-line-messages).
+
 ## Repairs and Re-authentication
 
 * **Access token sent without encryption**: an OTLP token is set but TLS is off. Reconfigure the entry to use TLS,
