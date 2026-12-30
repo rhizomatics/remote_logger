@@ -64,6 +64,8 @@ class LogExporter:
     """Base class for log exporters"""
 
     logger_type: str
+    # how event data serialized as JSON is laid out: spaces to indent by, or None for a single line
+    event_body_indent: int | None = 2
 
     def __init__(self, hass: HomeAssistant) -> None:
         self._hass: HomeAssistant = hass
@@ -211,7 +213,9 @@ class LogExporter:
                 flat_event: dict[str, Any] = {k: v for k, v in data.items() if k not in _HA_EVENT_BODY_ATTRIBUTE_KEYS}
                 event_data: dict[str, Any] = {k: v for k, v in data.items() if k in _HA_EVENT_BODY_ATTRIBUTE_KEYS}
                 if flat_event:
-                    event_data["event.data"] = json.dumps(flat_event, default=_event_data_serializer, indent=2)
+                    event_data["event.data"] = json.dumps(
+                        flat_event, default=_event_data_serializer, indent=self.event_body_indent
+                    )
             else:
                 event_data = data
 

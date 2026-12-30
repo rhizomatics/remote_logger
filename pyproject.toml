@@ -184,6 +184,8 @@ addopts = [
     # pytest-homeassistant installs respx, whose pytest plugin it asks to be switched off
     "-p", "no:respx",
     "--timeout=30",
+    # run by .mise/tasks/test-heavy, whose own -m replaces this one
+    "-m", "not heavy",
     "--cov-report=xml:cov.xml",
     "--cov-report=html",
     "--cov-report=term-missing",

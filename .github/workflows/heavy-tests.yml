@@ -1,0 +1,35 @@
+# Remote Logger sending to real log stores (docs/developer/heavy_tests.md). Kept out of CI, as ordinary tests need no
+# network or running services: run by hand from the Actions tab for any branch, and by release.yml before every release.
+name: Heavy tests
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  # Install exactly what uv.lock pins, as in ci.yml
+  UV_FROZEN: "1"
+
+jobs:
+  heavy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          python-version: "3.14"
+          enable-cache: false
+
+      - name: Install dependencies
+        run: uv sync --python 3.14
+
+      - name: Heavy tests
+        run: .mise/tasks/test-heavy

@@ -39,3 +39,6 @@ OpenTelemetry side follows the current [OTLP](https://opentelemetry.io/docs/spec
 
 Check behaviour in the preview environment: `mise run preview-start` runs Home Assistant with this checkout's Remote
 Logger and `ha_repl_server`, and an OpenObserve to send to (`docs/developer/preview.md`).
+
+Run the heavy tests, `mise run test-heavy`, after changing what's sent: they check what a real log store makes of it
+(`docs/developer/heavy_tests.md`). `uv run pytest` leaves them out, and every release waits for them.

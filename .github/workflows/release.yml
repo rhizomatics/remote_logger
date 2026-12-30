@@ -1,5 +1,5 @@
 # Releases remote_logger when a version tag (v1.2.3, v1.3.0-beta1) is pushed - see policies/release_workflows.md in
-# rhizomatics/hq. CI runs on the tag, then the zip HACS installs from (hacs.json zip_release) is built with its
+# rhizomatics/hq. CI and the heavy tests run on the tag, then the zip HACS installs from (hacs.json zip_release) is built with its
 # checksum and build provenance, and attached to the GitHub release, which is published with the version's
 # CHANGELOG.md notes. Releases are immutable, so nothing can be added once one is published.
 
@@ -18,8 +18,14 @@ jobs:
     permissions:
       contents: read
 
+  # against real log stores, which CI doesn't run
+  heavy:
+    uses: ./.github/workflows/heavy-tests.yml
+    permissions:
+      contents: read
+
   build:
-    needs: ci
+    needs: [ci, heavy]
     runs-on: ubuntu-latest
     permissions:
       contents: read
