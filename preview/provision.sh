@@ -4,7 +4,7 @@
 set -euo pipefail
 name="${PREVIEW_INSTANCE:-remote-logger-preview}"
 cd "$(dirname "$0")/.."
-ha_repl="${HA_REPL_VERSION:-1.5.1}"
+ha_repl="${HA_REPL_VERSION:-1.7.0}"
 
 mise run -q preview-slot launch ghcr:home-assistant/home-assistant:stable "$name" \
     --service homeassistant --repo remote_logger --replace
