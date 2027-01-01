@@ -30,6 +30,8 @@ Since it uses Syslog and OTLP it can easily fit into a complete self-hosted logg
 
 *Remote Logger* can log **any Home Assistant event**, and to make it easier, offers built-in categorization of common events, so you can quickly select the ones of value and minimize noisy ones. It will also enrich the core events, in order to create a more readable message. Find out more in the [Events](https://remote-logger.rhizomatics.org.uk/usage/events/) guidance.
 
+To install and set it up, see the [Quick Start](https://remote-logger.rhizomatics.org.uk/configuration/quick_start/).
+
 Translations are available for Dutch, English, French, German, Hindi, Italian, Japanese, Polish, Portuguese, Simplified Mandarin and Spanish.
 
 ![Home Assistant Events in OpenObserve](https://remote-logger.rhizomatics.org.uk/assets/images/ha_events_in_openobserve.png){width=720}

@@ -35,7 +35,7 @@ Die Integration wird über die Home Assistant-Integrationsseite installiert und 
 
 ![Integration auswählen](https://remote-logger.rhizomatics.org.uk/assets/images/config_choose.png){width=400}
 
-Allerdings ist eine YAML-Änderung an der Home Assistant-Integration [System Log](https://www.home-assistant.io/integrations/system_log/) erforderlich, um die Ereignisweiterleitung für `system_log_event` zu aktivieren.
+Nur wenn **system_log_event statt Python-Root-Logger verwenden** eingeschaltet ist, ist eine YAML-Änderung an der Home Assistant-Integration [System Log](https://www.home-assistant.io/integrations/system_log/) erforderlich, um die Ereignisweiterleitung für `system_log_event` zu aktivieren. Mit dem standardmäßigen Python-Root-Logger ist sie nicht nötig.
 
 ```yaml title="Home Assistant-Konfiguration"
 system_log:

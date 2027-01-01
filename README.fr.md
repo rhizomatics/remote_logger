@@ -35,7 +35,7 @@ L'intégration s'installe depuis la page des intégrations de Home Assistant et 
 
 ![Choisir l'intégration](https://remote-logger.rhizomatics.org.uk/assets/images/config_choose.png){width=400}
 
-Une modification YAML est cependant requise dans l'intégration [System Log](https://www.home-assistant.io/integrations/system_log/) de Home Assistant pour activer le transfert d'événements `system_log_event`.
+Une modification YAML de l'intégration [System Log](https://www.home-assistant.io/integrations/system_log/) de Home Assistant, pour activer le transfert d'événements `system_log_event`, n'est requise que si **Utiliser system_log_event à la place du logger racine Python** est activé. Avec le logger racine Python, par défaut, elle n'est pas nécessaire.
 
 ```yaml title="Configuration Home Assistant"
 system_log:
