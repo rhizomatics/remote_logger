@@ -35,7 +35,7 @@ De integratie wordt geïnstalleerd via de Home Assistant-integratiepagina en hee
 
 ![Integratie kiezen](https://remote-logger.rhizomatics.org.uk/assets/images/config_choose.png){width=400}
 
-Er is echter een YAML-wijziging vereist in de Home Assistant [System Log](https://www.home-assistant.io/integrations/system_log/)-integratie om het doorsturen van `system_log_event` in te schakelen.
+Alleen als **system_log_event gebruiken in plaats van Python-rootlogger** is ingeschakeld, is een YAML-wijziging vereist in de Home Assistant [System Log](https://www.home-assistant.io/integrations/system_log/)-integratie om het doorsturen van `system_log_event` in te schakelen. Met de standaard Python-rootlogger is dat niet nodig.
 
 ```yaml title="Home Assistant-configuratie"
 system_log:

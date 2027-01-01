@@ -33,7 +33,7 @@
 
 ![选择集成](https://remote-logger.rhizomatics.org.uk/assets/images/config_choose.png){width=400}
 
-但需要在 Home Assistant 的 [System Log](https://www.home-assistant.io/integrations/system_log/) 集成中修改 YAML，以启用 `system_log_event` 的事件转发。
+仅当开启 **使用 system_log_event 代替 Python 根日志记录器** 时，才需要在 Home Assistant 的 [System Log](https://www.home-assistant.io/integrations/system_log/) 集成中修改 YAML，以启用 `system_log_event` 的事件转发。使用默认的 Python 根日志记录器时无需修改。
 
 ```yaml title="Home Assistant 配置"
 system_log:

@@ -61,6 +61,16 @@ OpenObserve has a non-default port, a non-default API end-point and needs additi
 
 ![OpenObserve set up in HomeAssistant](../assets/images/openobserve_configflow.png){width=500}
 
+For OpenObserve's default organisation and stream, that's:
+
+| Setting | Value |
+|---------|-------|
+| Collector port | `5080` |
+| Token type | `raw_basic` |
+| Access token | the text after `Basic ` in the `Authorization` line OpenObserve shows |
+| Additional headers | `stream-name: default` |
+| Logs endpoint path | `/api/default/v1/logs` |
+
 Note that *Raw Basic* has been selected rather than *Basic* since the token provided by OpenObserve has already been encoded.
 
 ## GreptimeDB

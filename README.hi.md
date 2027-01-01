@@ -35,7 +35,7 @@ Syslog या OpenTelemetry (OTLP) कलेक्टर को भेजता 
 
 ![इंटीग्रेशन चुनें](https://remote-logger.rhizomatics.org.uk/assets/images/config_choose.png){width=400}
 
-हालांकि, `system_log_event` के इवेंट फॉरवर्डिंग को सक्षम करने के लिए Home Assistant के [System Log](https://www.home-assistant.io/integrations/system_log/) इंटीग्रेशन में एक YAML परिवर्तन आवश्यक है।
+केवल तब, जब **Python रूट लॉगर के स्थान पर system_log_event का उपयोग करें** चालू हो, `system_log_event` के इवेंट फॉरवर्डिंग को सक्षम करने के लिए Home Assistant के [System Log](https://www.home-assistant.io/integrations/system_log/) इंटीग्रेशन में एक YAML परिवर्तन आवश्यक है। डिफ़ॉल्ट Python रूट लॉगर के साथ इसकी आवश्यकता नहीं है।
 
 ```yaml title="Home Assistant कॉन्फ़िगरेशन"
 system_log:
