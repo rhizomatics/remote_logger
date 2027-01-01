@@ -34,7 +34,7 @@ SyslogまたはOpenTelemetry（OTLP）コレクターに送信します。ライ
 
 ![インテグレーションを選択](https://remote-logger.rhizomatics.org.uk/assets/images/config_choose.png){width=400}
 
-ただし、`system_log_event`のイベント転送を有効にするため、Home Assistantの[System Log](https://www.home-assistant.io/integrations/system_log/)インテグレーションのYAMLを変更する必要があります。
+**Python ルートロガーの代わりに system_log_event を使用** をオンにした場合に限り、`system_log_event`のイベント転送を有効にするため、Home Assistantの[System Log](https://www.home-assistant.io/integrations/system_log/)インテグレーションのYAMLを変更する必要があります。既定の Python ルートロガーでは不要です。
 
 ```yaml title="Home Assistantの設定"
 system_log:
