@@ -10,6 +10,8 @@ Install **Remote Logger** from the [Home Assistant Marketplace][marketplace]:
 - Go to **Settings → Marketplace** and search for **Remote Logger**.
 - Before Home Assistant 2026.11, install it from [HACS](https://www.hacs.xyz/docs/use/) instead.
 
+Remote Logger needs Home Assistant 2026.7.0 or later.
+
 The integration installs using the Home Assistant integrations page, and has **no YAML configuration**. Every setting is described in these [Configuration](./index.md) pages.
 
 ![Choose Integration](../assets/images/config_choose.png){width=400}
